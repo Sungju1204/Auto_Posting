@@ -44,10 +44,28 @@ export const ScriptBodySchema = z.object({
   checks: z.array(short(200)).describe('올리기 전에 사람이 확인해야 할 사실. 없으면 빈 배열'),
 });
 
+/** 직접 쓴 대본에만 있는 선택 필드. Gemini 응답 스키마(ScriptBodySchema)에는 넣지 않는다 (지어내지 않게). */
+const HandFields = {
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 KST YYYY-MM-DD').optional(),
+  sources: z.array(z.url()).optional(),
+};
+
 export const ScriptSchema = ScriptBodySchema.extend({
   id: z.string().regex(/^[a-z0-9-]+$/),
   concept: z.string().min(1),
+  ...HandFields,
 });
+
+/** content/scripts/<id>.json. id 는 파일 이름, concept 은 없으면 표지 제목으로 채운다. */
+export const HandScriptSchema = ScriptBodySchema.extend({ concept: z.string().min(1).optional(), ...HandFields });
+export type HandScript = z.infer<typeof HandScriptSchema>;
+
+export function parseHandScript(id: string, data: unknown): Script {
+  const result = HandScriptSchema.safeParse(data);
+  if (!result.success) throw new Error(`content/scripts/${id}.json 형식 오류:\n${z.prettifyError(result.error)}`);
+  const body = result.data;
+  return ScriptSchema.parse({ ...body, id, concept: body.concept ?? body.coverTitle.join(' ') });
+}
 
 export type Scene = z.infer<typeof SceneSchema>;
 export type ScriptBody = z.infer<typeof ScriptBodySchema>;

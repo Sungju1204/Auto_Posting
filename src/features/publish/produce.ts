@@ -1,0 +1,97 @@
+// Actions produce: content/scripts/<id>.json (date 있는 것) → 영상 → Cloudinary → out/produce.json. 예약·게시는 하지 않는다.
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { kstDate, OUT_DIR, QUEUE_FILE, readJson, reelDir, ROOT, UserError, writeJson } from '../../lib/core.ts';
+import { parseHandScript, type Script } from '../script/index.ts';
+import { scenesOf } from '../video/remotion/props.ts';
+import { assertOrder, readQueue, type QueueEntry } from './queue.ts';
+import { ensureUploaded } from './upload.ts';
+
+export const SCRIPTS_DIR = path.join(ROOT, 'content', 'scripts');
+export const PRODUCED_FILE = path.join(OUT_DIR, 'produce.json');
+export const PRODUCED_SUMMARY = path.join(OUT_DIR, 'produce.md');
+
+export type Produced = { id: string; lesson: number; date: string; videoUrl: string };
+export type Planned = { script: Script; date: string; lesson: number };
+export type Selection = { make: Planned[]; past: Script[]; queued: Script[]; undated: Script[] };
+
+/**
+ * 만들 대본을 고른다: date 가 오늘(KST) 이후이고 큐에 없는 것만, 날짜 순서대로.
+ * 번호는 큐의 가장 큰 번호 다음부터 차례로 붙인다.
+ */
+export function selectScripts(scripts: Script[], queue: QueueEntry[], today: string): Selection {
+  const inQueue = new Set(queue.map((e) => e.id));
+  const sel: Selection = { make: [], past: [], queued: [], undated: [] };
+  const due: (Script & { date: string })[] = [];
+  for (const s of scripts) {
+    if (!s.date) sel.undated.push(s);
+    else if (inQueue.has(s.id)) sel.queued.push(s);
+    else if (s.date < today) sel.past.push(s);
+    else due.push(s as Script & { date: string });
+  }
+  due.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const base = Math.max(0, ...queue.map((e) => e.lesson ?? 0));
+  sel.make = due.map((script, i) => ({ script, date: script.date, lesson: base + i + 1 }));
+  // 이미 예약된 것보다 이른 날짜면 번호와 날짜 순서가 어긋난다. 만들기 전에 멈춘다.
+  try {
+    assertOrder([...queue, ...sel.make.map(({ script, date, lesson }) => ({ id: script.id, lesson, date, videoUrl: '', caption: '', status: 'pending' as const }))]);
+  } catch (err) {
+    throw new UserError(`대본 날짜가 이미 예약된 항목과 순서가 어긋납니다. ${err instanceof Error ? err.message : String(err)}`);
+  }
+  return sel;
+}
+
+export function loadScripts(dir = SCRIPTS_DIR): Script[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .map((f) => parseHandScript(f.replace(/\.json$/, ''), readJson(path.join(dir, f))));
+}
+
+export function readProduced(file = PRODUCED_FILE): Produced[] {
+  const list = existsSync(file) ? readJson<Produced[]>(file) : [];
+  return [...list].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+}
+
+/** 승인하는 사람이 Actions 실행 화면에서 볼 요약 (공개 로그: 키는 넣지 않는다) */
+export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Selection): string {
+  const lines = ['# 만든 영상 (승인하면 예약됩니다)', ''];
+  if (!made.length) lines.push('만들 대본이 없습니다. 승인할 것이 없습니다.', '');
+  for (const m of made) {
+    lines.push(`## ${m.lesson}교시 · ${m.date} · \`${m.id}\``, '', `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
+    lines.push('', '**대사**', '');
+    for (const [i, scene] of scenesOf(m.script).entries()) lines.push(`${i + 1}. ${scene.narration}`);
+    lines.push('', '**자료**', '', ...(m.script.sources?.length ? m.script.sources.map((u) => `- ${u}`) : ['- (없음)']));
+    if (m.script.checks.length) lines.push('', '**⚠ 확인할 사실**', '', ...m.script.checks.map((c) => `- ${c}`));
+    lines.push('');
+  }
+  if (sel.past.length) lines.push(`⚠ 날짜가 지나 만들지 않은 대본: ${sel.past.map((s) => `${s.id}(${s.date})`).join(', ')}`, '');
+  return lines.join('\n');
+}
+
+export async function produce(today = kstDate()): Promise<Produced[]> {
+  const scripts = loadScripts();
+  const sel = selectScripts(scripts, readQueue(QUEUE_FILE), today);
+  for (const s of sel.past) console.log(`⚠ ${s.id}: 날짜(${s.date})가 지나 만들지 않습니다 (오늘 ${today})`);
+  for (const s of sel.queued) console.log(`· ${s.id}: 이미 큐에 있어 건너뜁니다`);
+  for (const s of sel.undated) console.log(`· ${s.id}: date 가 없어 건너뜁니다`);
+
+  const made: (Produced & { script: Script })[] = [];
+  if (sel.make.length) {
+    const { makeReel } = await import('../video/make.ts');
+    for (const { script, date, lesson } of sel.make) {
+      const dir = reelDir(script.id);
+      // content 쪽이 정본이다. 매번 덮어써서 고친 대본이 반영되게 한다.
+      writeJson(path.join(dir, 'script.json'), script);
+      await makeReel(script.id, lesson);
+      const { videoUrl } = await ensureUploaded(script.id, dir);
+      made.push({ id: script.id, lesson, date, videoUrl, script });
+    }
+  }
+  const produced = made.map(({ id, lesson, date, videoUrl }) => ({ id, lesson, date, videoUrl }));
+  writeJson(PRODUCED_FILE, produced);
+  writeFileSync(PRODUCED_SUMMARY, summaryMarkdown(made, sel), 'utf8');
+  console.log(made.length ? `\n✔ ${made.length}편을 만들었습니다. 승인하면 예약됩니다.` : '\n만들 대본이 없습니다.');
+  return produced;
+}

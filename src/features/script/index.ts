@@ -5,7 +5,7 @@ import { readJson, writeJson } from '../../lib/core.ts';
 import { generateScript } from './generate.ts';
 import { parseScript, type Script } from './schema.ts';
 
-export { composeCaption, parseScript, type Script } from './schema.ts';
+export { composeCaption, parseHandScript, parseScript, type Script } from './schema.ts';
 
 /** out/<id>/script.json 이 있으면 그대로 쓰고(손으로 고친 내용 유지), 없으면 새로 만든다. */
 export async function ensureScript(id: string, concept: string, dir: string): Promise<Script> {
