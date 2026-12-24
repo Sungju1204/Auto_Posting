@@ -1,21 +1,41 @@
-# collab-starter
+# auto-posting
 
-여러 명이 각자 Claude Code 로 동시에 작업해도 안 꼬이게 하는 협업 틀. 언어와 프레임워크는 정해져 있지 않고, 킥오프 때 고른다.
+콘셉트 한 줄을 넣으면 대본·음성·자막이 든 세로 릴스를 만들어 인스타그램에 올려 주는 명령줄 프로그램.
+대학생 눈높이의 금융 기초 채널(통장, 적금, 세금, 금리, 소비 습관)을 2026-12-25 ~ 2027-01-10 하루 1개씩 올리려고 만들었다.
 
-> 이 README 는 `/kickoff` 가 프로젝트 소개로 바꾼다. 팀 사용법은 `docs/guide.md` 에 남는다.
+- 대본·음성: Gemini API (무료 등급) · 영상: Remotion · 영상 보관: Cloudinary · 예약 게시: GitHub Actions
 
-## 새 프로젝트 시작하기
+## 준비
 
-1. GitHub 에서 **Use this template → Create a new repository** 를 누른다.
-2. 팀원을 Collaborator 로 초대한다 (Settings → Collaborators).
-3. 한 명이 clone 하고 그 폴더에서 `claude` 를 실행한 뒤 입력한다.
+Node 22, Git 이 필요하다. ffmpeg 은 Remotion 에 들어 있는 것을 쓰므로 따로 설치하지 않는다.
+Remotion 공식 에이전트 스킬은 `npx remotion skills add` 로 설치한다 (`skills-lock.json`).
 
-   ```
-   /kickoff 팀 회식 장소 투표 앱. 4명, 화면은 React, 서버는 Express, 마감 1월 10일
-   ```
+```bash
+npm install
+cp .env.example .env   # GEMINI_API_KEY, GEMINI_TEXT_MODEL, GEMINI_TTS_MODEL, IG_ACCESS_TOKEN, CLOUDINARY_URL
+```
 
-4. 끝나면 팀원은 clone 하고 `claude` 를 실행해 `/claim T1` 처럼 하나씩 잡는다.
+예약 게시를 쓰려면 GitHub 저장소 Settings → Secrets and variables → Actions 에 `IG_ACCESS_TOKEN` 을 넣는다.
 
-필요한 것: Git, Node 18 이상(훅이 Node 로 돈다. 프로젝트 언어와는 상관없다), Claude Code.
+## 쓰는 법
 
-자세한 사용법은 [docs/guide.md](docs/guide.md) 를 본다.
+```bash
+npm run make -- "용돈 받으면 통장 3개로 나눠요"   # out/<id>/ 에 video.mp4, caption.txt, script.json
+npm run check -- <id>                            # 업로드·컨테이너 생성까지만 (게시 안 함)
+npm run post -- <id>                             # 실제 게시, 게시물 주소 출력
+npm run auto -- "콘셉트"                          # 만들기 + 게시 (확인할 사실이 남아 있으면 멈춤)
+npm run schedule -- <id> 2026-12-27              # 그날 19:07 KST 쯤 Actions 가 게시
+npm run studio                                   # 화면 미리보기 (목 대본)
+npm test
+```
+
+- 옵션은 플래그 대신 명령으로 나눠져 있다. PowerShell 에서 npm 이 `--플래그` 를 가로채는 사고를 막기 위해서다.
+- 대본의 `checks` 에 확인할 사실이 나오면 확인한 뒤 `out/<id>/script.json` 의 `checks` 를 `[]` 로 비운다.
+- 대본을 고쳤으면 `npm run make -- <id>` 로 다시 렌더한다. 바뀐 문장만 음성을 새로 만든다.
+- 배경음은 `assets/bgm/` 에 파일을 넣을 때만 깔린다.
+
+## 협업 규칙
+
+규칙은 [CLAUDE.md](CLAUDE.md), 사용법은 [docs/guide.md](docs/guide.md), 스펙은 [docs/spec.md](docs/spec.md), 할 일은 [docs/tasks.md](docs/tasks.md).
+
+글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1, `public/fonts/LICENSE.txt`).

@@ -13,12 +13,12 @@
 
 **기능 하나 = 폴더 하나 = 담당자 한 명.** 새 기능은 새 폴더로 만들고, 공용 라우터에 손으로 등록하지 않아도 붙게 한다.
 
-<!-- /kickoff 가 이 프로젝트의 실제 경로로 바꾼다 -->
 
 | 위치 | 주인 | 규칙 |
 |---|---|---|
-| (킥오프 때 정함: 기능 폴더) | 태스크 담당자 | 담당자만 고친다 |
-| (킥오프 때 정함: 앱 진입점·공용 UI·스타일 토큰) | 공용 | 고치면 `/handoff` 를 남긴다 |
+| `src/features/script/` (F1 대본) · `src/features/video/` (F2 영상, Remotion 화면·토큰 포함) · `src/features/publish/` (F3 게시) | 태스크 담당자 | 담당자만 고친다. 새 명령은 그 폴더의 `commands.ts` 에 더하면 `src/cli.ts` 가 자동으로 붙인다 |
+| `src/cli.ts` · `src/lib/` · `package.json` 의 `scripts` · `.github/workflows/` · `public/fonts/` | 공용 | 고치면 `/handoff` 를 남긴다 |
+| `content/queue.json` | `schedule` 명령과 게시 Actions | 손으로 고치지 않는다 |
 | `docs/contract.md` | 공용 | 기능 사이 약속의 정본. 여기부터 고치고 코드를 고친다 |
 | 의존성 파일 (`package.json` 등) | 공용 | 의존성 변경만 단독 커밋하고 바로 push 한다 |
 
@@ -26,7 +26,7 @@
 
 | 사람 | git user.name | GitHub |
 |---|---|---|
-| (킥오프 때 정함) | | |
+| 임성주 | 임성주 | Sungju1204 |
 
 `docs/tasks.md` 의 담당과 handoff 의 To 에는 **git user.name 을 그대로** 쓴다. 이름이 다르면 훅과 `/status` 가 본인을 못 알아본다.
 
@@ -83,9 +83,16 @@
 
 ## 8. 실행
 
-<!-- /kickoff 가 설치·실행 명령을 채운다 -->
 
 ```bash
-node scripts/verify.mjs    # push 전 검사 (push 할 때 자동 실행)
-node scripts/status.mjs    # 진행 상황
+npm install                          # 처음 한 번
+npm run make -- "콘셉트"              # 영상만 만든다 → out/<id>/
+npm run check -- <id>                # 업로드·컨테이너까지만 (게시 안 함)
+npm run post -- <id>                 # 실제 게시
+npm run auto -- "콘셉트"              # 만들기 + 게시
+npm run schedule -- <id> 2026-12-27  # 예약 (Actions 가 19:07 KST 쯤 게시)
+npm run studio                       # Remotion 화면 미리보기 (목 대본)
+npm test                             # 테스트
+node scripts/verify.mjs              # push 전 검사 (push 할 때 자동 실행)
+node scripts/status.mjs              # 진행 상황
 ```
