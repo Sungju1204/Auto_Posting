@@ -1,12 +1,15 @@
 // 예약 큐 content/queue.json. schedule 이 넣고, Actions 의 publish-due 가 그날 항목만 게시한다.
 import { existsSync } from 'node:fs';
 import { readJson, writeJson } from '../../lib/core.ts';
+import { SERIES_NAME, type Series } from '../script/schema.ts';
 import { publishOnce, type Deps, type Posted } from './publish.ts';
 
 export type QueueEntry = {
   id: string;
-  /** 교시 번호 (게시 순서, 1부터). 영상 표지에 박혀 있다 */
+  /** 교시 번호 (게시 순서, 1부터). 영상 표지에 박혀 있다. 조례·종례는 0 */
   lesson: number;
+  /** 조례·종례면 있다. 없으면 수업(N교시) */
+  series?: Series;
   /** KST 날짜 YYYY-MM-DD */
   date: string;
   videoUrl: string;
@@ -25,6 +28,11 @@ export function writeQueue(file: string, entries: QueueEntry[]): void {
   writeJson(file, [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)));
 }
 
+/** 사람에게 보일 이름: 3교시, 12/28 종례 */
+export function entryLabel(entry: { lesson: number; series?: Series | undefined; date: string }): string {
+  return entry.series ? `${Number(entry.date.slice(5, 7))}/${Number(entry.date.slice(8, 10))} ${SERIES_NAME[entry.series]}` : `${entry.lesson}교시`;
+}
+
 /** 다음 교시 번호 = 큐에서 가장 큰 번호 + 1. 이 id 가 이미 있으면 그 번호. */
 export function lessonFor(entries: QueueEntry[], id: string): number {
   const found = entries.find((e) => e.id === id);
@@ -34,7 +42,7 @@ export function lessonFor(entries: QueueEntry[], id: string): number {
 
 /** 교시 번호 순서와 날짜 순서가 같아야 한다 (번호가 큰데 먼저 올라가면 안 된다). */
 export function assertOrder(entries: QueueEntry[]): void {
-  const sorted = [...entries].sort((a, b) => a.lesson - b.lesson);
+  const sorted = entries.filter((e) => !e.series).sort((a, b) => a.lesson - b.lesson);
   for (let i = 1; i < sorted.length; i += 1) {
     const prev = sorted[i - 1]!;
     const cur = sorted[i]!;
@@ -80,13 +88,16 @@ export function entryLedger(file: string, id: string) {
   };
 }
 
-/** 오늘(KST) 날짜의 미게시 항목만 올린다. 하나라도 실패하면 에러를 던진다 (Actions 를 실패로 표시). */
-export async function publishDue(deps: Deps, file: string, today: string): Promise<{ posted: number; skipped: number }> {
+/**
+ * 오늘(KST) 날짜의 미게시 항목만 올린다. 하나라도 실패하면 에러를 던진다 (Actions 를 실패로 표시).
+ * only 가 market 이면 조례·종례만 올린다. 승인 직후에 돌 때, 저녁에 올라갈 수업까지 먼저 나가지 않게 한다.
+ */
+export async function publishDue(deps: Deps, file: string, today: string, only?: 'market'): Promise<{ posted: number; skipped: number }> {
   const entries = readQueue(file);
   for (const e of entries.filter((x) => x.status === 'pending' && x.date < today)) {
     deps.log(`⚠ 지난 예약이 게시되지 않았습니다: ${e.id} (${e.date}). 다시 예약하거나 npm run post 로 올리세요.`);
   }
-  const due = entries.filter((e) => e.date === today);
+  const due = entries.filter((e) => e.date === today && (only !== 'market' || e.series));
   if (!due.length) deps.log(`· ${today} 에 예약된 항목이 없습니다.`);
   let posted = 0;
   let skipped = 0;

@@ -25,10 +25,20 @@ describe.each(files)('content/scripts/%s', (file) => {
     expect(() => composeCaption(script)).not.toThrow();
   });
 
-  it('대사 합이 220~320자다 (35~50초)', () => {
+  // 1초에 6.2자쯤 읽는다. 수업은 35~52초, 조례·종례는 42~58초
+  it('대사 합이 수업 220~320자, 조례·종례 260~360자다', () => {
     const total = spoken([script.hook, ...script.scenes.map((s) => s.narration)].join('')).length;
-    expect(total).toBeGreaterThanOrEqual(220);
-    expect(total).toBeLessThanOrEqual(320);
+    const [min, max] = script.series ? [260, 360] : [220, 320];
+    expect(total).toBeGreaterThanOrEqual(min!);
+    expect(total).toBeLessThanOrEqual(max!);
+  });
+
+  it('파일 이름이 종류와 날짜에 맞다', () => {
+    const day = script.date?.slice(5).replace('-', '');
+    if (script.series) expect(script.id).toBe(`${script.series === 'morning' ? 'open' : 'close'}-${day}`);
+    else expect(script.id).toMatch(/^ep\d{2}$/);
+    expect(script.date).toBeDefined();
+    expect(script.sources?.length ?? 0).toBeGreaterThanOrEqual(script.series ? 3 : 1);
   });
 });
 

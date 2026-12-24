@@ -2,28 +2,29 @@
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { kstDate, OUT_DIR, QUEUE_FILE, readJson, reelDir, ROOT, UserError, writeJson } from '../../lib/core.ts';
-import { composeCaption, parseHandScript, type Script } from '../script/index.ts';
+import { composeCaption, parseHandScript, type Script, type Series } from '../script/index.ts';
 import { scenesOf } from '../video/remotion/props.ts';
-import { assertOrder, readQueue, type QueueEntry } from './queue.ts';
+import { assertOrder, entryLabel, readQueue, type QueueEntry } from './queue.ts';
 import { ensureUploaded } from './upload.ts';
 
 export const SCRIPTS_DIR = path.join(ROOT, 'content', 'scripts');
 export const PRODUCED_FILE = path.join(OUT_DIR, 'produce.json');
 export const PRODUCED_SUMMARY = path.join(OUT_DIR, 'produce.md');
 
-export type Produced = { id: string; lesson: number; date: string; videoUrl: string };
+export type Produced = { id: string; lesson: number; series?: Series; date: string; videoUrl: string };
 export type Planned = { script: Script; date: string; lesson: number };
 export type Selection = { make: Planned[]; past: Script[]; queued: Script[]; undated: Script[] };
 
 /**
  * 만들 대본을 고른다: date 가 오늘(KST) 이후이고 큐에 없는 것만, 날짜 순서대로.
- * 번호는 큐의 가장 큰 번호 다음부터 차례로 붙인다.
+ * 번호는 큐의 가장 큰 번호 다음부터 수업에만 차례로 붙인다 (조례·종례는 0).
+ * ids 를 주면 그 대본만 본다. 다른 영상의 승인 대기를 건드리지 않게 한다.
  */
-export function selectScripts(scripts: Script[], queue: QueueEntry[], today: string): Selection {
+export function selectScripts(scripts: Script[], queue: QueueEntry[], today: string, ids: string[] = []): Selection {
   const inQueue = new Set(queue.map((e) => e.id));
   const sel: Selection = { make: [], past: [], queued: [], undated: [] };
   const due: (Script & { date: string })[] = [];
-  for (const s of scripts) {
+  for (const s of scripts.filter((x) => !ids.length || ids.includes(x.id))) {
     if (!s.date) sel.undated.push(s);
     else if (inQueue.has(s.id)) sel.queued.push(s);
     else if (s.date < today) sel.past.push(s);
@@ -31,10 +32,11 @@ export function selectScripts(scripts: Script[], queue: QueueEntry[], today: str
   }
   due.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const base = Math.max(0, ...queue.map((e) => e.lesson ?? 0));
-  sel.make = due.map((script, i) => ({ script, date: script.date, lesson: base + i + 1 }));
+  let number = base;
+  sel.make = due.map((script) => ({ script, date: script.date, lesson: script.series ? 0 : (number += 1) }));
   // 이미 예약된 것보다 이른 날짜면 번호와 날짜 순서가 어긋난다. 만들기 전에 멈춘다.
   try {
-    assertOrder([...queue, ...sel.make.map(({ script, date, lesson }) => ({ id: script.id, lesson, date, videoUrl: '', caption: '', status: 'pending' as const }))]);
+    assertOrder([...queue, ...sel.make.map(({ script, date, lesson }) => ({ id: script.id, lesson, ...(script.series ? { series: script.series } : {}), date, videoUrl: '', caption: '', status: 'pending' as const }))]);
   } catch (err) {
     throw new UserError(`대본 날짜가 이미 예약된 항목과 순서가 어긋납니다. ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -59,7 +61,7 @@ export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Se
   const lines = ['# 만든 영상 (승인하면 예약됩니다)', ''];
   if (!made.length) lines.push('만들 대본이 없습니다. 승인할 것이 없습니다.', '');
   for (const m of made) {
-    lines.push(`## ${m.lesson}교시 · ${m.date} · \`${m.id}\``, '', `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
+    lines.push(`## ${entryLabel(m)} · ${m.date} · \`${m.id}\``, '', ...(m.series ? ['승인하면 바로 게시됩니다.', ''] : []), `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
     lines.push('', '**대사**', '');
     for (const [i, scene] of scenesOf(m.script).entries()) lines.push(`${i + 1}. ${scene.narration}`);
     // 게시되는 캡션 전문을 그대로 보여 준다. 캡션 안의 ``` 가 블록을 깨지 않게 더 긴 울타리를 쓴다
@@ -76,7 +78,9 @@ export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Se
 
 export async function produce(today = kstDate()): Promise<Produced[]> {
   const scripts = loadScripts();
-  const sel = selectScripts(scripts, readQueue(QUEUE_FILE), today);
+  const ids = (process.env.PRODUCE_IDS ?? '').split(/\s+/).filter(Boolean);
+  if (ids.length) console.log(`· 이번에 올라온 대본: ${ids.join(', ')}`);
+  const sel = selectScripts(scripts, readQueue(QUEUE_FILE), today, ids);
   for (const s of sel.past) console.log(`⚠ ${s.id}: 날짜(${s.date})가 지나 만들지 않습니다 (오늘 ${today})`);
   for (const s of sel.queued) console.log(`· ${s.id}: 이미 큐에 있어 건너뜁니다`);
   for (const s of sel.undated) console.log(`· ${s.id}: date 가 없어 건너뜁니다`);
@@ -90,10 +94,10 @@ export async function produce(today = kstDate()): Promise<Produced[]> {
       writeJson(path.join(dir, 'script.json'), script);
       await makeReel(script.id, lesson);
       const { videoUrl } = await ensureUploaded(script.id, dir);
-      made.push({ id: script.id, lesson, date, videoUrl, script });
+      made.push({ id: script.id, lesson, ...(script.series ? { series: script.series } : {}), date, videoUrl, script });
     }
   }
-  const produced = made.map(({ id, lesson, date, videoUrl }) => ({ id, lesson, date, videoUrl }));
+  const produced = made.map(({ script: _script, ...rest }) => rest);
   writeJson(PRODUCED_FILE, produced);
   writeFileSync(PRODUCED_SUMMARY, summaryMarkdown(made, sel), 'utf8');
   console.log(made.length ? `\n✔ ${made.length}편을 만들었습니다. 승인하면 예약됩니다.` : '\n만들 대본이 없습니다.');

@@ -61,8 +61,8 @@ describe('음성 길이 → 장면 길이', () => {
     const scenes = planScenes(mockScript, speeches(2));
     expect(scenes.reduce((n, s) => n + s.durationInFrames, 0)).toBe(30 * 30);
   });
-  it('55초를 넘으면 멈춘다', () => {
-    expect(() => planScenes(mockScript, speeches(8))).toThrow(/55초/);
+  it('60초를 넘으면 멈춘다', () => {
+    expect(() => planScenes(mockScript, speeches(9))).toThrow(/60초/);
   });
 });
 

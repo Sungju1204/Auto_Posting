@@ -37,6 +37,14 @@ describe('selectScripts', () => {
     expect(sel.undated.map((s) => s.id)).toEqual(['draft']);
   });
 
+  it('조례·종례는 번호를 쓰지 않고, 이번에 올라온 대본만 만들 수 있다', () => {
+    const close = parseHandScript('close-1228', { ...body, date: '2026-12-28', series: 'closing' });
+    const scripts = [hand('ep05', '2026-12-28'), close, hand('ep06', '2026-12-29')];
+    const all = selectScripts(scripts, queue, '2026-12-24').make.map((m) => [m.script.id, m.lesson]);
+    expect(all).toEqual([['close-1228', 0], ['ep05', 2], ['ep06', 3]]);
+    expect(selectScripts(scripts, queue, '2026-12-24', ['close-1228']).make.map((m) => m.script.id)).toEqual(['close-1228']);
+  });
+
   it('오늘 날짜는 만든다', () => {
     expect(selectScripts([hand('ep02', '2026-12-24')], queue, '2026-12-24').make).toHaveLength(1);
   });

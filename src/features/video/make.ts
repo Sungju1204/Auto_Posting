@@ -1,8 +1,8 @@
 // F2 입구: 콘셉트(또는 id) → out/<id>/ 에 script.json, caption.txt, video.mp4
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { idFromConcept, ID_PATTERN, QUEUE_FILE, readJson, reelDir, UserError, writeJson } from '../../lib/core.ts';
-import { lessonFor, readQueue } from '../publish/queue.ts';
+import { idFromConcept, ID_PATTERN, kstDate, QUEUE_FILE, readJson, reelDir, UserError, writeJson } from '../../lib/core.ts';
+import { entryLabel, lessonFor, readQueue } from '../publish/queue.ts';
 import { composeCaption, ensureScript, parseHandScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
 import { assertArt } from './art.ts';
 import { scenesOf, type ReelProps } from './remotion/props.ts';
@@ -23,7 +23,7 @@ export function resolveTarget(arg: string): { id: string; concept: string } {
     const saved = path.join(reelDir(value), 'script.json');
     if (existsSync(saved)) return { id: value, concept: readJson<Script>(saved).concept };
     // ep02 를 콘셉트로 보고 Gemini 에게 엉뚱한 대본을 맡기지 않는다
-    if (/^ep\d+$/.test(value)) throw new UserError(`content/scripts/${value}.json 이 없습니다. git pull 을 먼저 하세요.`);
+    if (/^(ep\d+|(open|close)-\d{4})$/.test(value)) throw new UserError(`content/scripts/${value}.json 이 없습니다. git pull 을 먼저 하세요.`);
   }
   return { id: idFromConcept(value), concept: value };
 }
@@ -36,10 +36,10 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
   const { id, concept } = resolveTarget(arg);
   const dir = reelDir(id);
   mkdirSync(dir, { recursive: true });
-  const number = lesson ?? lessonFor(readQueue(QUEUE_FILE), id);
-  console.log(`▶ ${id}  ${number}교시  (${concept})`);
-
   const script = await ensureScript(id, concept, dir);
+  const number = script.series ? 0 : (lesson ?? lessonFor(readQueue(QUEUE_FILE), id));
+  const label = entryLabel({ lesson: number, series: script.series, date: script.date ?? kstDate() });
+  console.log(`▶ ${id}  ${label}  (${concept})`);
   printChecks(script);
   assertArt(script);
   writeFileSync(path.join(dir, 'caption.txt'), composeCaption(script), 'utf8');
@@ -51,7 +51,7 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
   const speeches = voices.map((s, i) => analyzeSpeech(s, lines[i]!, audioDir));
   const scenes = planScenes(script, speeches);
   const bgmFile = findBgm();
-  const props: ReelProps = { lesson: number, scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };
+  const props: ReelProps = { lesson: number, label, series: script.series, scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };
   const seconds = scenes.reduce((n, s) => n + s.durationInFrames, 0) / VIDEO.fps;
   console.log(`· 길이: ${seconds.toFixed(1)}초, 장면 ${scenes.length}개, 배경음 ${bgmFile ?? '없음'}`);
 

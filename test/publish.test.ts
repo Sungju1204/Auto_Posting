@@ -5,7 +5,8 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ContainerStatus, IgClient, RecentMedia } from '../src/features/publish/instagram.ts';
 import { publishOnce, type Deps, type Posted } from '../src/features/publish/publish.ts';
-import { assertOrder, lessonFor, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
+import { assertOrder, entryLabel, lessonFor, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
+import { assertFresh } from '../src/features/publish/commands.ts';
 
 class MockIg implements IgClient {
   published: string[] = [];
@@ -131,6 +132,35 @@ describe('교시 번호 (게시 순서)', () => {
     const q = upsertEntry([], entry('a', 1, '2026-12-28'));
     expect(() => assertOrder(recordPosted(q, entry('b', lessonFor(q, 'b'), '2026-12-25')))).toThrow(/2교시/);
     expect(() => assertOrder(recordPosted(q, entry('b', 2, '2026-12-28')))).not.toThrow();
+  });
+});
+
+describe('조례·종례', () => {
+  const lesson = (id: string, n: number, date: string) => ({ id, lesson: n, date, videoUrl: 'u', caption: id });
+  const market = (id: string, series: 'morning' | 'closing', date: string) => ({ id, lesson: 0, series, date, videoUrl: 'u', caption: id });
+
+  it('교시 번호와 날짜 순서에 끼어들지 않는다', () => {
+    let q = upsertEntry([], lesson('ep05', 5, '2026-12-28'));
+    q = upsertEntry(q, market('close-1228', 'closing', '2026-12-28'));
+    q = upsertEntry(q, market('open-1229', 'morning', '2026-12-29'));
+    expect(lessonFor(q, 'ep06')).toBe(6);
+    expect(() => upsertEntry(q, lesson('ep06', 6, '2026-12-28'))).not.toThrow();
+    expect(q.map(entryLabel)).toEqual(['5교시', '12/28 종례', '12/29 조례']);
+  });
+
+  it('승인 직후에는 조례·종례만 올리고, 같은 날 수업은 저녁까지 남긴다', async () => {
+    writeQueue(file, upsertEntry(readQueue(file), { ...market('close-1227', 'closing', '2026-12-27'), videoUrl: 'https://res.cloudinary.com/x/c.mp4' }));
+    expect(await publishDue(deps, file, '2026-12-27', 'market')).toEqual({ posted: 1, skipped: 0 });
+    const status = Object.fromEntries(readQueue(file).map((e) => [e.id, e.status]));
+    expect(status).toMatchObject({ 'close-1227': 'posted', 'reel-today': 'pending' });
+    expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 1, skipped: 1 });
+  });
+
+  it('조례는 정오가 지나면 올리지 않는다', () => {
+    expect(() => assertFresh({ series: 'morning' }, new Date('2026-12-29T02:59:00Z'))).not.toThrow(); // 11:59 KST
+    expect(() => assertFresh({ series: 'morning' }, new Date('2026-12-29T03:00:00Z'))).toThrow(/정오/);
+    expect(() => assertFresh({ series: 'closing' }, new Date('2026-12-29T13:00:00Z'))).not.toThrow();
+    expect(() => assertFresh({}, new Date('2026-12-29T13:00:00Z'))).not.toThrow();
   });
 });
 

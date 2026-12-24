@@ -1,6 +1,6 @@
 // Remotion 컴포지션이 받는 입력. 렌더(render.ts)와 Studio 미리보기가 같은 모양을 쓴다.
 import { mockScript } from '../../script/mock.ts';
-import type { Scene, Script } from '../../script/schema.ts';
+import type { Scene, Script, Series } from '../../script/schema.ts';
 import { splitWords, syllables, type Word } from '../timing.ts';
 import { LEAD_FRAMES, SCENE_TAIL_FRAMES, VIDEO } from '../tokens.ts';
 
@@ -26,8 +26,12 @@ export type ReelScene = (Scene | CoverScene) & {
 };
 
 export type ReelProps = {
-  /** 교시 번호 (게시 순서, 1부터). 표지 번호와 색 테마를 정한다 */
+  /** 교시 번호 (게시 순서, 1부터). 색 테마를 정한다. 조례·종례는 0 */
   lesson: number;
+  /** 표지 왼쪽 위 이름표. 없으면 N교시 */
+  label?: string;
+  /** 조례·종례면 그 색과 옷차림을 쓴다 */
+  series?: Series | undefined;
   scenes: ReelScene[];
   /** public 폴더 기준 배경음 경로 */
   bgm?: string;

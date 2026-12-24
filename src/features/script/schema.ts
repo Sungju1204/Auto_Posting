@@ -7,6 +7,11 @@ export const MOODS = ['smile', 'curious', 'compare', 'worry'] as const;
 
 const short = (max: number) => z.string().trim().min(1).max(max);
 
+/** 수업(N교시)이 아닌 묶음: morning=아침 조례(미국장), closing=오늘의 종례(국장) */
+export const SERIES = ['morning', 'closing'] as const;
+export type Series = (typeof SERIES)[number];
+export const SERIES_NAME: Record<Series, string> = { morning: '조례', closing: '종례' };
+
 /** content/art/<이름>.svg */
 const Art = z.string().regex(/^[a-z0-9-]+$/, '그림 이름은 영문 소문자·숫자·하이픈만 됩니다');
 const Side = z.object({ label: short(12), text: short(24) });
@@ -22,9 +27,9 @@ const GeneratedSceneShape = z.object({
   right: Side.optional().describe('compare 장면의 오른쪽'),
 });
 
-/** 직접 쓴 대본(content/scripts)은 그림(art)·표정(mood)·쉼(hold)과 동전 탑(coins)·필기 정리(recap) 장면을 더 쓸 수 있다. Gemini 에게는 알려 주지 않는다. */
+/** 직접 쓴 대본(content/scripts)은 그림(art)·표정(mood)·쉼(hold)과 동전 탑(coins)·시세판(board)·흐름(flow)·필기 정리(recap) 장면을 더 쓸 수 있다. Gemini 에게는 알려 주지 않는다. */
 const PlannedSceneShape = GeneratedSceneShape.extend({
-  type: z.enum([...SCENE_TYPES, 'coins', 'recap']),
+  type: z.enum([...SCENE_TYPES, 'coins', 'board', 'flow', 'recap']),
   mood: z.enum(MOODS).optional(),
   /** 말이 끝난 뒤 화면을 더 보여 줄 시간(초). 없으면 장면 유형별 기본값 */
   hold: z.number().min(0).max(3).optional(),
@@ -35,16 +40,23 @@ const PlannedSceneShape = GeneratedSceneShape.extend({
   towers: z.array(z.number().int().min(0).max(12)).min(2).max(12).optional(),
   /** coins 장면: 첫 탑과 마지막 탑 아래 글자 */
   ends: z.tuple([short(8), short(8)]).optional(),
+  /** board 장면: 지수마다 이름·종가·등락률. 등락률은 + 나 - 로 시작한다 (0.00% 는 보합) */
+  rows: z
+    .array(z.object({ name: short(10), value: short(12), change: z.string().regex(/^([+-]\d+\.\d{2}|0\.00)%$/, '등락률은 +0.44% 처럼 부호와 소수 둘째 자리까지 씁니다') }))
+    .min(1)
+    .max(3)
+    .optional(),
   /** coins 장면: 계산 기준 같은 작은 설명 */
   note: short(40).optional(),
 });
 
 function checkScene(scene: z.infer<typeof PlannedSceneShape>, ctx: z.RefinementCtx): void {
-  const need = (field: 'value' | 'items' | 'left' | 'right' | 'towers') => {
+  const need = (field: 'value' | 'items' | 'left' | 'right' | 'towers' | 'rows') => {
     if (scene[field] === undefined) ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에는 ${field} 가 필요합니다`, path: [field] });
   };
   if (scene.type === 'number') need('value');
-  if (scene.type === 'list' || scene.type === 'recap') need('items');
+  if (scene.type === 'list' || scene.type === 'flow' || scene.type === 'recap') need('items');
+  if (scene.type === 'board') need('rows');
   if (scene.type === 'compare') {
     need('left');
     need('right');
@@ -81,6 +93,7 @@ export const GeneratedBodySchema = ScriptBodySchema.extend({ scenes: z.array(Gen
 const HandFields = {
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 KST YYYY-MM-DD').optional(),
   sources: z.array(z.url()).optional(),
+  series: z.enum(SERIES).optional(),
 };
 
 export const ScriptSchema = ScriptBodySchema.extend({

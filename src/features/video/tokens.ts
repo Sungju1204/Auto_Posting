@@ -41,6 +41,8 @@ export const COVER_BUBBLE = { right: 566, bottom: 1284, size: 58, limit: 6.75, r
 export const CAPTION = { now: '#3B6D11', marker: '#FFD75E' } as const;
 /** 화면에서 한 곳을 짚을 때 치는 동그라미·밑줄 */
 export const RED_PEN = '#E4572E';
+/** 시세판의 등락 색 (우리나라 방식: 오름 빨강, 내림 파랑) */
+export const CHANGE_COLOR = { up: '#D93A2B', down: '#1F62C9', flat: '#6B6B6B' } as const;
 
 export const SIZE = {
   hook: 112,
@@ -74,7 +76,7 @@ export const SCENE_OUT_FRAMES = 6;
 /** 효과음 크기 */
 export const SFX_VOLUME = { pop: 0.16, ding: 0.2, swish: 0.12 } as const;
 /** 영상 길이 범위 (초) */
-export const DURATION = { min: 30, max: 55 } as const;
+export const DURATION = { min: 30, max: 60 } as const;
 /** 목소리 크기를 맞추는 기준 (1 = 최대). 효과음·배경음 크기는 이 목소리에 맞춘 값이다 */
 export const VOICE_LEVEL = { rms: 0.17, peak: 0.86 } as const;
 /** 배경음 크기, 끝에서 줄어드는 시간 */

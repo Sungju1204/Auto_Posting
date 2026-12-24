@@ -3,10 +3,10 @@
 import type React from 'react';
 import { Audio } from '@remotion/media';
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import type { Live, Theme } from './BrandCover.tsx';
+import { Sun, type Live, type Theme } from './BrandCover.tsx';
 import { cueFrame, numberFrame } from './captions.tsx';
 import type { CaptionWord } from './props.ts';
-import { DESK_Y, FONT, GOLD, RED_PEN, SAFE, SFX_VOLUME, SIZE, VIDEO } from '../tokens.ts';
+import { CHANGE_COLOR, DESK_Y, FONT, GOLD, RED_PEN, SAFE, SFX_VOLUME, SIZE, VIDEO } from '../tokens.ts';
 
 const enter = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.16, 1, 0.3, 1) } as const;
 const STAGE = { top: SAFE.top, bottom: 1200 } as const;
@@ -43,6 +43,7 @@ export const Classroom: React.FC<{ t: Theme }> = ({ t }) => (
         Array.from({ length: 18 }, (_, i) => 60 + i * 80).map((p) => (
           <path key={p} d={`M${p} 0V${DESK_Y}M0 ${p}H1080`} stroke={t.grid} strokeWidth={3} />
         ))}
+      <Sun t={t} />
       <rect y={DESK_Y} width={1080} height={VIDEO.height - DESK_Y} fill="#8A5210" />
       <rect y={DESK_Y} width={1080} height={30} fill="#C27C1A" />
     </svg>
@@ -298,6 +299,102 @@ export const ListView: React.FC<Body<{ items?: string[] }>> = ({ t, scene }) => 
                   {i + 1}
                 </div>
                 <div style={{ ...title(t, fitSize(item, SIZE.item, 1, WIDTH - 200)), color: t.books[1], textAlign: 'left' }}>{item}</div>
+              </div>
+            );
+          })}
+        </div>
+      </Stage>
+    </>
+  );
+};
+
+/** 시세판: 지수 이름을 말할 때 줄이 나오고, 등락률을 말할 때 화살표가 튀어나온다. 오름은 빨강, 내림은 파랑. */
+export const BoardView: React.FC<Body<{ rows?: Array<{ name: string; value: string; change: string }> }>> = ({ t, scene }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const rows = scene.rows ?? [];
+  const starts = itemStarts(scene, rows.map((r) => r.name));
+  const numbers = starts.map((at) => Math.max(at + 6, (scene.words.find((w) => w.from > at + 4 && /\d/.test(w.text))?.from ?? at + 12) - 2));
+  return (
+    <>
+      {numbers.map((at, i) => <Sfx key={i} name="pop" at={at} />)}
+      <Stage>
+        <Headline t={t} scene={scene} base={SIZE.headlineSmall} lines={2} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 26, width: '100%' }}>
+          {rows.map((row, i) => {
+            const [at, numberAt] = [starts[i]!, numbers[i]!];
+            const way = row.change.startsWith('+') ? 'up' : row.change.startsWith('-') ? 'down' : 'flat';
+            return (
+              <div
+                key={i}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  background: t.books[0],
+                  border: `6px solid ${t.books[2]}`,
+                  borderRadius: SIZE.radius,
+                  padding: '26px 34px',
+                  opacity: interpolate(frame, [at, at + 8], [0, 1], enter),
+                  translate: interpolate(frame, [at, at + 12], ['0px 34px', '0px 0px'], enter),
+                }}
+              >
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ ...title(t, 50), textAlign: 'left', color: t.books[1], opacity: 0.75 }}>{row.name}</div>
+                  <div style={{ ...title(t, 84), textAlign: 'left', color: t.books[1], lineHeight: 1.05 }}>{row.value}</div>
+                </div>
+                <div style={{ ...title(t, 68), background: CHANGE_COLOR[way], color: '#FFFFFF', borderRadius: 24, padding: '20px 26px 14px', lineHeight: 1, whiteSpace: 'nowrap', scale: spring({ frame: frame - numberAt, fps, config: { damping: 11, stiffness: 180 } }) }}>
+                  <svg viewBox="0 0 40 36" style={{ width: '0.62em', height: '0.56em', marginRight: '0.18em' }}>
+                    {way === 'flat' ? <rect x={2} y={14} width={36} height={9} rx={4} fill="#FFFFFF" /> : <path d={way === 'up' ? 'M20 2L38 34H2Z' : 'M20 34L2 2H38Z'} fill="#FFFFFF" strokeLinejoin="round" />}
+                  </svg>
+                  {row.change.replace(/^[+-]/, '')}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Stage>
+    </>
+  );
+};
+
+/** 흐름: 무엇이 무엇으로 이어지는지 위에서 아래로 화살표로 잇는다. 상자마다 그 말을 할 때 나온다. */
+export const FlowView: React.FC<Body<{ items?: string[] }>> = ({ t, scene }) => {
+  const frame = useCurrentFrame();
+  const items = scene.items ?? [];
+  const starts = itemStarts(scene, items);
+  const size = Math.min(...items.map((item) => fitSize(item, SIZE.item + 8, 1, WIDTH - 90)));
+  return (
+    <>
+      {starts.map((at, i) => <Sfx key={i} name="pop" at={at} />)}
+      <Stage>
+        <Headline t={t} scene={scene} base={SIZE.headlineSmall} lines={2} />
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: '100%' }}>
+          {items.map((item, i) => {
+            const at = starts[i]!;
+            const last = i === items.length - 1;
+            return (
+              <div key={i} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                {i ? (
+                  <svg width={64} height={62} viewBox="0 0 64 62" style={{ clipPath: `inset(0 0 ${interpolate(frame, [at - 5, at + 3], [100, 0], enter)}% 0)` }}>
+                    <path d="M32 6V50M12 32L32 53L52 32" fill="none" stroke={GOLD.rim} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : null}
+                <div
+                  style={{
+                    ...title(t, size),
+                    width: '100%',
+                    background: last ? t.tab[0] : t.books[0],
+                    color: last ? t.tab[1] : t.books[1],
+                    border: `6px solid ${last ? t.tab[0] : t.books[2]}`,
+                    borderRadius: SIZE.radius,
+                    padding: '28px 30px 22px',
+                    opacity: interpolate(frame, [at, at + 8], [0, 1], enter),
+                    scale: interpolate(frame, [at, at + 10], [0.92, 1], enter),
+                  }}
+                >
+                  {item}
+                </div>
               </div>
             );
           })}

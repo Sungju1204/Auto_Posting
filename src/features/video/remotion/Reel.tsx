@@ -2,10 +2,10 @@
 import type React from 'react';
 import { Audio } from '@remotion/media';
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion';
-import { BrandCover, Mascot, type Theme } from './BrandCover.tsx';
+import { BrandCover, Mascot, SERIES_THEMES, type Outfit, type Theme } from './BrandCover.tsx';
 import { Captions, numberFrame } from './captions.tsx';
 import type { ReelProps, ReelScene } from './props.ts';
-import { BigTextView, Classroom, CoinsView, CompareView, ListView, liveAt, NumberView, RecapView, Sfx } from './scenes.tsx';
+import { BigTextView, BoardView, Classroom, CoinsView, CompareView, FlowView, ListView, liveAt, NumberView, RecapView, Sfx } from './scenes.tsx';
 import { BGM_OUT_FRAMES, BGM_VOLUME, BUBBLE, COVER_BUBBLE, COVER_OUT_FRAMES, DESK_Y, MASCOT, SCENE_OUT_FRAMES, themeOf, VIDEO } from '../tokens.ts';
 
 type Cover = Extract<ReelScene, { type: 'cover' }>;
@@ -26,6 +26,10 @@ const BodyView: React.FC<{ t: Theme; scene: BodyScene }> = ({ t, scene }) => {
       return <ListView t={t} scene={scene} />;
     case 'coins':
       return <CoinsView t={t} scene={scene} />;
+    case 'board':
+      return <BoardView t={t} scene={scene} />;
+    case 'flow':
+      return <FlowView t={t} scene={scene} />;
     case 'recap':
       return <RecapView t={t} scene={scene} />;
   }
@@ -42,7 +46,7 @@ const talkAt = (scene: ReelScene, frame: number) => scene.mouth[Math.floor(frame
 const speakingAt = (scene: ReelScene, frame: number) => frame >= scene.lead && frame < (scene.words[scene.words.length - 1]?.to ?? scene.durationInFrames);
 
 /** 책상 위 캐릭터. 영상 전체 프레임을 써서 장면이 바뀌어도 움직임이 끊기지 않는다. */
-const Presenter: React.FC<{ t: Theme; placed: Placed[] }> = ({ t, placed }) => {
+const Presenter: React.FC<{ t: Theme; placed: Placed[]; outfit?: Outfit }> = ({ t, placed, outfit }) => {
   const frame = useCurrentFrame();
   const active = placed.filter((p) => frame >= p.start).at(-1) ?? placed[0]!;
   const scene = active.scene;
@@ -56,27 +60,27 @@ const Presenter: React.FC<{ t: Theme; placed: Placed[] }> = ({ t, placed }) => {
   return (
     <svg width={VIDEO.width} height={VIDEO.height} viewBox={`0 0 ${VIDEO.width} ${VIDEO.height}`} style={{ position: 'absolute' }}>
       <g transform={`translate(${MASCOT.x} ${DESK_Y - 404 * s - talk * 7 - hop}) scale(${s})`}>
-        <Mascot mood={mood} leaves={t.leaves} {...liveAt(frame, talk, speakingAt(scene, local))} />
+        <Mascot mood={mood} leaves={t.leaves} outfit={outfit} {...liveAt(frame, talk, speakingAt(scene, local))} />
       </g>
     </svg>
   );
 };
 
 /** 표지. 0프레임은 원본 그대로(인스타그램 표지), 그다음부터 캐릭터가 훅을 말하고 끝나면 왼쪽으로 넘어간다. */
-const CoverView: React.FC<{ lesson: number; scene: Cover }> = ({ lesson, scene }) => {
+const CoverView: React.FC<Pick<ReelProps, 'lesson' | 'label' | 'series'> & { scene: Cover }> = ({ lesson, label, series, scene }) => {
   const frame = useCurrentFrame();
   const x = interpolate(frame, [scene.durationInFrames, scene.durationInFrames + COVER_OUT_FRAMES], [0, -VIDEO.width - 40], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const live = frame === 0 ? undefined : liveAt(frame, talkAt(scene, frame), speakingAt(scene, frame));
   return (
     <AbsoluteFill style={{ translate: `${x}px 0px`, boxShadow: x ? '0 0 60px rgba(0,0,0,0.35)' : undefined }}>
-      <BrandCover lesson={lesson} title={scene.title} mood={scene.mood} live={live} />
+      <BrandCover lesson={lesson} label={label} series={series} title={scene.title} mood={scene.mood} live={live} />
       <Captions words={scene.words} side="right" box={COVER_BUBBLE} size={COVER_BUBBLE.size} limit={COVER_BUBBLE.limit} rows={COVER_BUBBLE.rows} />
     </AbsoluteFill>
   );
 };
 
-export const Reel: React.FC<ReelProps> = ({ lesson, scenes, bgm }) => {
-  const t = themeOf(lesson);
+export const Reel: React.FC<ReelProps> = ({ lesson, label, series, scenes, bgm }) => {
+  const t = series ? SERIES_THEMES[series] : themeOf(lesson);
   let at = 0;
   const placed: Placed[] = scenes.map((scene) => {
     const start = at;
@@ -96,10 +100,10 @@ export const Reel: React.FC<ReelProps> = ({ lesson, scenes, bgm }) => {
           <Captions words={scene.words} side="left" box={BUBBLE} size={BUBBLE.size} limit={BUBBLE.limit} />
         </Sequence>
       ))}
-      {body.length ? <Presenter t={t} placed={body} /> : null}
+      {body.length ? <Presenter t={t} placed={body} outfit={series === 'closing' ? 'bag' : undefined} /> : null}
       {cover ? (
         <Sequence name="cover" durationInFrames={cover.scene.durationInFrames + COVER_OUT_FRAMES}>
-          <CoverView lesson={lesson} scene={cover.scene as Cover} />
+          <CoverView lesson={lesson} label={label} series={series} scene={cover.scene as Cover} />
           <Sfx name="swish" at={cover.scene.durationInFrames} />
         </Sequence>
       ) : null}
