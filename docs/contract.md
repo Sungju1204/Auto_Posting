@@ -41,22 +41,26 @@
 ```
 
 - `coverTitle`: 표지 제목 두 줄, 한 줄에 공백 포함 9자 이하 (7자 안팎 권장). `mood`: `smile` · `curious` · `compare` · `worry`.
-- `hook`: 표지 위로 나가는 첫 대사. 화면 글자로는 표지 제목이 대신한다.
+- `hook`: 표지에서 캐릭터가 하는 첫 대사. 첫 프레임은 표지 그대로이고, 그다음부터 말풍선에 단어 자막이 나온다.
+- 대사(`hook`·`narration`)에서 `*별표*` 로 감싼 말은 자막에 형광펜을 긋는다. 별표는 음성으로 읽지 않는다.
+- `headline` 을 `\n` 으로 나누면 둘째 줄부터는 그 말을 하는 순간에 나온다.
 - `scenes` 5~7개. `type` 별 필수: `number` → `value`, `list` → `items`(2~4), `compare` → `left`·`right`.
 - `checks` 가 비어 있지 않으면 `auto` 는 게시하지 않는다. 사람이 확인한 뒤 `[]` 로 비운다.
 - 형식이 틀리면 `parseScript()` 가 어디가 틀렸는지 담아 에러를 던진다.
 
-## content/scripts/<id>.json (직접 쓴 대본 → Actions `produce`)
+## content/scripts/<id>.json · content/art/<이름>.svg (직접 쓴 대본 → `make` · Actions `produce`)
 
 | 항목 | 값 |
 |---|---|
-| 담당 | 쓰는 쪽: 채팅의 Claude (손으로 push). 읽는 쪽: F3 `src/features/publish/produce.ts` |
-| 정의 | `src/features/script/schema.ts` 의 `HandScriptSchema` (= script.json 본문 + 선택 필드 `date`·`sources`·`concept`) |
+| 담당 | 쓰는 쪽: 채팅의 Claude 또는 사람. 코드는 고치지 않고 이 두 폴더에 파일만 더한다. 읽는 쪽: F1 `ensureScript`, F3 `src/features/publish/produce.ts` |
+| 정의 | `src/features/script/schema.ts` 의 `HandScriptSchema` (= script.json 본문 + 선택 필드 `date`·`sources`·`concept`), 그림은 `src/features/video/art.ts` |
 | 상태 | 구현됨 (테스트). 실제 ep02 실행은 미확인 |
 
 - 파일 이름이 id 다 (`^[a-z0-9-]+$`, 예: `ep02`). `id` 필드는 쓰지 않는다.
 - `date` (KST `YYYY-MM-DD`): 게시할 날. **이 값이 있는 대본만** 자동으로 만든다. 오늘보다 이르면 만들지 않고 경고만 한다.
 - `sources`: 사실을 확인한 기사·자료 주소 목록 (사람이 승인할 때 보는 용도).
+- `npm run make -- <id>` 도 이 파일을 가장 먼저 찾는다. 있으면 Gemini 대본을 만들지 않는다 (음성은 그대로 Gemini TTS). 정본은 이 파일이고 `out/<id>/script.json` 은 복사본이다.
+- 쓰는 법(호흡·자막·장면 고르기)은 `docs/video-guide.md` 를 따른다.
 - `concept` 이 없으면 표지 제목 두 줄을 이어 쓴다.
 - Gemini 응답 스키마에는 `date`·`sources` 가 없다 (모델이 지어내지 않게).
 
@@ -72,6 +76,22 @@
   "hashtags": ["#금융새내기", "#예금", "#적금"],
   "checks": []
 }
+```
+
+장면에는 아래를 더 쓸 수 있다. Gemini 응답 스키마에는 들어가지 않는다.
+
+| 필드 | 쓰는 장면 | 뜻 |
+|---|---|---|
+| `art` | `bigText` · `number`, `compare` 의 `left` · `right` 안 | `content/art/<이름>.svg` 그림. 없으면 렌더 전에 멈춘다 |
+| `hold` | 모두 | 말이 끝난 뒤 화면을 더 보여 줄 시간 0~3초. 없으면 `number` 0.6, `coins` 0.8, `recap` 1.6, 그 밖 0 |
+| `mood` | 모두 | 그 장면의 캐릭터 표정 (없으면 `compare` 장면은 `compare`, 그 밖은 `smile`) |
+| `type: "coins"` | - | 동전 탑. `value`(큰 숫자)·`towers`(탑마다 동전 수 0~12, 2~12개) 필수, `ends`(첫·마지막 탑 아래 글자. 대사에서 둘째 말을 하면 마지막 탑에 동그라미를 친다)·`note`(계산 기준) 선택 |
+| `type: "recap"` | 마지막 장면 | 필기 정리. `items`(2~4줄) 필수. `→` 는 화살표 그림으로 바뀐다 |
+
+```json
+{ "type": "coins", "narration": "적금은요, 마지막 달에 넣은 돈은 딱 *한 달만* 일해요. 그래서 *2만 6천 원*이에요.",
+  "headline": "적금은 늦게 넣을수록 짧게", "mood": "worry", "value": "이자 26,000원",
+  "towers": [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], "ends": ["첫 달", "마지막 달"], "note": "연 4% 단리, 세금 떼기 전" }
 ```
 
 ## out/produce.json (`produce` → `schedule-made`)
@@ -100,7 +120,7 @@
 |---|---|
 | `script.json` | 위 계약 |
 | `caption.txt` | `caption` + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
-| `video.mp4` | 1080x1920, 30fps, 25~40초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시 표지 |
+| `video.mp4` | 1080x1920, 30fps, 30~55초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시 표지 |
 | `render.json` | 이 영상에 박힌 교시 번호 `{ "lesson": 3 }`. 게시 때 확정 번호와 다르면 다시 렌더한다 |
 | `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
 | `publish.json` | F3 내부 기록: `{ "videoUrl", "videoSha1", "checked": { "containerId", "at" }, "posted": { "mediaId", "permalink", "postedAt" } }` |
