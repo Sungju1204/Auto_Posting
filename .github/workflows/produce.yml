@@ -1,5 +1,5 @@
-# 직접 쓴 대본(content/scripts/<id>.json, date 있는 것)을 영상으로 만들고, 사람이 승인한 것만 예약한다.
-# 게시는 publish.yml 이 한다: 수업은 그날 19:07 KST 쯤, 조례·종례는 승인 직후.
+# 직접 쓴 대본(content/scripts/<id>.json, date 있는 것)을 영상으로 만들고, 대조를 통과했거나 사람이 승인한 것만 예약한다.
+# 게시는 publish.yml 이 한다: 수업은 그날 19:07 KST 쯤, 조례·종례는 대조 통과나 승인 직후.
 # 필요한 Secret: CLOUDINARY_URL. 음성은 키 없이 만들고, 인스타그램 키는 쓰지 않는다.
 # 공개 레포라 로그와 실행 요약도 공개된다 — 키를 출력하는 단계를 넣지 않는다.
 name: produce
@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 40
     outputs:
       made: ${{ steps.count.outputs.made }}
+      auto: ${{ steps.count.outputs.auto }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,9 +63,12 @@ jobs:
         if: always()
         run: |
           if [ -f out/produce.md ]; then cat out/produce.md >> "$GITHUB_STEP_SUMMARY"; fi
-      - name: 만든 편 수
+      # auto: 모두 대조를 통과했을 때만 true. 한 편이라도 모자라거나 값을 못 구하면 승인을 기다린다
+      - name: 만든 편 수와 승인 필요 여부
         id: count
-        run: echo "made=$(node -e "console.log(require('./out/produce.json').length)")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "made=$(node -e "console.log(require('./out/produce.json').length)")" >> "$GITHUB_OUTPUT"
+          echo "auto=$(node -e "console.log(require('./out/produce.json').every(p => !p.approval))")" >> "$GITHUB_OUTPUT"
       - name: 결과 넘기기
         if: steps.count.outputs.made != '0'
         uses: actions/upload-artifact@v4
@@ -78,17 +82,18 @@ jobs:
 
   approve:
     needs: make
-    # 만든 영상이 있을 때만 승인을 요청한다
+    # 만든 영상이 있을 때만 돈다. 대조를 통과했으면 바로, 아니면 approval 환경에서 승인을 기다린다
     if: needs.make.outputs.made != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment: approval
+    environment: ${{ needs.make.outputs.auto == 'true' && 'auto' || 'approval' }}
     permissions:
       contents: write
       actions: write
     steps:
       # 환경이 없거나 검토자가 비어 있으면 승인 없이 여기까지 온다. 그러면 예약하지 않고 실패한다.
       - name: 승인 검토자 확인
+        if: needs.make.outputs.auto != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -120,7 +125,7 @@ jobs:
         env:
           # 교시 번호가 바뀌면 다시 렌더·업로드한다
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-      # 조례·종례는 승인하면 바로 올린다. 수업은 19:07 KST 가 이미 지났을 때만 바로 올린다
+      # 조례·종례는 여기까지 오면 바로 올린다. 수업은 19:07 KST 가 이미 지났을 때만 바로 올린다
       - name: 바로 올릴 것이 있으면 publish 실행
         env:
           GH_TOKEN: ${{ github.token }}
