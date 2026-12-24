@@ -1,7 +1,6 @@
 // F2: Remotion 으로 렌더하고, 인스타그램 규격(moov 맨 앞, edit list 없음)으로 다시 감싼다.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
@@ -9,13 +8,13 @@ import { ROOT } from '../../lib/core.ts';
 import { inspectMp4 } from './media.ts';
 import type { ReelProps } from './remotion/props.ts';
 
-const require = createRequire(import.meta.url);
 const ENTRY = path.join(ROOT, 'src', 'features', 'video', 'remotion', 'index.ts');
 const BGM_DIR = path.join(ROOT, 'assets', 'bgm');
 
 /** Remotion 에 들어 있는 ffmpeg·ffprobe 를 쓴다 (따로 설치하지 않아도 된다). */
 export function remotionTool(tool: 'ffmpeg' | 'ffprobe', args: string[]): string {
-  const cli = require.resolve('@remotion/cli/remotion-cli.js');
+  // 패키지 exports 에 없는 파일이라 경로로 직접 찾는다
+  const cli = path.join(ROOT, 'node_modules', '@remotion', 'cli', 'remotion-cli.js');
   return execFileSync(process.execPath, [cli, tool, ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
@@ -50,6 +49,8 @@ export async function renderReel(dir: string, audioDir: string, props: ReelProps
     inputProps: props,
     codec: 'h264',
     pixelFormat: 'yuv420p',
+    // 표준 범위(tv) BT.709. 지정하지 않으면 yuvj420p(전체 범위)로 나온다
+    colorSpace: 'bt709',
     audioCodec: 'aac',
     sampleRate: 48000,
     crf: 20,

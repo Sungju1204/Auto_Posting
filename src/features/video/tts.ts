@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 import { requireEnv, sha1, UserError } from '../../lib/core.ts';
-import { isQuotaError } from '../script/generate.ts';
+import { isQuotaError, withRetry } from '../script/generate.ts';
 import { pcmToWav, readWav } from './media.ts';
 
 export const VOICE = 'Achird';
@@ -43,7 +43,8 @@ export async function speakAll(texts: string[], audioDir: string): Promise<Speec
     if (!existsSync(full)) {
       ai ??= new GoogleGenAI({ apiKey: requireEnv('GEMINI_API_KEY'), httpOptions: { apiVersion: 'v1beta' } });
       try {
-        writeFileSync(full, await synthesize(ai, model, text));
+        const client = ai;
+        writeFileSync(full, await withRetry(`음성 ${i + 1}/${texts.length}`, () => synthesize(client, model, text)));
       } catch (err) {
         if (isQuotaError(err)) {
           throw new UserError(
