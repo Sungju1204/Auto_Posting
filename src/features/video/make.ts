@@ -23,7 +23,7 @@ export function resolveTarget(arg: string): { id: string; concept: string } {
     const saved = path.join(reelDir(value), 'script.json');
     if (existsSync(saved)) return { id: value, concept: readJson<Script>(saved).concept };
     // ep02 를 콘셉트로 보고 Gemini 에게 엉뚱한 대본을 맡기지 않는다
-    if (/^(ep\d+|(open|close)-\d{4})$/.test(value)) throw new UserError(`content/scripts/${value}.json 이 없습니다. git pull 을 먼저 하세요.`);
+    if (/^(ep\d+|(open|close)-\d{4,6})$/.test(value)) throw new UserError(`content/scripts/${value}.json 이 없습니다. git pull 을 먼저 하세요.`);
   }
   return { id: idFromConcept(value), concept: value };
 }

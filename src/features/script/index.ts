@@ -6,6 +6,7 @@ import { generateScript } from './generate.ts';
 import { parseHandScript, parseScript, type Script } from './schema.ts';
 
 export { composeCaption, parseHandScript, parseScript, SERIES_NAME, type Script, type Series } from './schema.ts';
+export { unverified } from './verified.ts';
 
 /** 직접 쓴 대본. 레포에 커밋된 이 파일이 정본이라 out 의 저장본보다 먼저 쓴다. */
 export function plannedScriptFile(id: string): string {

@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { kstDate, OUT_DIR, QUEUE_FILE, readJson, reelDir, ROOT, UserError, writeJson } from '../../lib/core.ts';
-import { composeCaption, parseHandScript, type Script, type Series } from '../script/index.ts';
+import { composeCaption, parseHandScript, unverified, type Script, type Series } from '../script/index.ts';
 import { scenesOf } from '../video/remotion/props.ts';
 import { assertOrder, entryLabel, readQueue, type QueueEntry } from './queue.ts';
 import { ensureUploaded } from './upload.ts';
@@ -11,9 +11,19 @@ export const SCRIPTS_DIR = path.join(ROOT, 'content', 'scripts');
 export const PRODUCED_FILE = path.join(OUT_DIR, 'produce.json');
 export const PRODUCED_SUMMARY = path.join(OUT_DIR, 'produce.md');
 
-export type Produced = { id: string; lesson: number; series?: Series; date: string; videoUrl: string };
+/** approval: 사람의 승인이 필요한 이유. 없으면 승인 없이 예약한다 */
+export type Produced = { id: string; lesson: number; series?: Series; date: string; videoUrl: string; approval?: string };
 export type Planned = { script: Script; date: string; lesson: number };
 export type Selection = { make: Planned[]; past: Script[]; queued: Script[]; undated: Script[] };
+
+/** 이날 올리는 영상부터 대조를 통과하면 승인 없이 올린다 */
+export const AUTO_FROM = '2026-12-29';
+
+/** 사람의 승인이 필요한 이유. 없으면 바로 예약한다 */
+export function approvalReason(script: Script): string | undefined {
+  if (!script.date || script.date < AUTO_FROM) return `${AUTO_FROM} 전에 올리는 영상은 직접 승인합니다`;
+  return unverified(script).join(' · ') || undefined;
+}
 
 /**
  * 만들 대본을 고른다: date 가 오늘(KST) 이후이고 큐에 없는 것만, 날짜 순서대로.
@@ -58,10 +68,12 @@ export function readProduced(file = PRODUCED_FILE): Produced[] {
 
 /** 승인하는 사람이 Actions 실행 화면에서 볼 요약 (공개 로그: 키는 넣지 않는다) */
 export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Selection): string {
-  const lines = ['# 만든 영상 (승인하면 예약됩니다)', ''];
+  // 한 편이라도 승인이 필요하면 모두 기다린다 (produce.yml 의 auto)
+  const auto = made.length > 0 && made.every((m) => !m.approval);
+  const lines = [auto ? '# 만든 영상 (대조를 통과해 승인 없이 올라갑니다)' : '# 만든 영상 (승인하면 예약됩니다)', ''];
   if (!made.length) lines.push('만들 대본이 없습니다. 승인할 것이 없습니다.', '');
   for (const m of made) {
-    lines.push(`## ${entryLabel({ ...m, date: m.script.day ?? m.date })} · ${m.date} · \`${m.id}\``, '', ...(m.series ? ['승인하면 바로 게시됩니다.', ''] : []), `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
+    lines.push(`## ${entryLabel({ ...m, date: m.script.day ?? m.date })} · ${m.date} · \`${m.id}\``, '', ...(m.approval ? [`승인이 필요한 이유: ${m.approval}`, ''] : []), ...(m.series && !auto ? ['승인하면 바로 게시됩니다.', ''] : []), `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
     lines.push('', '**대사**', '');
     for (const [i, scene] of scenesOf(m.script).entries()) lines.push(`${i + 1}. ${scene.narration}`);
     // 게시되는 캡션 전문을 그대로 보여 준다. 캡션 안의 ``` 가 블록을 깨지 않게 더 긴 울타리를 쓴다
@@ -69,6 +81,7 @@ export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Se
     const fence = '`'.repeat(Math.max(3, ...[...caption.matchAll(/`+/g)].map((x) => x[0].length + 1)));
     lines.push('', '**캡션 (그대로 게시됨)**', '', `${fence}text`, caption, fence);
     lines.push('', '**자료**', '', ...(m.script.sources?.length ? m.script.sources.map((u) => `- ${u}`) : ['- (없음)']));
+    if (m.script.verified?.length) lines.push('', '**대조 기록**', '', ...m.script.verified.map((v) => `- ${v.fact} (${v.url})`));
     if (m.script.checks.length) lines.push('', '**⚠ 확인할 사실**', '', ...m.script.checks.map((c) => `- ${c}`));
     lines.push('');
   }
@@ -94,12 +107,14 @@ export async function produce(today = kstDate()): Promise<Produced[]> {
       writeJson(path.join(dir, 'script.json'), script);
       await makeReel(script.id, lesson);
       const { videoUrl } = await ensureUploaded(script.id, dir);
-      made.push({ id: script.id, lesson, ...(script.series ? { series: script.series } : {}), date, videoUrl, script });
+      const approval = approvalReason(script);
+      made.push({ id: script.id, lesson, ...(script.series ? { series: script.series } : {}), date, videoUrl, ...(approval ? { approval } : {}), script });
     }
   }
   const produced = made.map(({ script: _script, ...rest }) => rest);
   writeJson(PRODUCED_FILE, produced);
   writeFileSync(PRODUCED_SUMMARY, summaryMarkdown(made, sel), 'utf8');
-  console.log(made.length ? `\n✔ ${made.length}편을 만들었습니다. 승인하면 예약됩니다.` : '\n만들 대본이 없습니다.');
+  for (const m of made) console.log(m.approval ? `· ${m.id}: 승인을 기다립니다 (${m.approval})` : `· ${m.id}: 대조를 통과했습니다`);
+  console.log(made.length ? `\n✔ ${made.length}편을 만들었습니다.` : '\n만들 대본이 없습니다.');
   return produced;
 }

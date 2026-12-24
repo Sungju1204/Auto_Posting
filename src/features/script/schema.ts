@@ -96,6 +96,8 @@ const HandFields = {
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 KST YYYY-MM-DD').optional(),
   sources: z.array(z.url()).optional(),
   series: z.enum(SERIES).optional(),
+  /** 대조 기록. 대본을 쓰지 않은 에이전트가 확인한 사실과 그 주소 (docs/check-guide.md). 있으면 승인 없이 올라갈 수 있다 */
+  verified: z.array(z.object({ fact: short(200), url: z.url() })).optional(),
 };
 
 export const ScriptSchema = ScriptBodySchema.extend({

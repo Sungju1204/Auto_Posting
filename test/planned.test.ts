@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GeneratedBodySchema, parseHandScript, parseScript } from '../src/features/script/schema.ts';
 import { loadScripts, selectScripts, summaryMarkdown } from '../src/features/publish/produce.ts';
-import { composeCaption, ensureScript } from '../src/features/script/index.ts';
+import { composeCaption, ensureScript, unverified } from '../src/features/script/index.ts';
 import { assertArt } from '../src/features/video/art.ts';
 import { resolveTarget } from '../src/features/video/make.ts';
 import { scenesOf } from '../src/features/video/remotion/props.ts';
@@ -33,10 +33,15 @@ describe.each(files)('content/scripts/%s', (file) => {
     expect(total).toBeLessThanOrEqual(max!);
   });
 
+  it('대조 기록이 있으면 대본의 숫자가 모두 들어 있다', () => {
+    if (script.verified) expect(unverified(script)).toEqual([]);
+  });
+
   it('파일 이름이 종류와 날짜에 맞다', () => {
-    const day = (script.day ?? script.date)?.slice(5).replace('-', '');
-    if (script.series) expect(script.id).toBe(`${script.series === 'morning' ? 'open' : 'close'}-${day}`);
-    else expect(script.id).toMatch(/^ep\d{2}$/);
+    // 해가 바뀌어도 이름이 겹치지 않게 연도를 넣는다. 처음 두 편(12/24)만 MMDD 다
+    const day = (script.day ?? script.date)?.slice(2).replaceAll('-', '');
+    if (script.series) expect(script.id).toBe(`${script.series === 'morning' ? 'open' : 'close'}-${day === '261224' ? '1224' : day}`);
+    else expect(script.id).toMatch(/^ep\d{2,}$/);
     expect(script.date).toBeDefined();
     expect(script.sources?.length ?? 0).toBeGreaterThanOrEqual(script.series ? 3 : 1);
   });
