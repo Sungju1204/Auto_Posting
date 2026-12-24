@@ -18,7 +18,7 @@
 
 1. `npm run auto -- "콘셉트"` 를 실행하면 대본, 음성, 자막이 들어간 세로 영상이 만들어지고, 인스타그램 릴스로 올라간 뒤 게시물 주소가 출력된다. 확인할 사실(`checks`)이 남아 있으면 올리지 않고 멈춘다.
 2. 올리기 전에 보고 싶으면 `npm run make -- "콘셉트"` 로 만들기만 한다. 결과는 `out/<id>/` 에 `video.mp4`, `caption.txt`, `script.json` 으로 남는다. 확인한 뒤 `npm run post -- <id>` 로 올린다. `npm run check -- <id>` 는 업로드와 컨테이너 생성까지만 한다.
-3. `npm run schedule -- <id> 2026-12-27` 로 예약하면 PC 가 꺼져 있어도 그날 저녁 7시 7분쯤(KST) GitHub Actions 가 올린다. 예약은 날짜 순서대로 한다 (교시 번호가 날짜 순서로 붙는다).
+3. `npm run schedule -- <id> 2026-12-27` 로 예약하면 PC 가 꺼져 있어도 그날 밤 9시 7분쯤(KST) GitHub Actions 가 올린다. 예약은 날짜 순서대로 한다 (교시 번호가 날짜 순서로 붙는다).
 
 ## 핵심 기능 (이 3개만)
 
@@ -48,7 +48,7 @@
 
 ### F3 게시 규칙
 - 직접 쓴 대본은 main 에 올라가면 Actions 가 영상을 만든다. 2026-12-29 에 올리는 영상부터는 다른 에이전트의 대조(`docs/check-guide.md`)를 통과하면 승인 없이 올라가고, 대조 기록에 없는 숫자가 하나라도 있으면 승인을 기다린다.
-- 수업은 19:07 KST 쯤, 조례·종례는 대조 통과나 승인 직후 게시한다. 조례는 정오가 지나면 올리지 않는다.
+- 조례는 대조 통과나 승인 직후, 종례는 18:07, 수업은 21:07 KST 쯤 게시한다. 조례는 정오가 지나면 올리지 않는다.
 - 교시 번호는 `post`·`schedule` 할 때 확정한다 (지금까지 게시·예약된 가장 큰 번호 + 1). `make` 는 다음 번호로 미리 보기를 만들고, 확정 번호가 다르면 다시 렌더한 뒤 올린다.
 - 옵션은 플래그가 아닌 명령으로 나눈다 (`check` / `post` / `schedule`). PowerShell 에서 npm 이 플래그를 가로채는 사고를 막는다.
 - 같은 영상은 두 번 올라가지 않는다. 예약 실행이 다시 돌아도 마찬가지.
@@ -69,4 +69,4 @@
 | Gemini API (무료 등급) | 콘셉트만 넣었을 때의 대본 (`gemini-3.6-flash`) | `GEMINI_API_KEY`, `GEMINI_TEXT_MODEL` | 한도 초과 시 진행 상황을 알리고, 다시 실행하면 이어서 만든다. 다른 무료 모델로 `.env` 만 바꾼다 |
 | Instagram API with Unified Login (`graph.facebook.com/v26.0`) | 릴스 게시 | `IG_ACCESS_TOKEN` (EAA…), `IG_USER_ID` (`/me/assigned_instagram_accounts` 의 id) | 앱에서 손으로 올린다 (`out/<id>/` 의 파일 사용) |
 | Cloudinary | 영상 공개 주소 (`video_url`) | `CLOUDINARY_URL` | 다른 공개 호스팅 |
-| GitHub Actions | 예약 게시 (cron `7 10 * * *` UTC) | Secrets: `IG_ACCESS_TOKEN` | 로컬에서 `npm run post` |
+| GitHub Actions | 예약 게시 (cron `7 9 * * *`·`7 12 * * *` UTC) | Secrets: `IG_ACCESS_TOKEN` | 로컬에서 `npm run post` |

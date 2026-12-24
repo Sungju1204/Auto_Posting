@@ -25,7 +25,7 @@ npm run make -- ep02                             # content/scripts/ep02.json 에
 npm run check -- <id>                            # 업로드·컨테이너 생성까지만 (게시 안 함)
 npm run post -- <id>                             # 실제 게시, 게시물 주소 출력
 npm run auto -- "콘셉트"                          # 만들기 + 게시 (확인할 사실이 남아 있으면 멈춤)
-npm run schedule -- <id> 2026-12-27              # 그날 19:07 KST 쯤 Actions 가 게시
+npm run schedule -- <id> 2026-12-27              # 그날 21:07 KST 쯤 Actions 가 게시
 npm run studio                                   # 화면 미리보기 (목 대본)
 npm test
 ```
@@ -48,7 +48,7 @@ npm test
 1. `content/scripts/<id>.json` 을 main 에 push 한다 (형식은 `docs/contract.md`, `date` 필수).
 2. Actions `produce` 가 영상을 만들어 Cloudinary 에 올리고, 실행 요약에 교시·날짜·미리보기 주소·대사·자료를 적는다. 대조 기록(`verified`)이 다 갖춰진 대본은 바로 4번으로 가고, 아니면 승인 대기에서 멈춘다 (2026-12-28 에 올리는 것까지는 모두 멈춘다).
 3. 실행 화면의 **Review deployments → approval → Approve and deploy** 를 누르면 `content/queue.json` 에 예약된다. 누르지 않으면 그 영상은 올라가지 않는다.
-4. `publish` 가 수업은 그날 19:07 KST 쯤, 조례·종례는 바로 게시한다. 수업 승인이 그 시각보다 늦으면 바로 실행된다.
+4. `publish` 가 조례는 바로, 종례는 그날 18:07, 수업은 21:07 KST 쯤 게시한다. 승인이 그 시각보다 늦으면 바로 실행된다.
 
 자동 게시를 멈추려면 Claude 의 예약 작업을 끄거나, `src/features/publish/produce.ts` 의 `AUTO_FROM` 을 먼 날짜로 바꾼다 (모두 승인을 기다리게 된다).
 

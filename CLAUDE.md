@@ -90,7 +90,7 @@ npm run make -- "콘셉트"              # 영상만 만든다 → out/<id>/
 npm run check -- <id>                # 업로드·컨테이너까지만 (게시 안 함)
 npm run post -- <id>                 # 실제 게시
 npm run auto -- "콘셉트"              # 만들기 + 게시
-npm run schedule -- <id> 2026-12-27  # 예약 (Actions 가 19:07 KST 쯤 게시)
+npm run schedule -- <id> 2026-12-27  # 예약 (Actions 가 21:07 KST 쯤 게시)
 npm run studio                       # Remotion 화면 미리보기 (목 대본)
 npm test                             # 테스트
 node scripts/verify.mjs              # push 전 검사 (push 할 때 자동 실행)
