@@ -1,15 +1,16 @@
 // F2 입구: 콘셉트(또는 id) → out/<id>/ 에 script.json, caption.txt, video.mp4
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { idFromConcept, ID_PATTERN, readJson, reelDir } from '../../lib/core.ts';
+import { idFromConcept, ID_PATTERN, QUEUE_FILE, readJson, reelDir, writeJson } from '../../lib/core.ts';
+import { lessonFor, readQueue } from '../publish/queue.ts';
 import { composeCaption, ensureScript, printChecks, type Script } from '../script/index.ts';
 import { scenesOf, type ReelProps } from './remotion/props.ts';
 import { findBgm, renderReel } from './render.ts';
-import { planScenes } from './plan.ts';
+import { ensureLessonWith, planScenes } from './plan.ts';
 import { VIDEO } from './tokens.ts';
 import { speakAll } from './tts.ts';
 
-export type MadeReel = { id: string; dir: string; script: Script; video: string };
+export type MadeReel = { id: string; dir: string; script: Script; video: string; lesson: number };
 
 /** 인자가 이미 만든 id 면 그 폴더를, 아니면 콘셉트로 보고 id 를 만든다. */
 export function resolveTarget(arg: string): { id: string; concept: string } {
@@ -20,11 +21,16 @@ export function resolveTarget(arg: string): { id: string; concept: string } {
   return { id: idFromConcept(value), concept: value };
 }
 
-export async function makeReel(arg: string): Promise<MadeReel> {
+/**
+ * lesson 을 주지 않으면 미리 보기 번호(큐에 있으면 그 번호, 없으면 다음 번호)로 만든다.
+ * 실제 번호는 post·schedule 이 확정하고, 다르면 ensureLesson 이 다시 렌더한다.
+ */
+export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> {
   const { id, concept } = resolveTarget(arg);
   const dir = reelDir(id);
   mkdirSync(dir, { recursive: true });
-  console.log(`▶ ${id}  (${concept})`);
+  const number = lesson ?? lessonFor(readQueue(QUEUE_FILE), id);
+  console.log(`▶ ${id}  ${number}교시  (${concept})`);
 
   const script = await ensureScript(id, concept, dir);
   printChecks(script);
@@ -34,11 +40,17 @@ export async function makeReel(arg: string): Promise<MadeReel> {
   const speeches = await speakAll(scenesOf(script).map((s) => s.narration), audioDir);
   const scenes = planScenes(script, speeches);
   const bgmFile = findBgm();
-  const props: ReelProps = { scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };
+  const props: ReelProps = { lesson: number, scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };
   const seconds = scenes.reduce((n, s) => n + s.durationInFrames, 0) / VIDEO.fps;
   console.log(`· 길이: ${seconds.toFixed(1)}초, 장면 ${scenes.length}개, 배경음 ${bgmFile ?? '없음'}`);
 
   const video = await renderReel(dir, audioDir, props, bgmFile);
+  writeJson(path.join(dir, 'render.json'), { lesson: number });
   console.log(`✔ 완료: ${path.relative(process.cwd(), dir)}${path.sep} (video.mp4, caption.txt, script.json)`);
-  return { id, dir, script, video };
+  return { id, dir, script, video, lesson: number };
+}
+
+/** 영상에 박힌 교시 번호가 확정 번호와 다르면 다시 렌더한다 (음성은 저장본을 쓴다). */
+export function ensureLesson(id: string, lesson: number): Promise<boolean> {
+  return ensureLessonWith(id, lesson, makeReel);
 }

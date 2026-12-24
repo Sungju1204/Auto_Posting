@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ContainerStatus, IgClient, RecentMedia } from '../src/features/publish/instagram.ts';
 import { publishOnce, type Deps, type Posted } from '../src/features/publish/publish.ts';
-import { publishDue, readQueue, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
+import { assertOrder, lessonFor, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
 
 class MockIg implements IgClient {
   published: string[] = [];
@@ -49,8 +49,8 @@ beforeEach(() => {
   writeQueue(
     file,
     upsertEntry(
-      upsertEntry([], { id: 'reel-today', date: '2026-12-27', videoUrl: 'https://res.cloudinary.com/x/reel-today.mp4', caption: '오늘 캡션\n\n#금융' }),
-      { id: 'reel-later', date: '2026-12-28', videoUrl: 'https://res.cloudinary.com/x/reel-later.mp4', caption: '내일 캡션' },
+      upsertEntry([], { id: 'reel-today', lesson: 1, date: '2026-12-27', videoUrl: 'https://res.cloudinary.com/x/reel-today.mp4', caption: '오늘 캡션\n\n#금융' }),
+      { id: 'reel-later', lesson: 2, date: '2026-12-28', videoUrl: 'https://res.cloudinary.com/x/reel-later.mp4', caption: '내일 캡션' },
     ),
   );
 });
@@ -94,7 +94,7 @@ describe('예약 게시 (publish-due)', () => {
 
   it('이미 게시된 항목은 다시 예약할 수 없다', async () => {
     await publishDue(deps, file, '2026-12-27');
-    expect(() => upsertEntry(readQueue(file), { id: 'reel-today', date: '2026-12-30', videoUrl: 'x', caption: 'y' })).toThrow(/이미 게시/);
+    expect(() => upsertEntry(readQueue(file), { id: 'reel-today', lesson: 1, date: '2026-12-30', videoUrl: 'x', caption: 'y' })).toThrow(/이미 게시/);
   });
 });
 
@@ -108,5 +108,28 @@ describe('바로 게시 (post)', () => {
     expect(first.alreadyPosted).toBe(false);
     expect(second).toMatchObject({ alreadyPosted: true, permalink: first.permalink });
     expect(ig.published).toHaveLength(1);
+  });
+});
+
+describe('교시 번호 (게시 순서)', () => {
+  const entry = (id: string, lesson: number, date: string) => ({ id, lesson, date, videoUrl: 'u', caption: id });
+
+  it('연속으로 게시·예약하면 1, 2, 3 이 붙는다', () => {
+    let q = recordPosted([], entry('a', lessonFor([], 'a'), '2026-12-25'));
+    q = upsertEntry(q, entry('b', lessonFor(q, 'b'), '2026-12-26'));
+    q = upsertEntry(q, entry('c', lessonFor(q, 'c'), '2026-12-27'));
+    expect(q.map((e) => [e.id, e.lesson])).toEqual([['a', 1], ['b', 2], ['c', 3]]);
+    expect(lessonFor(q, 'b')).toBe(2); // 이미 있는 id 는 자기 번호
+  });
+
+  it('이미 있는 예약보다 이른 날짜는 거절한다', () => {
+    const q = upsertEntry([], entry('a', 1, '2026-12-28'));
+    expect(() => upsertEntry(q, entry('b', lessonFor(q, 'b'), '2026-12-27'))).toThrow(/2교시.*1교시.*날짜 순서/);
+  });
+
+  it('예약된 앞 교시보다 먼저 바로 게시하면 거절한다 (post 가 쓰는 검사)', () => {
+    const q = upsertEntry([], entry('a', 1, '2026-12-28'));
+    expect(() => assertOrder(recordPosted(q, entry('b', lessonFor(q, 'b'), '2026-12-25')))).toThrow(/2교시/);
+    expect(() => assertOrder(recordPosted(q, entry('b', 2, '2026-12-28')))).not.toThrow();
   });
 });

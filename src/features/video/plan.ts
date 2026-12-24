@@ -1,5 +1,7 @@
 // 음성 길이 → 장면 길이. 렌더러 없이 테스트할 수 있게 따로 둔다.
-import { UserError } from '../../lib/core.ts';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { readJson, reelDir, UserError } from '../../lib/core.ts';
 import type { Script } from '../script/schema.ts';
 import { scenesOf, type ReelProps } from './remotion/props.ts';
 import { DURATION, SCENE_TAIL_FRAMES, VIDEO } from './tokens.ts';
@@ -24,4 +26,19 @@ export function planScenes(script: Script, speeches: Speech[]): ReelProps['scene
   const last = scenes[scenes.length - 1];
   if (total < min && last) last.durationInFrames += min - total;
   return scenes;
+}
+
+/** out/<id>/render.json: 이 영상에 박힌 교시 번호 */
+export function renderedLesson(dir: string): number | undefined {
+  const file = path.join(dir, 'render.json');
+  return existsSync(file) ? readJson<{ lesson: number }>(file).lesson : undefined;
+}
+
+/** 박힌 번호가 다르면 render 를 부른다. 다시 렌더했으면 true */
+export async function ensureLessonWith(id: string, lesson: number, render: (id: string, lesson: number) => Promise<unknown>): Promise<boolean> {
+  const current = renderedLesson(reelDir(id));
+  if (current === lesson) return false;
+  console.log(`· 교시 번호: 영상은 ${current ?? '?'}교시, 게시 순서는 ${lesson}교시라 다시 렌더합니다.`);
+  await render(id, lesson);
+  return true;
 }

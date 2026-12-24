@@ -1,7 +1,11 @@
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mockScript } from '../src/features/script/mock.ts';
 import { inspectMp4, pcmToWav, readWav } from '../src/features/video/media.ts';
-import { planScenes } from '../src/features/video/plan.ts';
+import { ensureLessonWith, planScenes } from '../src/features/video/plan.ts';
+import { THEMES, themeOf } from '../src/features/video/remotion/BrandCover.tsx';
+import { juaWidth } from '../src/features/video/remotion/scenes.tsx';
 import { chunkNarration } from '../src/features/video/remotion/scenes.tsx';
 
 function box(type: string, ...children: Buffer[]): Buffer {
@@ -37,7 +41,7 @@ describe('음성 길이 → 장면 길이', () => {
 
   it('장면 = 훅 + 대본 장면, 길이는 음성 길이 + 여유', () => {
     const scenes = planScenes(mockScript, speeches(4.5));
-    expect(scenes[0]).toMatchObject({ type: 'hook', headline: mockScript.hook, audio: 'audio/0.wav' });
+    expect(scenes[0]).toMatchObject({ type: 'cover', narration: mockScript.hook, title: mockScript.coverTitle, mood: 'smile', audio: 'audio/0.wav' });
     expect(scenes[1]?.durationInFrames).toBe(Math.ceil(4.5 * 30) + 9);
   });
   it('25초보다 짧으면 마지막 장면을 늘린다', () => {
@@ -51,5 +55,34 @@ describe('음성 길이 → 장면 길이', () => {
     const chunks = chunkNarration('생활비 통장, 저축 통장, 비상금 통장. 이렇게 세 개예요.');
     expect(chunks.join(' ')).toBe('생활비 통장, 저축 통장, 비상금 통장. 이렇게 세 개예요.');
     for (const c of chunks) expect(c.length).toBeLessThanOrEqual(20);
+  });
+});
+
+describe('금융새내기 표지', () => {
+  it('교시 번호로 테마를 돌려 쓴다 (칠판·공책·연두)', () => {
+    expect(themeOf(1)).toBe(THEMES[0]);
+    expect(themeOf(2)).toBe(THEMES[1]);
+    expect(themeOf(4)).toBe(THEMES[0]);
+  });
+
+  it('목 표지 제목은 한 줄 7자 안팎', () => {
+    for (const line of mockScript.coverTitle) expect(line.length).toBeLessThanOrEqual(9);
+    expect(juaWidth('금리가')).toBeCloseTo(2.55);
+  });
+
+  it('영상에 박힌 교시 번호가 다를 때만 다시 렌더한다', async () => {
+    const id = 'reel-test-lesson';
+    const dir = path.join(process.cwd(), 'out', id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, 'render.json'), JSON.stringify({ lesson: 2 }));
+    const calls: number[] = [];
+    const render = async (_id: string, lesson: number) => calls.push(lesson);
+    try {
+      expect(await ensureLessonWith(id, 2, render)).toBe(false);
+      expect(await ensureLessonWith(id, 3, render)).toBe(true);
+      expect(calls).toEqual([3]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -5,6 +5,8 @@ import { publishOnce, type Deps, type Posted } from './publish.ts';
 
 export type QueueEntry = {
   id: string;
+  /** 교시 번호 (게시 순서, 1부터). 영상 표지에 박혀 있다 */
+  lesson: number;
   /** KST 날짜 YYYY-MM-DD */
   date: string;
   videoUrl: string;
@@ -23,12 +25,41 @@ export function writeQueue(file: string, entries: QueueEntry[]): void {
   writeJson(file, [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)));
 }
 
+/** 다음 교시 번호 = 큐에서 가장 큰 번호 + 1. 이 id 가 이미 있으면 그 번호. */
+export function lessonFor(entries: QueueEntry[], id: string): number {
+  const found = entries.find((e) => e.id === id);
+  if (found) return found.lesson;
+  return Math.max(0, ...entries.map((e) => e.lesson ?? 0)) + 1;
+}
+
+/** 교시 번호 순서와 날짜 순서가 같아야 한다 (번호가 큰데 먼저 올라가면 안 된다). */
+export function assertOrder(entries: QueueEntry[]): void {
+  const sorted = [...entries].sort((a, b) => a.lesson - b.lesson);
+  for (let i = 1; i < sorted.length; i += 1) {
+    const prev = sorted[i - 1]!;
+    const cur = sorted[i]!;
+    if (cur.date < prev.date) {
+      throw new Error(
+        `${cur.lesson}교시(${cur.id}, ${cur.date})가 ${prev.lesson}교시(${prev.id}, ${prev.date})보다 먼저 올라가게 됩니다. 예약은 날짜 순서대로 하세요.`,
+      );
+    }
+  }
+}
+
 /** 같은 id 가 있으면 날짜·주소·캡션을 바꾸고, 없으면 더한다. 이미 게시된 항목은 바꾸지 않는다. */
 export function upsertEntry(entries: QueueEntry[], entry: Omit<QueueEntry, 'status'>): QueueEntry[] {
   const found = entries.find((e) => e.id === entry.id);
   if (found?.status === 'posted') throw new Error(`${entry.id} 는 이미 게시됐습니다 (${found.permalink ?? found.mediaId}).`);
   const next = entries.filter((e) => e.id !== entry.id);
   next.push({ ...entry, status: 'pending' });
+  assertOrder(next);
+  return next;
+}
+
+/** 로컬에서 바로 게시한 영상을 큐에 posted 로 기록한다 (교시 번호의 정본이 큐 하나가 되도록). */
+export function recordPosted(entries: QueueEntry[], entry: Omit<QueueEntry, 'status'>): QueueEntry[] {
+  const next = entries.filter((e) => e.id !== entry.id);
+  next.push({ ...entry, status: 'posted' });
   return next;
 }
 

@@ -8,7 +8,7 @@ import { parseScript, printChecks } from '../script/index.ts';
 import { uploadVideo } from './cloudinary.ts';
 import { InstagramClient } from './instagram.ts';
 import { prepareContainer, publishOnce, realSleep, type Deps, type Posted } from './publish.ts';
-import { entryLedger, publishDue, readQueue, upsertEntry, writeQueue } from './queue.ts';
+import { assertOrder, entryLedger, lessonFor, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from './queue.ts';
 
 type State = { videoUrl?: string; videoSha1?: string; checked?: { containerId: string; at: string }; posted?: Posted };
 
@@ -43,20 +43,57 @@ async function ensureUploaded(id: string, dir: string): Promise<{ videoUrl: stri
   return { videoUrl, caption };
 }
 
+/** content/queue.json 만 커밋하고 push 한다. PC 가 꺼져 있어도 Actions 가 읽고, 다음 교시 번호가 맞게 이어진다. */
+function commitQueue(message: string): void {
+  const rel = path.relative(process.cwd(), QUEUE_FILE).split(path.sep).join('/');
+  execFileSync('git', ['add', rel], { stdio: 'inherit' });
+  execFileSync('git', ['commit', '-m', message, '--', rel], { stdio: 'inherit' });
+  try {
+    execFileSync('git', ['push'], { stdio: 'inherit' });
+  } catch {
+    throw new UserError('content/queue.json 은 커밋했지만 push 에 실패했습니다. git pull --rebase 후 git push 를 직접 실행하세요.');
+  }
+}
+
+/** 확정한 교시 번호와 영상의 번호가 다르면 다시 렌더한다 (Remotion 은 이때만 불러온다). */
+async function ensureLessonRendered(id: string, lesson: number): Promise<void> {
+  const { ensureLesson } = await import('../video/make.ts');
+  await ensureLesson(id, lesson);
+}
+
 async function postReel(id: string): Promise<void> {
   const dir = requireReel(id);
-  const queued = readQueue(QUEUE_FILE).find((e) => e.id === id && e.status === 'pending');
-  if (queued) throw new UserError(`${id} 는 ${queued.date} 에 예약돼 있습니다. 두 번 올라가지 않도록 지금 게시하지 않습니다.`);
+  const entries = readQueue(QUEUE_FILE);
+  const entry = entries.find((e) => e.id === id);
+  if (entry?.status === 'pending') throw new UserError(`${id} 는 ${entry.date} 에 예약돼 있습니다. 두 번 올라가지 않도록 지금 게시하지 않습니다.`);
+  const already = readState(dir).posted ?? entryLedger(QUEUE_FILE, id).posted();
+  if (already) {
+    console.log(`\n이미 게시된 영상이라 다시 올리지 않았습니다: ${already.permalink}`);
+    return;
+  }
+
+  const lesson = lessonFor(entries, id);
+  const date = kstDate();
+  try {
+    assertOrder(recordPosted(entries, { id, lesson, date, videoUrl: '', caption: '' }));
+  } catch (err) {
+    throw new UserError(`지금 올리면 교시 순서가 어긋납니다. ${err instanceof Error ? err.message : String(err)}`);
+  }
+  await ensureLessonRendered(id, lesson);
   const input = await ensureUploaded(id, dir);
   const result = await publishOnce(deps(), input, {
     posted: () => readState(dir).posted ?? entryLedger(QUEUE_FILE, id).posted(),
-    record: (posted) => writeState(dir, { ...readState(dir), posted }),
+    record: (posted) => {
+      writeState(dir, { ...readState(dir), posted });
+      writeQueue(QUEUE_FILE, recordPosted(readQueue(QUEUE_FILE), { id, lesson, date, ...input, ...posted }));
+    },
   });
   if (result.alreadyPosted) {
     console.log(`\n이미 게시된 영상이라 다시 올리지 않았습니다: ${result.permalink}`);
   } else {
-    console.log(`\n✔ 게시 완료: ${result.permalink}`);
+    console.log(`\n✔ ${lesson}교시 게시 완료: ${result.permalink}`);
   }
+  commitQueue(`chore: ${lesson}교시 ${id} 게시 기록`);
 }
 
 export const commands: Record<string, Command> = {
@@ -107,23 +144,23 @@ export const commands: Record<string, Command> = {
       if (date < today) throw new UserError(`지난 날짜입니다: ${date} (오늘 ${today})`);
       const dir = requireReel(id);
       if (readState(dir).posted) throw new UserError(`${id} 는 이미 게시됐습니다: ${readState(dir).posted?.permalink}`);
+      const queue = readQueue(QUEUE_FILE);
+      const lesson = lessonFor(queue, id);
+      // 날짜 순서부터 확인한다 (렌더·업로드 전에)
+      try {
+        upsertEntry(queue, { id, lesson, date, videoUrl: '', caption: '' });
+      } catch (err) {
+        throw new UserError(err instanceof Error ? err.message : String(err));
+      }
+      await ensureLessonRendered(id, lesson);
       const { videoUrl, caption } = await ensureUploaded(id, dir);
-      const entries = upsertEntry(readQueue(QUEUE_FILE), { id, date, videoUrl, caption });
+      const entries = upsertEntry(readQueue(QUEUE_FILE), { id, lesson, date, videoUrl, caption });
       const sameDay = entries.filter((e) => e.date === date && e.id !== id);
       if (sameDay.length) console.log(`⚠ ${date} 에 이미 예약된 항목이 있습니다: ${sameDay.map((e) => e.id).join(', ')}`);
       writeQueue(QUEUE_FILE, entries);
       if (date === today) console.log('⚠ 오늘 날짜입니다. 19:07 KST 가 지났다면 Actions 의 publish 를 수동 실행하세요.');
-
-      // PC 가 꺼져 있어도 Actions 가 읽도록 큐만 커밋하고 push 한다
-      const rel = path.relative(process.cwd(), QUEUE_FILE).split(path.sep).join('/');
-      execFileSync('git', ['add', rel], { stdio: 'inherit' });
-      execFileSync('git', ['commit', '-m', `chore: ${id} 를 ${date} 에 예약`, '--', rel], { stdio: 'inherit' });
-      try {
-        execFileSync('git', ['push'], { stdio: 'inherit' });
-      } catch {
-        throw new UserError('예약은 커밋했지만 push 에 실패했습니다. git pull --rebase 후 git push 를 직접 실행하세요. push 전에는 Actions 가 모릅니다.');
-      }
-      console.log(`\n✔ 예약: ${id} → ${date} 19:07 KST 쯤`);
+      commitQueue(`chore: ${lesson}교시 ${id} 를 ${date} 에 예약`);
+      console.log(`\n✔ 예약: ${id} → ${date} 19:07 KST 쯤 (${lessonFor(readQueue(QUEUE_FILE), id)}교시)`);
     },
   },
 
