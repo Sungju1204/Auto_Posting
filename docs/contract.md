@@ -5,29 +5,99 @@
 
 ## 공통
 
-<!-- /kickoff 가 이 프로젝트의 공통 규칙(경로·에러 모양·시각 형식)을 적는다 -->
+- 모든 명령은 `npm run <명령> -- <인자>` 로 실행하고 플래그(`--x`)는 받지 않는다. 옵션은 명령으로 나눈다.
+- 결과물 폴더는 `out/<id>/`. `<id>` 는 `^[a-z0-9-]+$` (지금은 `reel-` + 콘셉트 sha1 앞 8자).
+- 시각은 ISO 8601 UTC (`2026-12-27T10:08:41.000Z`), 날짜는 KST `YYYY-MM-DD`.
+- 실패는 `UserError`(사용자가 고칠 수 있음) 또는 일반 `Error` 로 던진다. `src/cli.ts` 가 메시지를 비밀값을 가린 뒤 출력하고 exit 1 로 끝낸다.
 
-<!-- 새 항목은 아래 틀을 복사한다
-
-## METHOD /api/<기능>/<경로>
+## script.json (F1 대본 → F2 영상 · F3 게시)
 
 | 항목 | 값 |
 |---|---|
-| 담당 | |
-| 상태 | 목 / 구현됨 |
-
-요청
-
-```json
-{}
-```
-
-응답 200
+| 담당 | F1 `src/features/script/` |
+| 정의 | `src/features/script/schema.ts` 의 `ScriptSchema` |
+| 목 | `src/features/script/mock.ts` 의 `mockScript` (아래 예시와 같다) |
+| 상태 | 구현됨 |
 
 ```json
-{}
+{
+  "id": "reel-mock0001",
+  "concept": "용돈 받으면 통장 3개로 나눠요. 생활비 70%, 저축 20%, 비상금 10%",
+  "hook": "용돈 받자마자 3개로 쪼개요",
+  "scenes": [
+    { "type": "bigText", "narration": "저는 용돈이 들어오면 그날 바로 통장 세 개로 나눠요.", "headline": "들어온 날 바로 나눠요" },
+    { "type": "list", "narration": "생활비 통장, 저축 통장, 비상금 통장. 이렇게 세 개예요.", "headline": "통장 3개", "items": ["생활비 통장", "저축 통장", "비상금 통장"] },
+    { "type": "number", "narration": "생활비에는 70퍼센트를 넣어요.", "headline": "생활비", "value": "70%" },
+    { "type": "compare", "narration": "나머지는 저축에 20퍼센트, 비상금에 10퍼센트예요.", "headline": "나머지는 이렇게", "left": { "label": "저축", "text": "20%" }, "right": { "label": "비상금", "text": "10%" } },
+    { "type": "bigText", "narration": "생활비 통장 잔액만 보면 돼서, 이번 달에 얼마 쓸 수 있는지 바로 보여요.", "headline": "잔액 = 쓸 수 있는 돈" },
+    { "type": "bigText", "narration": "여러분은 용돈 어떻게 나눠요? 댓글로 알려 주세요.", "headline": "여러분은 어떻게 나눠요?" }
+  ],
+  "caption": "용돈 받자마자 통장 3개로 나누는 방법 💸\n생활비 70 / 저축 20 / 비상금 10\n여러분 비율도 궁금해요!",
+  "hashtags": ["#통장쪼개기", "#대학생재테크", "#금융기초", "#용돈관리"],
+  "checks": []
+}
 ```
 
-에러: 400 `{ "error": "..." }` (언제)
+- `scenes` 5~7개. `type` 별 필수: `number` → `value`, `list` → `items`(2~4), `compare` → `left`·`right`.
+- `checks` 가 비어 있지 않으면 `auto` 는 게시하지 않는다. 사람이 확인한 뒤 `[]` 로 비운다.
+- 형식이 틀리면 `parseScript()` 가 어디가 틀렸는지 담아 에러를 던진다.
 
--->
+## out/<id>/ (F2 영상 → F3 게시)
+
+| 항목 | 값 |
+|---|---|
+| 담당 | F2 `src/features/video/` (`makeReel(arg)`) |
+| 상태 | 구현됨 |
+
+| 파일 | 내용 |
+|---|---|
+| `script.json` | 위 계약 |
+| `caption.txt` | `caption` + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
+| `video.mp4` | 1080x1920, 30fps, 25~40초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음 |
+| `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
+| `publish.json` | F3 내부 기록: `{ "videoUrl", "videoSha1", "checked": { "containerId", "at" }, "posted": { "mediaId", "permalink", "postedAt" } }` |
+
+## content/queue.json (F3 `schedule` → GitHub Actions `publish-due`)
+
+| 항목 | 값 |
+|---|---|
+| 담당 | F3 `src/features/publish/queue.ts` |
+| 상태 | 구현됨 (실제 Actions 실행은 미확인) |
+
+```json
+[
+  {
+    "id": "reel-1a2b3c4d",
+    "date": "2026-12-27",
+    "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/reel-1a2b3c4d.mp4",
+    "caption": "캡션 본문\n\n#금융기초 #대학생재테크",
+    "status": "pending"
+  },
+  {
+    "id": "reel-9f8e7d6c",
+    "date": "2026-12-26",
+    "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/reel-9f8e7d6c.mp4",
+    "caption": "…",
+    "status": "posted",
+    "mediaId": "17900000000000000",
+    "permalink": "https://www.instagram.com/reel/XXXXXXXX/",
+    "postedAt": "2026-12-26T10:08:41.000Z"
+  }
+]
+```
+
+- 손으로 고치지 않는다. `schedule` 이 넣고 커밋·push 하며, Actions 가 게시 뒤 `posted` 로 바꿔 커밋한다.
+
+## IgClient (F3 내부, 목 교체 지점)
+
+`src/features/publish/instagram.ts` 의 `IgClient` 인터페이스. 실제 구현은 `InstagramClient`, 테스트 목은 `test/publish.test.ts` 의 `MockIg`.
+
+| 메서드 | 실제 호출 (`https://graph.instagram.com/v27.0`) |
+|---|---|
+| `createReel(videoUrl, caption)` | `POST /<IG_ID>/media` `{ media_type: "REELS", video_url, caption, share_to_feed: true, is_ai_generated: true }` → `{ id }` |
+| `status(containerId)` | `GET /<containerId>?fields=status_code,status` → `IN_PROGRESS·FINISHED·ERROR·EXPIRED·PUBLISHED` |
+| `publish(containerId)` | `POST /<IG_ID>/media_publish` `{ creation_id }` → `{ id }` |
+| `permalink(mediaId)` | `GET /<mediaId>?fields=permalink` |
+| `recentMedia()` | `GET /<IG_ID>/media?fields=id,caption,permalink&limit=20` |
+
+`<IG_ID>` 는 `GET /me?fields=user_id,username` 의 `user_id`.
