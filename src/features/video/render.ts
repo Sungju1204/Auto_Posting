@@ -1,0 +1,79 @@
+// F2: Remotion 으로 렌더하고, 인스타그램 규격(moov 맨 앞, edit list 없음)으로 다시 감싼다.
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { bundle } from '@remotion/bundler';
+import { renderMedia, selectComposition } from '@remotion/renderer';
+import { ROOT } from '../../lib/core.ts';
+import { inspectMp4 } from './media.ts';
+import type { ReelProps } from './remotion/props.ts';
+
+const require = createRequire(import.meta.url);
+const ENTRY = path.join(ROOT, 'src', 'features', 'video', 'remotion', 'index.ts');
+const BGM_DIR = path.join(ROOT, 'assets', 'bgm');
+
+/** Remotion 에 들어 있는 ffmpeg·ffprobe 를 쓴다 (따로 설치하지 않아도 된다). */
+export function remotionTool(tool: 'ffmpeg' | 'ffprobe', args: string[]): string {
+  const cli = require.resolve('@remotion/cli/remotion-cli.js');
+  return execFileSync(process.execPath, [cli, tool, ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+export function findBgm(): string | undefined {
+  if (!existsSync(BGM_DIR)) return undefined;
+  return readdirSync(BGM_DIR)
+    .filter((f) => /\.(mp3|wav|m4a|aac|ogg)$/i.test(f))
+    .sort()[0];
+}
+
+/** Remotion 이 읽을 public 폴더를 out/<id>/public 에 만든다: 글꼴 + 음성 + 배경음 */
+function stagePublic(dir: string, audioDir: string, bgm: string | undefined): string {
+  const stage = path.join(dir, 'public');
+  rmSync(stage, { recursive: true, force: true });
+  mkdirSync(stage, { recursive: true });
+  cpSync(path.join(ROOT, 'public', 'fonts'), path.join(stage, 'fonts'), { recursive: true });
+  cpSync(audioDir, path.join(stage, 'audio'), { recursive: true });
+  if (bgm) cpSync(path.join(BGM_DIR, bgm), path.join(stage, 'bgm', bgm));
+  return stage;
+}
+
+export async function renderReel(dir: string, audioDir: string, props: ReelProps, bgmFile: string | undefined): Promise<string> {
+  const publicDir = stagePublic(dir, audioDir, bgmFile);
+  console.log('· 렌더: 묶는 중...');
+  const serveUrl = await bundle({ entryPoint: ENTRY, publicDir });
+  const composition = await selectComposition({ serveUrl, id: 'Reel', inputProps: props });
+  const raw = path.join(dir, 'video.raw.mp4');
+  let last = -1;
+  await renderMedia({
+    composition,
+    serveUrl,
+    inputProps: props,
+    codec: 'h264',
+    pixelFormat: 'yuv420p',
+    audioCodec: 'aac',
+    sampleRate: 48000,
+    crf: 20,
+    outputLocation: raw,
+    overwrite: true,
+    licenseKey: 'free-license',
+    onProgress: ({ progress }) => {
+      const pct = Math.floor(progress * 10) * 10;
+      if (pct !== last) {
+        last = pct;
+        process.stdout.write(`· 렌더: ${pct}%\r`);
+      }
+    },
+  });
+  process.stdout.write('\n');
+
+  // 인스타그램 규격: moov atom 을 맨 앞으로, edit list 없이. 재인코딩 없이 다시 감싼다.
+  const out = path.join(dir, 'video.mp4');
+  const tmp = path.join(dir, 'video.tmp.mp4');
+  remotionTool('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-c', 'copy', '-movflags', '+faststart', '-use_editlist', '0', tmp]);
+  renameSync(tmp, out);
+  rmSync(raw);
+  const info = inspectMp4(readFileSync(out));
+  if (!info.moovBeforeMdat) throw new Error(`video.mp4 의 moov 가 mdat 뒤에 있습니다: ${info.topLevel.join(',')}`);
+  if (info.hasEditList) throw new Error('video.mp4 에 edit list(elst)가 남아 있습니다.');
+  return out;
+}

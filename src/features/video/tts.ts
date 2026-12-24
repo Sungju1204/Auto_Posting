@@ -1,0 +1,61 @@
+// F2: 장면별 음성. 같은 문장·같은 목소리면 저장해 둔 파일을 다시 쓴다.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { GoogleGenAI } from '@google/genai';
+import { requireEnv, sha1, UserError } from '../../lib/core.ts';
+import { isQuotaError } from '../script/generate.ts';
+import { pcmToWav, readWav } from './media.ts';
+
+export const VOICE = 'Achird';
+export const STYLE = '대학생 친구에게 설명하듯 밝고 또렷하게, 조금 빠른 속도로';
+
+export type { Speech } from './plan.ts';
+import type { Speech } from './plan.ts';
+
+export function audioFileName(model: string, text: string): string {
+  return `${sha1(`${model}|${VOICE}|${STYLE}|${text}`).slice(0, 12)}.wav`;
+}
+
+async function synthesize(ai: GoogleGenAI, model: string, text: string): Promise<Buffer> {
+  const interaction = await ai.interactions.create({
+    model,
+    input: [{ type: 'user_input', content: [{ type: 'text', text, annotations: [{ type: 'speech_metadata', style: STYLE }] }] }],
+    response_format: { type: 'audio' },
+    generation_config: { speech_config: [{ voice: VOICE, language: 'ko-KR' }] },
+  });
+  const audio = (interaction as { output_audio?: { data?: string; mime_type?: string; sample_rate?: number; channels?: number } }).output_audio;
+  if (!audio?.data) throw new Error('Gemini TTS 응답에 음성이 없습니다.');
+  const bytes = Buffer.from(audio.data, 'base64');
+  if (bytes.toString('ascii', 0, 4) === 'RIFF') return bytes;
+  return pcmToWav(bytes, audio.sample_rate ?? 24000, audio.channels ?? 1);
+}
+
+/** 문장마다 음성을 만들어 audioDir 에 저장하고 길이를 돌려준다. 한도를 넘으면 어디까지 했는지 알려 준다. */
+export async function speakAll(texts: string[], audioDir: string): Promise<Speech[]> {
+  mkdirSync(audioDir, { recursive: true });
+  const model = requireEnv('GEMINI_TTS_MODEL');
+  let ai: GoogleGenAI | undefined;
+  const result: Speech[] = [];
+  let requested = 0;
+  for (const [i, text] of texts.entries()) {
+    const file = audioFileName(model, text);
+    const full = path.join(audioDir, file);
+    if (!existsSync(full)) {
+      ai ??= new GoogleGenAI({ apiKey: requireEnv('GEMINI_API_KEY'), httpOptions: { apiVersion: 'v1beta' } });
+      try {
+        writeFileSync(full, await synthesize(ai, model, text));
+      } catch (err) {
+        if (isQuotaError(err)) {
+          throw new UserError(
+            `Gemini 무료 한도를 넘었습니다 (음성 단계). 대본은 저장됐고, 음성은 ${i}/${texts.length}개까지 만들었습니다.\n같은 명령을 다시 실행하면 ${i + 1}번째 장면부터 이어서 만듭니다.`,
+          );
+        }
+        throw err;
+      }
+      requested += 1;
+    }
+    result.push({ file, seconds: readWav(readFileSync(full)).seconds });
+  }
+  console.log(`· 음성: ${texts.length}개 장면 (새로 요청 ${requested}개, 저장본 ${texts.length - requested}개)`);
+  return result;
+}
