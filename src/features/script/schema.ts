@@ -2,6 +2,8 @@
 import { z } from 'zod';
 
 export const SCENE_TYPES = ['bigText', 'number', 'compare', 'list'] as const;
+/** 표지 캐릭터 표정. BrandCover.tsx 의 Mood 와 같다. */
+export const MOODS = ['smile', 'curious', 'compare', 'worry'] as const;
 
 const short = (max: number) => z.string().trim().min(1).max(max);
 
@@ -30,7 +32,9 @@ export const SceneSchema = z
   });
 
 export const ScriptBodySchema = z.object({
-  hook: short(40).describe('첫 2초에 보일 훅 한 문장. 화면 글자이자 첫 대사'),
+  coverTitle: z.array(short(9)).length(2).describe('표지 제목 두 줄. 한 줄에 공백 포함 7자 안팎'),
+  mood: z.enum(MOODS).describe('표지 캐릭터 표정: smile=웃음, curious=궁금, compare=비교, worry=걱정'),
+  hook: short(40).describe('표지 위로 나가는 첫 대사 한 문장'),
   scenes: z.array(SceneSchema).min(5).max(7),
   caption: short(1800).describe('인스타그램 캡션 본문 (해시태그 제외)'),
   hashtags: z

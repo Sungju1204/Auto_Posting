@@ -4,6 +4,8 @@ import type { Script } from './schema.ts';
 export const mockScript: Script = {
   id: 'reel-mock0001',
   concept: '용돈 받으면 통장 3개로 나눠요. 생활비 70%, 저축 20%, 비상금 10%',
+  coverTitle: ['통장 3개로', '쪼개 봤어요'],
+  mood: 'smile',
   hook: '용돈 받자마자 3개로 쪼개요',
   scenes: [
     {

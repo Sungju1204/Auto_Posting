@@ -47,3 +47,25 @@ describe('script.json 계약', () => {
     expect(flagUnseenNumbers({ ...body, scenes }, concept).checks).toEqual([expect.stringMatching(/"100"/)]);
   });
 });
+
+describe('Gemini 한도 판별', async () => {
+  const { isQuotaError, isTransientError, perMinuteWait } = await import('../src/features/script/generate.ts');
+  const err = (status: number, message: string) => Object.assign(new Error(message), { status });
+
+  it('분당 한도는 안내된 초 + 2 만큼 기다린다', () => {
+    const e = err(429, '429 Rate limit exceeded for model gemini-3.8-flash-tts (limit: 3 requests per minute on Free Tier). Please retry in 4s');
+    expect(perMinuteWait(e)).toBe(6);
+    expect(isQuotaError(e)).toBe(false);
+  });
+  it('하루 한도는 기다리지 않고 한도 초과로 본다', () => {
+    const e = err(429, 'Quota exceeded: requests per day');
+    expect(perMinuteWait(e)).toBeUndefined();
+    expect(isQuotaError(e)).toBe(true);
+  });
+  it('TTS 연결 오류(한도 초과가 바뀐 것)는 기다렸다 다시 한다', () => {
+    expect(isTransientError(Object.assign(new Error('Unexpected HTTP client error: TypeError: unusable'), { name: 'APIConnectionError' }))).toBe(true);
+  });
+  it('429 가 아니면 한도 초과가 아니다', () => {
+    expect(isQuotaError(err(503, 'high demand'))).toBe(false);
+  });
+});
