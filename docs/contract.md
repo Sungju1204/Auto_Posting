@@ -101,7 +101,7 @@
 
 `src/features/publish/instagram.ts` 의 `IgClient` 인터페이스. 실제 구현은 `InstagramClient`, 테스트 목은 `test/publish.test.ts` 의 `MockIg`.
 
-| 메서드 | 실제 호출 (`https://graph.instagram.com/v27.0`) |
+| 메서드 | 실제 호출 (`https://graph.facebook.com/v26.0`, Instagram API with Unified Login) |
 |---|---|
 | `createReel(videoUrl, caption)` | `POST /<IG_ID>/media` `{ media_type: "REELS", video_url, caption, share_to_feed: true, is_ai_generated: true }` → `{ id }` |
 | `status(containerId)` | `GET /<containerId>?fields=status_code,status` → `IN_PROGRESS·FINISHED·ERROR·EXPIRED·PUBLISHED` |
@@ -109,4 +109,6 @@
 | `permalink(mediaId)` | `GET /<mediaId>?fields=permalink` |
 | `recentMedia()` | `GET /<IG_ID>/media?fields=id,caption,permalink&limit=20` |
 
-`<IG_ID>` 는 `GET /me?fields=user_id,username` 의 `user_id`.
+`<IG_ID>` 는 `.env` 의 `IG_USER_ID` (17841 로 시작). 값은 `GET /me/assigned_instagram_accounts?fields=id,username` 의 `id` 다. Unified Login 에서는 `/me` 가 인스타그램 계정을 돌려주지 않는다.
+
+게시·확인 전에 한 번 `GET /me/permissions` 로 `instagram_basic`·`instagram_content_publish` 가 `granted` 인지 본다. 없으면 이름을 적어 멈춘다. 토큰 갱신(`ig_refresh_token`)은 쓰지 않는다.
