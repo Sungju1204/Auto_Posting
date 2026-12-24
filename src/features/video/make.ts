@@ -10,7 +10,7 @@ import { findBgm, renderReel } from './render.ts';
 import { analyzeSpeech, ensureLessonWith, planScenes } from './plan.ts';
 import { spoken } from './timing.ts';
 import { VIDEO } from './tokens.ts';
-import { speakAll } from './tts.ts';
+import { givenVoices, speakAll } from './tts.ts';
 
 export type MadeReel = { id: string; dir: string; script: Script; video: string; lesson: number };
 
@@ -46,7 +46,9 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
 
   const audioDir = path.join(dir, 'audio');
   const lines = scenesOf(script).map((s) => s.narration);
-  const speeches = (await speakAll(lines.map(spoken), audioDir)).map((s, i) => analyzeSpeech(s, lines[i]!, audioDir));
+  const texts = lines.map(spoken);
+  const voices = givenVoices(id, texts, audioDir) ?? (await speakAll(texts, audioDir));
+  const speeches = voices.map((s, i) => analyzeSpeech(s, lines[i]!, audioDir));
   const scenes = planScenes(script, speeches);
   const bgmFile = findBgm();
   const props: ReelProps = { lesson: number, scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };

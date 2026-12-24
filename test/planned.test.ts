@@ -1,5 +1,5 @@
 // 직접 쓴 대본: 올라온 파일이 모두 바로 렌더할 수 있는 상태인지 확인한다.
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,9 @@ import { loadScripts, selectScripts } from '../src/features/publish/produce.ts';
 import { composeCaption, ensureScript } from '../src/features/script/index.ts';
 import { assertArt } from '../src/features/video/art.ts';
 import { resolveTarget } from '../src/features/video/make.ts';
+import { scenesOf } from '../src/features/video/remotion/props.ts';
 import { spoken } from '../src/features/video/timing.ts';
+import { givenVoices, VOICE_DIR } from '../src/features/video/tts.ts';
 
 const DIR = path.join(process.cwd(), 'content', 'scripts');
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json'));
@@ -27,6 +29,31 @@ describe.each(files)('content/scripts/%s', (file) => {
     const total = spoken([script.hook, ...script.scenes.map((s) => s.narration)].join('')).length;
     expect(total).toBeGreaterThanOrEqual(220);
     expect(total).toBeLessThanOrEqual(320);
+  });
+});
+
+describe('직접 넣은 음성', () => {
+  const inTemp = (run: (dir: string) => void) => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'voice-'));
+    try {
+      run(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it.each(files.filter((f) => existsSync(path.join(VOICE_DIR, f.replace(/\.json$/, '')))))('%s 의 모든 대사에 음성이 있다', (file) => {
+    const script = load(file);
+    const texts = scenesOf(script).map((s) => spoken(s.narration));
+    inTemp((dir) => expect(givenVoices(script.id, texts, dir)?.every((v) => v.seconds > 1)).toBe(true));
+  });
+
+  it('폴더가 없으면 Gemini 를 쓰고, 대사와 맞는 음성이 없으면 멈춘다', () => {
+    inTemp((dir) => {
+      expect(givenVoices('ep98', ['안녕'], dir, dir)).toBeUndefined();
+      mkdirSync(path.join(dir, 'ep98'));
+      expect(() => givenVoices('ep98', ['안녕'], dir, dir)).toThrow(/대본과 맞지 않습니다/);
+    });
   });
 });
 

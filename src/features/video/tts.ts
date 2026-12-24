@@ -1,8 +1,8 @@
 // F2: 장면별 음성. 같은 문장·같은 목소리면 저장해 둔 파일을 다시 쓴다.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
-import { requireEnv, sha1, UserError } from '../../lib/core.ts';
+import { requireEnv, ROOT, sha1, UserError } from '../../lib/core.ts';
 import { isQuotaError, withRetry } from '../script/generate.ts';
 import { pcmToWav, readWav } from './media.ts';
 
@@ -16,6 +16,29 @@ import type { Speech } from './plan.ts';
 
 export function audioFileName(model: string, text: string): string {
   return `${sha1(`${model}|${VOICE}|${STYLE}|${text}`).slice(0, 12)}.wav`;
+}
+
+export const VOICE_DIR = path.join(ROOT, 'content', 'voice');
+export const givenVoiceName = (text: string): string => `${sha1(text).slice(0, 12)}.wav`;
+
+/**
+ * content/voice/<id>/ 에 직접 넣은 음성이 있으면 그것을 쓴다 (TTS 를 요청하지 않는다). 폴더가 없으면 undefined.
+ * 한 영상에 두 목소리가 섞이지 않게, 대사와 맞는 파일이 하나라도 없으면 멈춘다.
+ */
+export function givenVoices(id: string, texts: string[], audioDir: string, root = VOICE_DIR): Speech[] | undefined {
+  const dir = path.join(root, id);
+  if (!existsSync(dir)) return undefined;
+  const missing = texts.filter((text) => !existsSync(path.join(dir, givenVoiceName(text))));
+  if (missing.length) {
+    throw new UserError(`content/voice/${id}/ 의 음성이 대본과 맞지 않습니다. 음성이 없는 대사:\n${missing.map((t) => `  - ${givenVoiceName(t)}  ${t}`).join('\n')}\n이 폴더를 지우면 Gemini 음성으로 만듭니다.`);
+  }
+  mkdirSync(audioDir, { recursive: true });
+  console.log(`· 음성: 직접 넣은 content/voice/${id}/ 의 ${texts.length}개를 씁니다`);
+  return texts.map((text) => {
+    const file = `given-${givenVoiceName(text)}`; // TTS 저장본과 이름이 겹치지 않게
+    copyFileSync(path.join(dir, givenVoiceName(text)), path.join(audioDir, file));
+    return { file, seconds: readWav(readFileSync(path.join(audioDir, file))).seconds };
+  });
 }
 
 async function synthesize(ai: GoogleGenAI, model: string, text: string): Promise<Buffer> {
