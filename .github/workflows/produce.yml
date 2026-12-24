@@ -21,6 +21,8 @@ env:
   GEMINI_TTS_MODEL: gemini-3.8-flash-tts
 jobs:
   make:
+    # main 의 대본만 만든다 (다른 브랜치에서 수동 실행해도 아무것도 하지 않는다)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
