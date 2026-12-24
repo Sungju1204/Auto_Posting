@@ -1,0 +1,40 @@
+{
+  "name": "auto-posting",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "auto": "tsx src/cli.ts auto",
+    "make": "tsx src/cli.ts make",
+    "check": "tsx src/cli.ts check",
+    "post": "tsx src/cli.ts post",
+    "schedule": "tsx src/cli.ts schedule",
+    "publish-due": "tsx src/cli.ts publish-due",
+    "studio": "remotion studio src/features/video/remotion/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@google/genai": "3.12.0",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "cloudinary": "2.12.0",
+    "dotenv": "18.0.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "tsx": "4.23.16",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
