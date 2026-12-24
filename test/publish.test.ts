@@ -133,3 +133,20 @@ describe('교시 번호 (게시 순서)', () => {
     expect(() => assertOrder(recordPosted(q, entry('b', 2, '2026-12-28')))).not.toThrow();
   });
 });
+
+describe('인스타그램 권한 검사', async () => {
+  const { missingPermissions } = await import('../src/features/publish/instagram.ts');
+  it('instagram_basic·instagram_content_publish 가 granted 면 통과', () => {
+    expect(missingPermissions([
+      { permission: 'instagram_basic', status: 'granted' },
+      { permission: 'instagram_content_publish', status: 'granted' },
+      { permission: 'ads_management', status: 'granted' },
+    ])).toEqual([]);
+  });
+  it('빠지거나 declined 인 권한 이름을 돌려준다', () => {
+    expect(missingPermissions([
+      { permission: 'instagram_basic', status: 'granted' },
+      { permission: 'instagram_content_publish', status: 'declined' },
+    ])).toEqual(['instagram_content_publish']);
+  });
+});

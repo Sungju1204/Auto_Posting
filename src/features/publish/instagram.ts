@@ -1,7 +1,17 @@
-// Instagram API with Instagram Login (graph.instagram.com). 토큰은 헤더로만 보내고 어디에도 출력하지 않는다.
+// Instagram API with Unified Login (graph.facebook.com). 토큰은 헤더로만 보내고 어디에도 출력하지 않는다.
+// 새 앱은 예전 Instagram Login 을 못 쓴다. 토큰은 EAA 로 시작하고, 갱신(ig_refresh_token)은 쓰지 않는다.
 import { redact, requireEnv, UserError } from '../../lib/core.ts';
 
-export const IG_API = 'https://graph.instagram.com/v27.0';
+export const IG_API = 'https://graph.facebook.com/v26.0';
+
+/** 게시에 꼭 필요한 권한 */
+export const REQUIRED_PERMISSIONS = ['instagram_basic', 'instagram_content_publish'] as const;
+
+/** GET /me/permissions 응답에서 빠진 필수 권한 이름 */
+export function missingPermissions(rows: { permission?: string; status?: string }[]): string[] {
+  const granted = new Set(rows.filter((r) => r.status === 'granted').map((r) => r.permission));
+  return REQUIRED_PERMISSIONS.filter((p) => !granted.has(p));
+}
 
 export type ContainerStatus = 'IN_PROGRESS' | 'FINISHED' | 'ERROR' | 'EXPIRED' | 'PUBLISHED';
 export type RecentMedia = { id: string; caption?: string; permalink?: string };
@@ -18,7 +28,7 @@ export interface IgClient {
 type Json = Record<string, unknown>;
 
 export class InstagramClient implements IgClient {
-  private userId: string | undefined;
+  private checked = false;
 
 
   private async call(method: 'GET' | 'POST', pathname: string, body?: Json): Promise<Json> {
@@ -44,22 +54,25 @@ export class InstagramClient implements IgClient {
     return data;
   }
 
-  /** 계정 ID 는 /me 로 조회한다. 문서의 응답이 data 배열로 감싸진 경우도 받는다. */
-  async me(): Promise<{ userId: string; username: string }> {
-    const data = await this.call('GET', '/me?fields=user_id,username');
-    const row = (Array.isArray(data.data) ? (data.data[0] as Json) : data) ?? {};
-    const userId = String(row.user_id ?? row.id ?? '');
-    if (!userId) throw new UserError('인스타그램 /me 응답에 user_id 가 없습니다.');
-    return { userId, username: String(row.username ?? '') };
+  /** 계정 ID 는 .env 의 IG_USER_ID (GET /me/assigned_instagram_accounts 의 id). /me 는 인스타그램 계정을 돌려주지 않는다. */
+  private igId(): string {
+    const id = requireEnv('IG_USER_ID').trim();
+    if (!/^\d+$/.test(id)) throw new UserError('IG_USER_ID 는 숫자여야 합니다 (17841 로 시작하는 인스타그램 계정 ID).');
+    return id;
   }
 
-  private async igId(): Promise<string> {
-    this.userId ??= (await this.me()).userId;
-    return this.userId;
+  /** 토큰에 게시 권한이 있는지 한 번만 본다. 없으면 이름을 적어 멈춘다. */
+  async assertPermissions(): Promise<void> {
+    if (this.checked) return;
+    const data = await this.call('GET', '/me/permissions');
+    const missing = missingPermissions((data.data as { permission?: string; status?: string }[] | undefined) ?? []);
+    if (missing.length) throw new UserError(`인스타그램 토큰에 권한이 없습니다: ${missing.join(', ')}. 앱 대시보드에서 권한을 허용하고 토큰을 다시 받으세요.`);
+    this.checked = true;
   }
 
   async createReel(videoUrl: string, caption: string): Promise<string> {
-    const data = await this.call('POST', `/${await this.igId()}/media`, {
+    await this.assertPermissions();
+    const data = await this.call('POST', `/${this.igId()}/media`, {
       media_type: 'REELS',
       video_url: videoUrl,
       caption,
@@ -75,7 +88,8 @@ export class InstagramClient implements IgClient {
   }
 
   async publish(containerId: string): Promise<string> {
-    const data = await this.call('POST', `/${await this.igId()}/media_publish`, { creation_id: containerId });
+    await this.assertPermissions();
+    const data = await this.call('POST', `/${this.igId()}/media_publish`, { creation_id: containerId });
     return String(data.id);
   }
 
@@ -85,7 +99,7 @@ export class InstagramClient implements IgClient {
   }
 
   async recentMedia(): Promise<RecentMedia[]> {
-    const data = await this.call('GET', `/${await this.igId()}/media?fields=id,caption,permalink&limit=20`);
+    const data = await this.call('GET', `/${this.igId()}/media?fields=id,caption,permalink&limit=20`);
     return (data.data as RecentMedia[] | undefined) ?? [];
   }
 }

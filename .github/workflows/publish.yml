@@ -1,5 +1,5 @@
 # 예약 게시: 매일 10:07 UTC (19:07 KST) 에 content/queue.json 의 오늘 항목만 올린다. 렌더링은 하지 않는다.
-# 필요한 Secret: IG_ACCESS_TOKEN. 공개 레포라 로그도 공개된다 — 토큰을 출력하는 단계를 넣지 않는다.
+# 필요한 Secret: IG_ACCESS_TOKEN, IG_USER_ID. 공개 레포라 로그도 공개된다 — 토큰을 출력하는 단계를 넣지 않는다.
 name: publish
 on:
   schedule:
@@ -26,6 +26,7 @@ jobs:
         run: npm run publish-due
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
       # 게시가 실패해도 이미 올라간 항목의 기록은 남긴다
       - name: 게시 기록 커밋
         if: always()
