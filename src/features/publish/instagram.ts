@@ -20,12 +20,11 @@ type Json = Record<string, unknown>;
 export class InstagramClient implements IgClient {
   private userId: string | undefined;
 
-  constructor(private readonly token = requireEnv('IG_ACCESS_TOKEN')) {}
 
   private async call(method: 'GET' | 'POST', pathname: string, body?: Json): Promise<Json> {
     const res = await fetch(`${IG_API}${pathname}`, {
       method,
-      headers: { Authorization: `Bearer ${this.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Authorization: `Bearer ${requireEnv('IG_ACCESS_TOKEN')}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await res.text();
