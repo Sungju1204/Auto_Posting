@@ -52,3 +52,14 @@ describe('selectScripts', () => {
     expect(() => selectScripts([hand('ep02', '2026-12-25')], q, '2026-12-24')).toThrow(/순서/);
   });
 });
+
+describe('승인 요약', () => {
+  it('게시될 캡션 전문이 들어간다', async () => {
+    const { composeCaption } = await import('../src/features/script/schema.ts');
+    const s = hand('ep02', '2026-12-25');
+    const sel = selectScripts([s], [], '2026-12-24');
+    const md = summaryMarkdown([{ id: 'ep02', lesson: 1, date: '2026-12-25', videoUrl: 'https://x/ep02.mp4', script: s }], sel);
+    expect(md).toContain(composeCaption(s));
+    expect(md).toContain('https://example.com/a');
+  });
+});

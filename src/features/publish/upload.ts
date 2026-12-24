@@ -22,7 +22,7 @@ export async function ensureUploaded(id: string, dir: string): Promise<{ videoUr
     return { videoUrl: state.videoUrl, caption };
   }
   console.log('· 업로드: Cloudinary 에 올리는 중...');
-  const videoUrl = await uploadVideo(video, id);
+  const videoUrl = await uploadVideo(video, id, hash);
   writeState(dir, { ...state, videoUrl, videoSha1: hash });
   console.log(`· 업로드: ${videoUrl}`);
   return { videoUrl, caption };

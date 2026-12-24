@@ -11,15 +11,18 @@ function configure(): void {
   cloudinary.config({ api_key: m[1], api_secret: m[2], cloud_name: m[3], secure: true });
 }
 
-/** public_id 는 영문 id 라서 주소에 한글이 들어가지 않는다. */
-export async function uploadVideo(file: string, id: string): Promise<string> {
+/**
+ * public_id 는 영문 id + 영상 해시 앞 12자라서 주소에 한글이 없고, 내용이 다르면 주소도 다르다.
+ * 덮어쓰지 않으므로 승인·예약한 주소에서 다른 영상이 나갈 수 없다.
+ */
+export async function uploadVideo(file: string, id: string, hash: string): Promise<string> {
   configure();
   try {
     const res = await cloudinary.uploader.upload(file, {
       resource_type: 'video',
       folder: FOLDER,
-      public_id: id,
-      overwrite: true,
+      public_id: `${id}-${hash.slice(0, 12)}`,
+      overwrite: false,
       unique_filename: false,
     });
     return res.secure_url;

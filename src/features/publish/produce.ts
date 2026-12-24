@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { kstDate, OUT_DIR, QUEUE_FILE, readJson, reelDir, ROOT, UserError, writeJson } from '../../lib/core.ts';
-import { parseHandScript, type Script } from '../script/index.ts';
+import { composeCaption, parseHandScript, type Script } from '../script/index.ts';
 import { scenesOf } from '../video/remotion/props.ts';
 import { assertOrder, readQueue, type QueueEntry } from './queue.ts';
 import { ensureUploaded } from './upload.ts';
@@ -62,6 +62,10 @@ export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Se
     lines.push(`## ${m.lesson}교시 · ${m.date} · \`${m.id}\``, '', `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
     lines.push('', '**대사**', '');
     for (const [i, scene] of scenesOf(m.script).entries()) lines.push(`${i + 1}. ${scene.narration}`);
+    // 게시되는 캡션 전문을 그대로 보여 준다. 캡션 안의 ``` 가 블록을 깨지 않게 더 긴 울타리를 쓴다
+    const caption = composeCaption(m.script);
+    const fence = '`'.repeat(Math.max(3, ...[...caption.matchAll(/`+/g)].map((x) => x[0].length + 1)));
+    lines.push('', '**캡션 (그대로 게시됨)**', '', `${fence}text`, caption, fence);
     lines.push('', '**자료**', '', ...(m.script.sources?.length ? m.script.sources.map((u) => `- ${u}`) : ['- (없음)']));
     if (m.script.checks.length) lines.push('', '**⚠ 확인할 사실**', '', ...m.script.checks.map((c) => `- ${c}`));
     lines.push('');
