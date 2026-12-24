@@ -1,6 +1,6 @@
 # 직접 쓴 대본(content/scripts/<id>.json, date 있는 것)을 영상으로 만들고, 사람이 승인한 것만 예약한다.
-# 게시는 하지 않는다. 예약된 영상은 publish.yml 이 그날 19:07 KST 쯤 올린다.
-# 필요한 Secret: GEMINI_API_KEY, CLOUDINARY_URL. 인스타그램 키는 쓰지 않는다.
+# 게시는 publish.yml 이 한다: 수업은 그날 19:07 KST 쯤, 조례·종례는 승인 직후.
+# 필요한 Secret: CLOUDINARY_URL. 음성은 키 없이 만들고, 인스타그램 키는 쓰지 않는다.
 # 공개 레포라 로그와 실행 요약도 공개된다 — 키를 출력하는 단계를 넣지 않는다.
 name: produce
 on:
@@ -10,15 +10,10 @@ on:
       - 'content/scripts/**'
       - 'content/art/**'
   workflow_dispatch:
-# 새 push 가 오면 승인 대기 중인 이전 실행을 취소하고 새 실행이 대신한다
-concurrency:
-  group: produce
-  cancel-in-progress: true
+# 실행마다 따로 승인을 기다린다. 종례가 올라와도 낮에 만든 수업의 승인 대기가 취소되지 않는다.
+# 같은 대본을 고쳐 다시 올리면 옛 실행은 승인해도 예약되지 않는다 (commands.ts 의 assertSameScript)
 permissions:
   contents: read
-env:
-  # 비밀이 아니다. 음성 파일 이름(캐시 키)에 들어가니 두 job 이 같은 값을 쓴다
-  GEMINI_TTS_MODEL: gemini-3.8-flash-tts
 jobs:
   make:
     # main 의 대본만 만든다 (다른 브랜치에서 수동 실행해도 아무것도 하지 않는다)
@@ -29,6 +24,17 @@ jobs:
       made: ${{ steps.count.outputs.made }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # push 로 올라온 대본만 만든다. 그림만 바뀌었거나 수동 실행이면 비워 두고 전부 본다
+      - name: 이번에 올라온 대본
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          ids=$(git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- content/scripts | sed -n 's#^content/scripts/\(.*\)\.json$#\1#p' | tr '\n' ' ')
+          echo "PRODUCE_IDS=$ids" >> "$GITHUB_ENV"
+          echo "대본: ${ids:-전부}"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -44,7 +50,6 @@ jobs:
       - name: 영상 만들기 (예약·게시 안 함)
         run: npm run produce
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
       # 실패해도 이미 만든 음성은 남긴다
       - name: 음성 캐시 저장
@@ -114,19 +119,21 @@ jobs:
           npm run schedule-made
         env:
           # 교시 번호가 바뀌면 다시 렌더·업로드한다
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-      # 오늘 예약인데 19:07 KST 가 이미 지났으면 오늘 게시가 돌지 않으니 바로 실행시킨다
-      - name: 늦은 승인이면 publish 실행
+      # 조례·종례는 승인하면 바로 올린다. 수업은 19:07 KST 가 이미 지났을 때만 바로 올린다
+      - name: 바로 올릴 것이 있으면 publish 실행
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           today=$(TZ=Asia/Seoul date +%F)
           now=$(TZ=Asia/Seoul date +%H%M)
-          due=$(node -e "console.log(require('./out/produce.json').some(p => p.date === '$today'))")
-          if [ "$due" = "true" ] && [ "$now" -ge 1907 ]; then
-            echo "오늘(${today}) 예약인데 19:07 KST 가 지났습니다. publish 를 실행합니다."
+          has() { node -e "console.log(require('./out/produce.json').some(p => p.date === '$today' && $1))"; }
+          if [ "$(has '!p.series')" = "true" ] && [ "$now" -ge 1907 ]; then
+            echo "오늘(${today}) 수업인데 19:07 KST 가 지났습니다. 오늘 것을 모두 올립니다."
             gh workflow run publish.yml --ref main
+          elif [ "$(has 'p.series')" = "true" ]; then
+            echo "조례·종례를 바로 올립니다."
+            gh workflow run publish.yml --ref main -f only=market
           else
             echo "publish 는 예정대로 19:07 KST 에 돕니다."
           fi
