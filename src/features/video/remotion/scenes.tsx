@@ -222,7 +222,7 @@ const Card: React.FC<{ t: Theme; side: SideProps | undefined; delay: number }> =
     >
       {art ? <Art name={art} height={SIZE.cardArt} delay={delay + 4} /> : null}
       <div style={{ ...title(t, fitSize(label, SIZE.cardLabel, 1, inner)), color: t.books[1], opacity: 0.75 }}>{label}</div>
-      <div style={{ ...title(t, fitSize(text, SIZE.cardText, 2, inner)), color: t.books[1] }}>{text}</div>
+      <div style={{ ...title(t, fitSize(text, art ? SIZE.cardText : SIZE.cardTextOnly, 2, inner)), color: t.books[1] }}>{text}</div>
     </div>
   );
 };

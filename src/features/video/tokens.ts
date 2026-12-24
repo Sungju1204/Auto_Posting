@@ -50,6 +50,8 @@ export const SIZE = {
   item: 64,
   cardLabel: 48,
   cardText: 72,
+  /** 그림 없는 비교 카드의 글자 */
+  cardTextOnly: 128,
   /** 그림 높이: 큰 글자 장면, 비교 카드 */
   art: 420,
   cardArt: 210,
