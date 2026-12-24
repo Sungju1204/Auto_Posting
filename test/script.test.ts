@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { responseSchema } from '../src/features/script/generate.ts';
+import { mockScript } from '../src/features/script/mock.ts';
+import { composeCaption, parseScript, parseScriptBody } from '../src/features/script/schema.ts';
+import { idFromConcept } from '../src/lib/core.ts';
+
+describe('script.json 계약', () => {
+  it('목 대본이 계약을 통과한다', () => {
+    expect(parseScript(mockScript)).toEqual(mockScript);
+  });
+
+  it('장면이 5개보다 적으면 에러', () => {
+    expect(() => parseScriptBody({ ...mockScript, scenes: mockScript.scenes.slice(0, 3) })).toThrow(/형식 오류/);
+  });
+
+  it('number 장면에 value 가 없으면 에러', () => {
+    const scenes = mockScript.scenes.map((s) => (s.type === 'number' ? { ...s, value: undefined } : s));
+    expect(() => parseScriptBody({ ...mockScript, scenes })).toThrow(/value/);
+  });
+
+  it('checks 가 없으면 에러 (빈 배열이라도 있어야 한다)', () => {
+    const { checks: _drop, ...rest } = mockScript;
+    expect(() => parseScriptBody(rest)).toThrow(/checks/);
+  });
+
+  it('caption.txt = 캡션 + 해시태그, 2,200자·30개 제한', () => {
+    expect(composeCaption(mockScript)).toMatch(/\n\n#통장쪼개기 /);
+    expect(() => composeCaption({ caption: 'a'.repeat(2200), hashtags: ['#a'] })).toThrow(/2200/);
+    expect(() => composeCaption({ caption: 'a', hashtags: Array.from({ length: 31 }, (_, i) => `#t${i}`) })).toThrow(/30/);
+  });
+
+  it('Gemini 에 넘길 JSON 스키마를 만든다', () => {
+    const schema = responseSchema() as { properties: Record<string, unknown> };
+    expect(Object.keys(schema.properties)).toEqual(expect.arrayContaining(['hook', 'scenes', 'caption', 'hashtags', 'checks']));
+  });
+
+  it('id 는 영문·숫자·하이픈만, 같은 콘셉트는 같은 id', () => {
+    const id = idFromConcept('적금 처음 드는 법');
+    expect(id).toMatch(/^reel-[0-9a-f]{8}$/);
+    expect(idFromConcept(' 적금 처음 드는 법 ')).toBe(id);
+  });
+});
