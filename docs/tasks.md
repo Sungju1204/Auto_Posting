@@ -13,3 +13,8 @@
 | T5 | 게시(F3) | `npm run check -- <id>` 를 실제로 돌린다 (Cloudinary 업로드 + 컨테이너 FINISHED, 게시 안 함) | Cloudinary 주소와 FINISHED 컨테이너 id 가 출력되고 계정에 새 게시물이 없다 | | 대기 | 필요 키: `CLOUDINARY_URL`·`IG_ACCESS_TOKEN`. 의존: T4 |
 | T6 | 게시(F3) | 첫 실제 릴스를 게시한다 (`npm run post -- <id>`) | **사용자 확인 뒤** 실행해 permalink 가 출력되고, 같은 명령을 다시 돌리면 "이미 게시된 영상" 으로 끝난다 | | 대기 | 되돌릴 수 없음. 필요 키: `IG_ACCESS_TOKEN`·`CLOUDINARY_URL`. 의존: T5 |
 | T7 | 게시(F3) | 예약을 실제로 연결한다: GitHub Secret `IG_ACCESS_TOKEN` 등록, `npm run schedule -- <id> <날짜>`, 그날 Actions `publish` 실행 확인 | 예약한 날 Actions 가 성공하고 queue.json 이 `posted` 로 커밋되며, workflow_dispatch 로 다시 돌려도 게시 0건 | | 대기 | 필요: GitHub Secret `IG_ACCESS_TOKEN`. 중복 방지는 목 테스트(`test/publish.test.ts`)로 확인됨. 의존: T6 |
+| T8 | 영상(F2) | BrandCover.tsx 를 \`src/features/video/remotion/\` 으로 옮겨 첫 장면에 쓴다. Jua 글꼴 파일을 넣고 delayRender 로 불러온다. 표지 위로 훅 대사 | 렌더한 영상의 0프레임에 N교시·표지 제목이 Jua 로 보이고, 표지 디자인이 원본과 같다 | | 대기 | 의존: T10(대본 필드). 계약: script.json coverTitle·mood |
+| T9 | 영상(F2) | 본문 장면을 교시 테마 색·새싹 동전 캐릭터로 바꾸고, 말하는 동안 눈·잎이 살짝 움직이게 한다. 제목 Jua, 자막 Pretendard | 장면 유형 4개 프레임에서 테마 색·캐릭터가 보이고, 연속 프레임 두 장에서 눈·잎 위치가 다르며, 글자가 안전 영역 안에 있다 | | 대기 | 의존: T8 |
+| T10 | 대본(F1) | 대본 JSON 에 coverTitle(2줄, 줄당 공백 포함 7자 안팎)·mood 를 더하고, 말투를 수업 듣고 온 새내기 해요체로, 채널명 금융새내기를 프롬프트에 넣는다 | 실제 Gemini 대본이 새 스키마를 통과하고 coverTitle 각 줄이 9자 이하 | | 대기 | contract: script.json. 필요 키: \`GEMINI_API_KEY\` |
+| T11 | 게시(F3) | 교시 번호를 post·schedule 때 확정(큐 최대 + 1), 미리 보기 번호와 다르면 다시 렌더 후 업로드. 로컬 post 도 큐에 기록·push. 예약은 날짜 순서대로만 | 목 테스트: 연속 게시에 1·2·3 이 붙고, 이른 날짜 예약이 거절되며, 번호가 다르면 렌더 함수가 불린다 | | 대기 | contract: queue.json lesson. 의존: T8 |
+| T12 | 영상(F2) | 새 디자인으로 영상 1개를 다시 만들어 ffprobe 와 장면별 프레임을 확인한다 | ffprobe 규격 통과, 0프레임이 표지, 장면별 프레임에 잘림·겹침·안전 영역 침범 없음 | | 대기 | 의존: T8, T9, T10 |

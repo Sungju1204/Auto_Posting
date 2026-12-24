@@ -17,12 +17,14 @@
 | 담당 | F1 `src/features/script/` |
 | 정의 | `src/features/script/schema.ts` 의 `ScriptSchema` |
 | 목 | `src/features/script/mock.ts` 의 `mockScript` (아래 예시와 같다) |
-| 상태 | 구현됨 |
+| 상태 | 목 (coverTitle·mood 추가, 구현 전) |
 
 ```json
 {
   "id": "reel-mock0001",
   "concept": "용돈 받으면 통장 3개로 나눠요. 생활비 70%, 저축 20%, 비상금 10%",
+  "coverTitle": ["통장 3개로", "쪼개 봤어요"],
+  "mood": "smile",
   "hook": "용돈 받자마자 3개로 쪼개요",
   "scenes": [
     { "type": "bigText", "narration": "저는 용돈이 들어오면 그날 바로 통장 세 개로 나눠요.", "headline": "들어온 날 바로 나눠요" },
@@ -38,6 +40,8 @@
 }
 ```
 
+- `coverTitle`: 표지 제목 두 줄, 한 줄에 공백 포함 9자 이하 (7자 안팎 권장). `mood`: `smile` · `curious` · `compare` · `worry`.
+- `hook`: 표지 위로 나가는 첫 대사. 화면 글자로는 표지 제목이 대신한다.
 - `scenes` 5~7개. `type` 별 필수: `number` → `value`, `list` → `items`(2~4), `compare` → `left`·`right`.
 - `checks` 가 비어 있지 않으면 `auto` 는 게시하지 않는다. 사람이 확인한 뒤 `[]` 로 비운다.
 - 형식이 틀리면 `parseScript()` 가 어디가 틀렸는지 담아 에러를 던진다.
@@ -53,7 +57,8 @@
 |---|---|
 | `script.json` | 위 계약 |
 | `caption.txt` | `caption` + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
-| `video.mp4` | 1080x1920, 30fps, 25~40초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음 |
+| `video.mp4` | 1080x1920, 30fps, 25~40초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시 표지 |
+| `render.json` | 이 영상에 박힌 교시 번호 `{ "lesson": 3 }`. 게시 때 확정 번호와 다르면 다시 렌더한다 |
 | `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
 | `publish.json` | F3 내부 기록: `{ "videoUrl", "videoSha1", "checked": { "containerId", "at" }, "posted": { "mediaId", "permalink", "postedAt" } }` |
 
@@ -62,12 +67,13 @@
 | 항목 | 값 |
 |---|---|
 | 담당 | F3 `src/features/publish/queue.ts` |
-| 상태 | 구현됨 (실제 Actions 실행은 미확인) |
+| 상태 | 목 (lesson 추가, 구현 전). 실제 Actions 실행은 미확인 |
 
 ```json
 [
   {
     "id": "reel-1a2b3c4d",
+    "lesson": 2,
     "date": "2026-12-27",
     "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/reel-1a2b3c4d.mp4",
     "caption": "캡션 본문\n\n#금융기초 #대학생재테크",
@@ -75,6 +81,7 @@
   },
   {
     "id": "reel-9f8e7d6c",
+    "lesson": 1,
     "date": "2026-12-26",
     "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/reel-9f8e7d6c.mp4",
     "caption": "…",
@@ -87,6 +94,8 @@
 ```
 
 - 손으로 고치지 않는다. `schedule` 이 넣고 커밋·push 하며, Actions 가 게시 뒤 `posted` 로 바꿔 커밋한다.
+- 로컬 `post` 로 바로 올린 영상도 `date` = 게시한 날, `status: "posted"` 로 들어간다. 그래서 이 파일이 교시 번호의 정본이다.
+- `lesson`: 교시 번호. 다음 번호 = 이 파일의 가장 큰 `lesson` + 1. 예약은 날짜 순서대로만 받는다 (이미 있는 `pending` 항목보다 이른 날짜는 거절).
 
 ## IgClient (F3 내부, 목 교체 지점)
 
