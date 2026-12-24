@@ -31,6 +31,7 @@ export function redact(text: string): string {
   }
   return out
     .replace(/IGAA[A-Za-z0-9_-]{10,}/g, '<IG_TOKEN>')
+    .replace(/EAA[A-Za-z0-9]{30,}/g, '<IG_TOKEN>')
     .replace(/AQ\.[A-Za-z0-9_-]{10,}/g, '<GEMINI_KEY>')
     .replace(/access_token=[^&\s"]+/g, 'access_token=<hidden>')
     .replace(/cloudinary:\/\/[^@\s]+@/g, 'cloudinary://<hidden>@');

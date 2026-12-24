@@ -22,3 +22,10 @@ describe('redact', () => {
     delete process.env.IG_ACCESS_TOKEN;
   });
 });
+
+describe('Unified Login 토큰', () => {
+  it('EAA 토큰을 가린다', () => {
+    const fakeMeta = ['EA', 'AV', 'z'.repeat(60)].join('');
+    expect(redact(`t=${fakeMeta}`)).not.toContain(fakeMeta);
+  });
+});
