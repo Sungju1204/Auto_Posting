@@ -63,7 +63,8 @@
 
 | 이름 | 용도 | 키 이름 (`.env`) | 막히면 대안 |
 |---|---|---|---|
-| Gemini API (무료 등급) | 대본 (`gemini-3.8-flash`), 음성 (`gemini-3.8-flash-tts`) | `GEMINI_API_KEY`, `GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL` | 한도 초과 시 진행 상황을 알리고, 다시 실행하면 이어서 만든다. 다른 무료 모델로 `.env` 만 바꾼다 |
+| Supertonic 3 (공개 모델, `sherpa-onnx-node` 로 직접 실행) | 음성. 처음 한 번 129MB 를 내려받아 `.cache/voice/` 에 둔다 | 없음 | `content/voice/<id>/` 에 직접 녹음한 음성을 넣는다 |
+| Gemini API (무료 등급) | 콘셉트만 넣었을 때의 대본 (`gemini-3.6-flash`) | `GEMINI_API_KEY`, `GEMINI_TEXT_MODEL` | 한도 초과 시 진행 상황을 알리고, 다시 실행하면 이어서 만든다. 다른 무료 모델로 `.env` 만 바꾼다 |
 | Instagram API with Unified Login (`graph.facebook.com/v26.0`) | 릴스 게시 | `IG_ACCESS_TOKEN` (EAA…), `IG_USER_ID` (`/me/assigned_instagram_accounts` 의 id) | 앱에서 손으로 올린다 (`out/<id>/` 의 파일 사용) |
 | Cloudinary | 영상 공개 주소 (`video_url`) | `CLOUDINARY_URL` | 다른 공개 호스팅 |
 | GitHub Actions | 예약 게시 (cron `7 10 * * *` UTC) | Secrets: `IG_ACCESS_TOKEN` | 로컬에서 `npm run post` |

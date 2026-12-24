@@ -12,7 +12,7 @@ Remotion 공식 에이전트 스킬은 `npx remotion skills add` 로 설치한�
 
 ```bash
 npm install
-cp .env.example .env   # GEMINI_API_KEY, GEMINI_TEXT_MODEL, GEMINI_TTS_MODEL, IG_ACCESS_TOKEN, CLOUDINARY_URL
+cp .env.example .env   # GEMINI_API_KEY, GEMINI_TEXT_MODEL, IG_ACCESS_TOKEN, CLOUDINARY_URL
 ```
 
 예약 게시를 쓰려면 GitHub 저장소 Settings → Secrets and variables → Actions 에 `IG_ACCESS_TOKEN` 을 넣는다.
