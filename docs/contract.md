@@ -17,7 +17,7 @@
 | 담당 | F1 `src/features/script/` |
 | 정의 | `src/features/script/schema.ts` 의 `ScriptSchema` |
 | 목 | `src/features/script/mock.ts` 의 `mockScript` (아래 예시와 같다) |
-| 상태 | 목 (coverTitle·mood 추가, 구현 전) |
+| 상태 | 구현됨 |
 
 ```json
 {
@@ -67,7 +67,7 @@
 | 항목 | 값 |
 |---|---|
 | 담당 | F3 `src/features/publish/queue.ts` |
-| 상태 | 목 (lesson 추가, 구현 전). 실제 Actions 실행은 미확인 |
+| 상태 | 구현됨 (목 테스트). 실제 Actions 실행은 미확인 |
 
 ```json
 [

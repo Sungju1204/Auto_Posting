@@ -1,7 +1,7 @@
-# auto-posting
+# auto-posting · 금융새내기
 
 콘셉트 한 줄을 넣으면 대본·음성·자막이 든 세로 릴스를 만들어 인스타그램에 올려 주는 명령줄 프로그램.
-대학생 눈높이의 금융 기초 채널(통장, 적금, 세금, 금리, 소비 습관)을 2026-12-25 ~ 2027-01-10 하루 1개씩 올리려고 만들었다.
+대학생 눈높이의 금융 기초 채널 **금융새내기**(통장, 적금, 세금, 금리, 소비 습관)를 2026-12-25 ~ 2027-01-10 하루 1개씩 올리려고 만들었다.
 
 - 대본·음성: Gemini API (무료 등급) · 영상: Remotion · 영상 보관: Cloudinary · 예약 게시: GitHub Actions
 
@@ -33,9 +33,11 @@ npm test
 - 대본의 `checks` 에 확인할 사실이 나오면 확인한 뒤 `out/<id>/script.json` 의 `checks` 를 `[]` 로 비운다.
 - 대본을 고쳤으면 `npm run make -- <id>` 로 다시 렌더한다. 바뀐 문장만 음성을 새로 만든다.
 - 배경음은 `assets/bgm/` 에 파일을 넣을 때만 깔린다.
+- 영상은 "N교시" 표지로 시작한다. 번호는 `post`·`schedule` 할 때 게시 순서대로 정해지고(`content/queue.json`), 미리 보기와 다르면 그때 다시 렌더한다. 예약은 날짜 순서대로 한다.
+- 무료 등급 음성은 분당 3회라 장면 사이에 20초쯤 기다린다. 영상 하나에 2~3분 걸린다.
 
 ## 협업 규칙
 
 규칙은 [CLAUDE.md](CLAUDE.md), 사용법은 [docs/guide.md](docs/guide.md), 스펙은 [docs/spec.md](docs/spec.md), 할 일은 [docs/tasks.md](docs/tasks.md).
 
-글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1, `public/fonts/LICENSE.txt`).
+글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL OFL 1.1, `public/fonts/LICENSE.txt`), [Jua](https://github.com/google/fonts/tree/main/ofl/jua) (SIL OFL 1.1, `public/fonts/Jua-OFL.txt`).
