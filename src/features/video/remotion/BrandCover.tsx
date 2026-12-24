@@ -1,0 +1,162 @@
+// 금융새내기 표지. 영상 첫 장면에 그대로 쓴다 (첫 프레임이 인스타그램 표지가 된다).
+// Jua 글꼴은 Root.tsx 가 public/fonts/Jua-Regular.ttf 를 delayRender 로 불러온다 (첫 프레임에 글꼴이 빠지지 않게).
+// 예시: <BrandCover lesson={1} title={["금리가", "뭔데?"]} mood="curious" />
+import React from "react";
+import {AbsoluteFill} from "remotion";
+
+export type Mood = "smile" | "curious" | "compare" | "worry";
+
+export const INK = "#412402";
+export const GOLD = {rim: "#F2AE1C", ridge: "#CF8C0E", face: "#FFD75E", blush: "#F9AE6E"};
+export const DESK_Y = 1500; // 이 아래는 인스타그램 캡션과 버튼이 덮는다. 글자를 두지 않는다.
+
+type Leaves = {left: string; right: string; stem: string; vein: string};
+export type Theme = {
+  bg: string;
+  grid?: string;
+  title: string;
+  tab: [string, string]; // [배경, 글자]
+  books: [string, string, string, string]; // [위 책, 위 글자, 아래 책, 아래 글자]
+  leaves: Leaves;
+};
+
+// 교시 번호 순서대로 돌려 쓴다: 칠판, 공책, 연두
+export const THEMES: Theme[] = [
+  {
+    bg: "#27500A",
+    title: "#F6FAEE",
+    tab: ["#FFD75E", INK],
+    books: ["#F6FAEE", "#27500A", "#97C459", "#173404"],
+    leaves: {left: "#97C459", right: "#C0DD97", stem: "#97C459", vein: "#3B6D11"},
+  },
+  {
+    bg: "#EAF3DE",
+    grid: "#D9E9C6",
+    title: "#27500A",
+    tab: ["#3B6D11", "#F6FAEE"],
+    books: ["#FFFFFF", "#27500A", "#3B6D11", "#F6FAEE"],
+    leaves: {left: "#4F8317", right: "#7FB23F", stem: "#3B6D11", vein: "#EAF3DE"},
+  },
+  {
+    bg: "#C0DD97",
+    title: "#173404",
+    tab: ["#173404", "#EAF3DE"],
+    books: ["#F6FAEE", "#27500A", "#3B6D11", "#F6FAEE"],
+    leaves: {left: "#3B6D11", right: "#558A1C", stem: "#27500A", vein: "#C0DD97"},
+  },
+];
+
+const EYE_SHIFT: Record<Mood, [number, number]> = {
+  smile: [0, 0],
+  curious: [7, -8],
+  compare: [-11, 2],
+  worry: [0, 3],
+};
+
+// look: 말할 때 눈동자를 조금 옮긴다. blink: 0=뜬 눈, 1=감은 눈. 둘 다 기본값이면 원본과 같다.
+const Face: React.FC<{mood: Mood; look?: [number, number]; blink?: number}> = ({mood, look = [0, 0], blink = 0}) => {
+  const [dx, dy] = [EYE_SHIFT[mood][0] + look[0], EYE_SHIFT[mood][1] + look[1]];
+  const open = 1 - 0.85 * blink;
+  const line = {fill: "none", stroke: INK, strokeLinecap: "round", strokeLinejoin: "round"} as const;
+  return (
+    <g>
+      <ellipse cx={108} cy={328} rx={21} ry={13} fill={GOLD.blush} />
+      <ellipse cx={292} cy={328} rx={21} ry={13} fill={GOLD.blush} />
+      {[142, 258].map((x) => (
+        <g key={x}>
+          <ellipse cx={x + dx} cy={290 + dy} rx={16} ry={21 * open} fill={INK} />
+          {open > 0.5 && <circle cx={x + dx + 5} cy={281 + dy} r={6} fill="#fff" />}
+        </g>
+      ))}
+      {mood === "curious" && <path d="M240 243q20-15 40-4" {...line} strokeWidth={10} />}
+      {mood === "worry" && <path d="M116 262l34-16M284 262l-34-16" {...line} strokeWidth={10} />}
+      {mood === "smile" && <path d="M172 322q28 34 56 0" {...line} strokeWidth={12} />}
+      {mood === "curious" && <ellipse cx={203} cy={336} rx={13} ry={15} fill={INK} />}
+      {mood === "compare" && <path d="M176 334q12-14 24 0t24 0" {...line} strokeWidth={11} />}
+      {mood === "worry" && <path d="M176 344q24-24 48 0" {...line} strokeWidth={12} />}
+    </g>
+  );
+};
+
+// 400x450 좌표계의 새싹 동전. 본문 장면에서도 <svg> 안에 넣어 쓸 수 있다.
+// sway: 잎 흔들림 각도(도). look·blink: Face 참고. 기본값이면 원본과 같다.
+export const Mascot: React.FC<{mood?: Mood; leaves?: Leaves; sway?: number; look?: [number, number]; blink?: number}> = ({
+  mood = "smile",
+  leaves = THEMES[0].leaves,
+  sway = 0,
+  look,
+  blink,
+}) => (
+  <g strokeLinecap="round" strokeLinejoin="round">
+    <path d="M200 146V108" stroke={leaves.stem} strokeWidth={16} />
+    <g transform={sway ? `rotate(${sway} 200 116)` : undefined}>
+      <path d="M200 116C188 62 142 34 84 44C90 98 140 130 200 116Z" fill={leaves.left} />
+      <path d="M200 116C202 56 252 20 318 26C318 86 264 128 200 116Z" fill={leaves.right} />
+      <path d="M114 63Q156 74 184 104M288 47Q242 64 215 102" fill="none" stroke={leaves.vein} strokeWidth={6} opacity={0.55} />
+    </g>
+    <circle cx={200} cy={288} r={154} fill={GOLD.rim} />
+    <circle cx={200} cy={288} r={142} fill="none" stroke={GOLD.ridge} strokeWidth={12} strokeDasharray="6 12.59" strokeLinecap="butt" />
+    <circle cx={200} cy={288} r={126} fill={GOLD.face} />
+    <path d="M170 194L184 230L200 200L216 230L230 194M160 211H240" fill="none" stroke={GOLD.ridge} strokeWidth={10} />
+    <Face mood={mood} look={look} blink={blink} />
+  </g>
+);
+
+// Jua 글자 폭(글자 크기 1 기준). 폰트를 재지 않고도 제목 크기를 정할 수 있다.
+const widthOf = (text: string) =>
+  [...text].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 0.85 : /[A-Z%]/.test(ch) ? 0.72 : ch === " " ? 0.3 : 0.6), 0);
+
+export const titleSize = (title: string[]) =>
+  Math.floor(Math.min(224, 912 / Math.max(...title.map(widthOf)), 500 / title.length / 1.12));
+
+export const themeOf = (lesson: number): Theme => THEMES[(Math.max(1, lesson) - 1) % THEMES.length]!;
+
+export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood}> = ({lesson, title, mood = "smile"}) => {
+  const t = themeOf(lesson);
+  const s = 1.36;
+  const x = 738 - 200 * s;
+  const y = DESK_Y - 404 * s;
+  const [topBook, topInk, lowBook, lowInk] = t.books;
+  return (
+    <AbsoluteFill style={{backgroundColor: t.bg, fontFamily: "Jua"}}>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: "absolute"}}>
+        {t.grid &&
+          Array.from({length: 18}, (_, i) => 60 + i * 80).map((p) => (
+            <path key={p} d={`M${p} 0V${DESK_Y}M0 ${p}H1080`} stroke={t.grid} strokeWidth={3} />
+          ))}
+        <g transform={`translate(${x} ${y}) scale(${s})`}>
+          <Mascot mood={mood} leaves={t.leaves} />
+        </g>
+        <rect y={DESK_Y} width={1080} height={1920 - DESK_Y} fill="#8A5210" />
+        <rect y={DESK_Y} width={1080} height={30} fill="#C27C1A" />
+        <g fontSize={60} textAnchor="middle">
+          <rect x={100} y={DESK_Y - 92} width={330} height={92} rx={12} fill={lowBook} />
+          <text x={265} y={DESK_Y - 25} fill={lowInk}>새내기</text>
+          <rect x={128} y={DESK_Y - 180} width={280} height={88} rx={12} fill={topBook} />
+          <text x={268} y={DESK_Y - 115} fill={topInk}>금융</text>
+        </g>
+        {[x + 74 * s, x + 326 * s].map((cx) => (
+          <ellipse key={cx} cx={cx} cy={DESK_Y + 2} rx={38} ry={27} fill={GOLD.rim} />
+        ))}
+      </svg>
+      <div
+        style={{
+          position: "absolute", left: 84, top: 300, padding: "28px 44px 22px", borderRadius: 26,
+          fontSize: 104, lineHeight: 1, backgroundColor: t.tab[0], color: t.tab[1],
+        }}
+      >
+        {lesson}교시
+      </div>
+      <div
+        style={{
+          position: "absolute", left: 84, top: 480, color: t.title, fontSize: titleSize(title),
+          lineHeight: 1.12, letterSpacing: "-0.01em", whiteSpace: "nowrap",
+        }}
+      >
+        {title.map((line) => (
+          <div key={line}>{line}</div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};

@@ -11,30 +11,32 @@ export const SAFE = {
   },
 } as const;
 
-export const COLOR = {
-  bg: '#0B1E4B',
-  bgAccent: '#142C66',
-  text: '#FFFFFF',
-  sub: '#B9C6E8',
-  accent: '#FFD43B',
-  card: '#1C3778',
-  captionBg: 'rgba(0, 0, 0, 0.55)',
-} as const;
+// 색은 금융새내기 브랜드(BrandCover.tsx 의 THEMES·INK·GOLD)를 그대로 쓴다. 교시 번호로 테마가 정해진다.
+export { DESK_Y, GOLD, INK, THEMES, themeOf } from './remotion/BrandCover.tsx';
 
 export const FONT = {
-  family: 'Pretendard',
+  /** 제목·화면 글자 */
+  title: 'Jua',
+  /** 자막 */
+  body: 'Pretendard',
   files: [
-    { file: 'fonts/Pretendard-Medium.woff2', weight: '500' },
-    { file: 'fonts/Pretendard-Bold.woff2', weight: '700' },
-    { file: 'fonts/Pretendard-ExtraBold.woff2', weight: '800' },
-    { file: 'fonts/Pretendard-Black.woff2', weight: '900' },
+    { family: 'Jua', file: 'fonts/Jua-Regular.ttf', weight: '400' },
+    { family: 'Pretendard', file: 'fonts/Pretendard-Medium.woff2', weight: '500' },
+    { family: 'Pretendard', file: 'fonts/Pretendard-Bold.woff2', weight: '700' },
+    { family: 'Pretendard', file: 'fonts/Pretendard-ExtraBold.woff2', weight: '800' },
+    { family: 'Pretendard', file: 'fonts/Pretendard-Black.woff2', weight: '900' },
   ],
 } as const;
+
+/** 본문 캐릭터: 책상 위 왼쪽에 앉는다. 400x450 좌표계를 이 배율로 줄인다. */
+export const MASCOT = { scale: 0.62, x: 56 } as const;
+/** 자막 말풍선: 캐릭터 오른쪽, 책상 바로 위 */
+export const BUBBLE = { left: 340, right: 60, top: 1250, bottom: 1480, bg: '#FFFFFF' } as const;
 
 export const SIZE = {
   hook: 112,
   headline: 92,
-  headlineSmall: 64,
+  headlineSmall: 80,
   value: 260,
   item: 64,
   cardLabel: 48,
