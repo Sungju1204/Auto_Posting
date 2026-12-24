@@ -41,3 +41,12 @@ npm test
 규칙은 [CLAUDE.md](CLAUDE.md), 사용법은 [docs/guide.md](docs/guide.md), 스펙은 [docs/spec.md](docs/spec.md), 할 일은 [docs/tasks.md](docs/tasks.md).
 
 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL OFL 1.1, `public/fonts/LICENSE.txt`), [Jua](https://github.com/google/fonts/tree/main/ofl/jua) (SIL OFL 1.1, `public/fonts/Jua-OFL.txt`).
+
+## 직접 쓴 대본 → 승인 → 예약 (Actions)
+
+1. `content/scripts/<id>.json` 을 main 에 push 한다 (형식은 `docs/contract.md`, `date` 필수).
+2. Actions `produce` 가 영상을 만들어 Cloudinary 에 올리고, 실행 요약에 교시·날짜·미리보기 주소·대사·자료를 적은 뒤 승인 대기에서 멈춘다.
+3. 실행 화면의 **Review deployments → approval → Approve and deploy** 를 누르면 `content/queue.json` 에 예약된다. 누르지 않으면 아무것도 올라가지 않는다.
+4. `publish` 가 그날 19:07 KST 쯤 게시한다. 승인이 그 시각보다 늦으면 바로 실행된다.
+
+로컬에서도 같다: `npm run produce` (만들기·업로드), `npm run schedule-made` (예약).

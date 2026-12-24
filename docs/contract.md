@@ -52,7 +52,7 @@
 |---|---|
 | 담당 | 쓰는 쪽: 채팅의 Claude (손으로 push). 읽는 쪽: F3 `src/features/publish/produce.ts` |
 | 정의 | `src/features/script/schema.ts` 의 `HandScriptSchema` (= script.json 본문 + 선택 필드 `date`·`sources`·`concept`) |
-| 상태 | 목 (구현 전) |
+| 상태 | 구현됨 (테스트). 실제 ep02 실행은 미확인 |
 
 - 파일 이름이 id 다 (`^[a-z0-9-]+$`, 예: `ep02`). `id` 필드는 쓰지 않는다.
 - `date` (KST `YYYY-MM-DD`): 게시할 날. **이 값이 있는 대본만** 자동으로 만든다. 오늘보다 이르면 만들지 않고 경고만 한다.
@@ -79,7 +79,7 @@
 | 항목 | 값 |
 |---|---|
 | 담당 | F3 `src/features/publish/produce.ts` |
-| 상태 | 목 (구현 전) |
+| 상태 | 구현됨 (테스트) |
 
 `npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
 

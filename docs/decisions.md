@@ -33,3 +33,6 @@
 | 2026-12-24 17:38 | 대본에 교시 번호를 쓰지 않게 프롬프트에 넣는다 | 번호는 게시 때 확정되는데 모델이 "오늘 1교시 수업" 을 대사에 넣었다 (숫자 검사가 잡음) | 대사의 번호를 나중에 바꾸기 (음성이 박혀 불가) |
 | 2026-12-24 22:30 | IG 호출을 Unified Login(`graph.facebook.com/v26.0`)으로 바꾸고 계정 ID 는 `.env` 의 `IG_USER_ID`, 게시 전 `/me/permissions` 로 `instagram_basic`·`instagram_content_publish` 확인 | 새 앱은 Instagram Login 을 못 쓴다 (migration-guide). Unified Login 은 `/me` 가 인스타 계정을 안 돌려준다. 버전은 사용자 지정 v26.0 (문서 예시는 v27.0) | graph.instagram.com 유지, 토큰 재발급 |
 | 2026-12-24 22:30 | EAA 토큰을 비밀값 검사·redact 에 추가 | IGAA 패턴만으로는 지금 토큰이 커밋에 새도 못 막는다 | 그대로 둠 |
+| 2026-12-24 23:40 | 직접 쓴 대본은 Actions `produce.yml` 이 만들고, `approval` 환경(검토자 Sungju1204) 승인 뒤에만 `schedule-made` 로 예약. 승인 job 첫 단계에서 검토자 수를 API 로 확인해 0이면 실패 | 환경이 없거나 검토자가 비면 GitHub 가 승인 없이 job 을 돌린다 | produce 에서 바로 예약, 승인 생략 옵션 |
+| 2026-12-24 23:40 | 교시 번호는 produce 때 미리 붙이고 승인 시점 큐로 다시 정해 다르면 다시 렌더. 음성은 job 이 실패해도 `actions/cache/save` 로 남긴다 | 승인이 늦어도 번호가 어긋나지 않고, 무료 TTS 한도를 아낀다 | 승인 job 에서 처음부터 렌더 |
+| 2026-12-24 23:40 | 큐 push 는 실패하면 `git pull --rebase` 후 최대 3번 다시 시도 | 승인 대기 동안 main 이 바뀌어도 예약이 실패하지 않게 | 한 번만 push |
