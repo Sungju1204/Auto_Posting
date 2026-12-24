@@ -1,0 +1,18 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 다른 언어를 쓰면 여기에 setup-java · setup-python 등을 더한다 (/kickoff 가 처리)
+      - run: node scripts/ci-setup.mjs
+      - run: node scripts/verify.mjs

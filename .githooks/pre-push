@@ -1,0 +1,3 @@
+#!/bin/sh
+# 깨진 코드가 main 에 올라가지 않게 push 전에 검사한다.
+exec node scripts/verify.mjs --pre-push

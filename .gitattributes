@@ -1,0 +1,6 @@
+# 끝에 줄만 붙이는 파일이라 양쪽 줄을 다 살린다
+docs/decisions.md merge=union
+# 윈도우에서도 훅이 돌게 줄바꿈을 고정한다
+* text=auto
+.githooks/* text eol=lf
+*.mjs text eol=lf

@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# /kickoff 가 스택에 맞게 아래에 더한다
+node_modules/
+dist/
+build/

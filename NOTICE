@@ -1,0 +1,8 @@
+이 템플릿은 아래 두 프로젝트의 구성을 바탕으로 다시 썼다.
+
+1. solo_christmas (2026 얍커톤 9조) — https://github.com/2026yappkathon/solo_christmas
+   colamong 이 만든 해커톤 스타터(커밋 a311a0f)의 규칙 문서·명령·에이전트·훅 구성
+
+2. everything-claude-code — https://github.com/affaan-m/everything-claude-code
+   MIT License, Copyright (c) 2026 Affaan Mustafa
+   위 스타터가 참고한 것: build-fix · verify 흐름, planner · code-reviewer 에이전트 구성, PreToolUse 가드 훅 발상
