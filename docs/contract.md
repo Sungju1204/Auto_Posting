@@ -84,8 +84,10 @@
 `npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
 
 ```json
-[{ "id": "ep02", "lesson": 2, "date": "2026-12-25", "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/ep02.mp4" }]
+[{ "id": "ep02", "lesson": 2, "date": "2026-12-25", "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/ep02-3f9a1c0b7d2e.mp4" }]
 ```
+
+`videoUrl` 의 파일 이름은 `<id>-<영상 sha1 앞 12자>` 이고 덮어쓰지 않는다. 승인한 주소의 영상은 바뀌지 않는다.
 
 ## out/<id>/ (F2 영상 → F3 게시)
 
