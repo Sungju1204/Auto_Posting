@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { responseSchema } from '../src/features/script/generate.ts';
+import { flagUnseenNumbers, responseSchema } from '../src/features/script/generate.ts';
 import { mockScript } from '../src/features/script/mock.ts';
 import { composeCaption, parseScript, parseScriptBody } from '../src/features/script/schema.ts';
 import { idFromConcept } from '../src/lib/core.ts';
@@ -38,5 +38,12 @@ describe('script.json 계약', () => {
     const id = idFromConcept('적금 처음 드는 법');
     expect(id).toMatch(/^reel-[0-9a-f]{8}$/);
     expect(idFromConcept(' 적금 처음 드는 법 ')).toBe(id);
+  });
+
+  it('화면 숫자가 콘셉트에 없으면 checks 에 올린다', () => {
+    const { id: _i, concept, ...body } = mockScript;
+    expect(flagUnseenNumbers(body, concept).checks).toEqual([]);
+    const scenes = body.scenes.map((s) => (s.type === 'number' ? { ...s, value: '100%' } : s));
+    expect(flagUnseenNumbers({ ...body, scenes }, concept).checks).toEqual([expect.stringMatching(/"100"/)]);
   });
 });
