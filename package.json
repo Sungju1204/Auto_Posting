@@ -31,6 +31,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.551",
+    "sherpa-onnx-node": "2.0.4",
     "tsx": "4.23.16",
     "zod": "4.6.7"
   },
