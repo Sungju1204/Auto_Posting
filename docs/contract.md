@@ -46,6 +46,47 @@
 - `checks` 가 비어 있지 않으면 `auto` 는 게시하지 않는다. 사람이 확인한 뒤 `[]` 로 비운다.
 - 형식이 틀리면 `parseScript()` 가 어디가 틀렸는지 담아 에러를 던진다.
 
+## content/scripts/<id>.json (직접 쓴 대본 → Actions `produce`)
+
+| 항목 | 값 |
+|---|---|
+| 담당 | 쓰는 쪽: 채팅의 Claude (손으로 push). 읽는 쪽: F3 `src/features/publish/produce.ts` |
+| 정의 | `src/features/script/schema.ts` 의 `HandScriptSchema` (= script.json 본문 + 선택 필드 `date`·`sources`·`concept`) |
+| 상태 | 목 (구현 전) |
+
+- 파일 이름이 id 다 (`^[a-z0-9-]+$`, 예: `ep02`). `id` 필드는 쓰지 않는다.
+- `date` (KST `YYYY-MM-DD`): 게시할 날. **이 값이 있는 대본만** 자동으로 만든다. 오늘보다 이르면 만들지 않고 경고만 한다.
+- `sources`: 사실을 확인한 기사·자료 주소 목록 (사람이 승인할 때 보는 용도).
+- `concept` 이 없으면 표지 제목 두 줄을 이어 쓴다.
+- Gemini 응답 스키마에는 `date`·`sources` 가 없다 (모델이 지어내지 않게).
+
+```json
+{
+  "date": "2026-12-25",
+  "sources": ["https://example.com/article"],
+  "coverTitle": ["예금과 적금", "뭐가 달라요?"],
+  "mood": "compare",
+  "hook": "예금이랑 적금, 저만 헷갈렸나요?",
+  "scenes": [{ "type": "bigText", "narration": "...", "headline": "..." }],
+  "caption": "...",
+  "hashtags": ["#금융새내기", "#예금", "#적금"],
+  "checks": []
+}
+```
+
+## out/produce.json (`produce` → `schedule-made`)
+
+| 항목 | 값 |
+|---|---|
+| 담당 | F3 `src/features/publish/produce.ts` |
+| 상태 | 목 (구현 전) |
+
+`npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
+
+```json
+[{ "id": "ep02", "lesson": 2, "date": "2026-12-25", "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/ep02.mp4" }]
+```
+
 ## out/<id>/ (F2 영상 → F3 게시)
 
 | 항목 | 값 |
