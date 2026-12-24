@@ -59,8 +59,9 @@
 - 파일 이름이 id 다 (`^[a-z0-9-]+$`, 예: `ep02`). `id` 필드는 쓰지 않는다.
 - `date` (KST `YYYY-MM-DD`): 게시할 날. **이 값이 있는 대본만** 자동으로 만든다. 오늘보다 이르면 만들지 않고 경고만 한다.
 - `sources`: 사실을 확인한 기사·자료 주소 목록 (사람이 승인할 때 보는 용도).
+- `verified`: 대조 기록 `[{ "fact", "url" }]`. 대본을 쓰지 않은 에이전트가 확인한 사실과 그 사실이 적힌 주소다. 대본의 숫자(소수, %, 돈)가 모두 들어 있고, 지수는 서로 다른 매체 두 곳에서 확인했으면 **2026-12-29 에 올리는 영상부터 승인 없이 올라간다**. 없으면 승인을 기다린다. 규칙은 `docs/check-guide.md`, 검사는 `src/features/script/verified.ts`.
 - `day`: 표지에 적을 날짜. 장이 열린 날보다 늦게 올릴 때만 쓴다 (예: 24일 종례를 25일에 올리면 `date` 는 25일, `day` 는 24일). 파일 이름은 `day` 를 따른다.
-- `series`: 없으면 수업(N교시), `morning` 은 아침 조례(미국장), `closing` 은 오늘의 종례(국장). 표지 색·이름표와 게시 시각이 달라진다. 수업 파일은 `epNN`, 조례는 `open-MMDD`, 종례는 `close-MMDD`.
+- `series`: 없으면 수업(N교시), `morning` 은 아침 조례(미국장), `closing` 은 오늘의 종례(국장). 표지 색·이름표와 게시 시각이 달라진다. 수업 파일은 `epNN`, 조례는 `open-YYMMDD`, 종례는 `close-YYMMDD` (예: `close-261228`. 처음 두 편만 `open-1224`·`close-1224`).
 - `npm run make -- <id>` 도 이 파일을 가장 먼저 찾는다. 있으면 Gemini 대본을 만들지 않는다. 정본은 이 파일이고 `out/<id>/script.json` 은 복사본이다.
 - 쓰는 법은 `docs/video-guide.md`(공통)와 `docs/market-guide.md`(조례·종례)를 따른다.
 - `concept` 이 없으면 표지 제목 두 줄을 이어 쓴다.
@@ -107,7 +108,7 @@
 | 담당 | F3 `src/features/publish/produce.ts` |
 | 상태 | 구현됨 (테스트) |
 
-`npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. push 로 돌 때는 그 push 에 들어 있는 대본만 만든다 (`PRODUCE_IDS`). 실행마다 따로 승인하고, 승인 전에 대본이 바뀌면 옛 영상은 예약되지 않는다. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
+`npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. push 로 돌 때는 그 push 에 들어 있는 대본만 만든다 (`PRODUCE_IDS`). `approval` 은 사람의 승인이 필요한 이유이고, 모든 항목에 없을 때만 승인 없이 이어서 예약한다. 실행마다 따로 승인하고, 승인 전에 대본이 바뀌면 옛 영상은 예약되지 않는다. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
 
 ```json
 [{ "id": "ep02", "lesson": 2, "date": "2026-12-25", "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/ep02-3f9a1c0b7d2e.mp4" }]
@@ -165,7 +166,7 @@
 - 손으로 고치지 않는다. `schedule` 이 넣고 커밋·push 하며, Actions 가 게시 뒤 `posted` 로 바꿔 커밋한다.
 - 로컬 `post` 로 바로 올린 영상도 `date` = 게시한 날, `status: "posted"` 로 들어간다. 그래서 이 파일이 교시 번호의 정본이다.
 - `series`: 조례(`morning`)·종례(`closing`)면 있다. 이때 `lesson` 은 0 이고 교시 번호와 날짜 순서 검사에 들어가지 않는다.
-- 게시 시각: 수업은 그날 19:07 KST 쯤, 조례·종례는 승인 직후 (`publish.yml` 의 입력 `only=market`). 조례는 정오가 지나면 예약되지 않는다.
+- 게시 시각: 수업은 그날 19:07 KST 쯤, 조례·종례는 대조 통과나 승인 직후 (`publish.yml` 의 입력 `only=market`). 조례는 정오가 지나면 예약되지 않는다.
 - `lesson`: 교시 번호. 다음 번호 = 이 파일의 가장 큰 `lesson` + 1. 예약은 날짜 순서대로만 받는다 (이미 있는 `pending` 항목보다 이른 날짜는 거절).
 
 ## IgClient (F3 내부, 목 교체 지점)
@@ -183,3 +184,5 @@
 `<IG_ID>` 는 `.env` 의 `IG_USER_ID` (17841 로 시작). 값은 `GET /me/assigned_instagram_accounts?fields=id,username` 의 `id` 다. Unified Login 에서는 `/me` 가 인스타그램 계정을 돌려주지 않는다.
 
 게시·확인 전에 한 번 `GET /me/permissions` 로 `instagram_basic`·`instagram_content_publish` 가 `granted` 인지 본다. 없으면 이름을 적어 멈춘다. 토큰 갱신(`ig_refresh_token`)은 쓰지 않는다.
+
+**토큰은 60일이 지나면 끊기고, 그때부터 게시가 모두 실패한다.** 발급일 2026-12-24, 만료 2027-02-22 쯤. 새로 발급하면 `.env` 와 GitHub Secret `IG_ACCESS_TOKEN` 을 바꾸고 이 두 날짜도 고친다.
