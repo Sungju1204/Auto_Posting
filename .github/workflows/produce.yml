@@ -1,0 +1,130 @@
+# 직접 쓴 대본(content/scripts/<id>.json, date 있는 것)을 영상으로 만들고, 사람이 승인한 것만 예약한다.
+# 게시는 하지 않는다. 예약된 영상은 publish.yml 이 그날 19:07 KST 쯤 올린다.
+# 필요한 Secret: GEMINI_API_KEY, CLOUDINARY_URL. 인스타그램 키는 쓰지 않는다.
+# 공개 레포라 로그와 실행 요약도 공개된다 — 키를 출력하는 단계를 넣지 않는다.
+name: produce
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/scripts/**'
+      - 'content/art/**'
+  workflow_dispatch:
+# 새 push 가 오면 승인 대기 중인 이전 실행을 취소하고 새 실행이 대신한다
+concurrency:
+  group: produce
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  # 비밀이 아니다. 음성 파일 이름(캐시 키)에 들어가니 두 job 이 같은 값을 쓴다
+  GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      made: ${{ steps.count.outputs.made }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # 같은 문장의 음성은 다시 요청하지 않는다 (무료 한도)
+      - name: 음성 캐시 불러오기
+        uses: actions/cache/restore@v4
+        with:
+          path: out/*/audio
+          key: tts-${{ github.run_id }}
+          restore-keys: tts-
+      - name: 영상 만들기 (예약·게시 안 함)
+        run: npm run produce
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+      # 실패해도 이미 만든 음성은 남긴다
+      - name: 음성 캐시 저장
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: out/*/audio
+          key: tts-${{ github.run_id }}
+      - name: 실행 요약 (미리보기 주소·대사·자료)
+        if: always()
+        run: |
+          if [ -f out/produce.md ]; then cat out/produce.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: 만든 편 수
+        id: count
+        run: echo "made=$(node -e "console.log(require('./out/produce.json').length)")" >> "$GITHUB_OUTPUT"
+      - name: 결과 넘기기
+        if: steps.count.outputs.made != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: produced
+          path: |
+            out/
+            !out/*/public/**
+            !out/*/video.raw.mp4
+          retention-days: 7
+
+  approve:
+    needs: make
+    # 만든 영상이 있을 때만 승인을 요청한다
+    if: needs.make.outputs.made != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: approval
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      # 환경이 없거나 검토자가 비어 있으면 승인 없이 여기까지 온다. 그러면 예약하지 않고 실패한다.
+      - name: 승인 검토자 확인
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/environments/approval" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length')
+          echo "approval 환경 검토자: ${n}명"
+          if [ "${n:-0}" -lt 1 ]; then
+            echo "::error::approval 환경에 필수 검토자가 없습니다. 승인 없이 예약하지 않습니다."
+            exit 1
+          fi
+      # 승인은 몇 시간 뒤일 수 있다. 그때의 최신 main 을 받는다
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: produced
+          path: out/
+      - name: 예약 (content/queue.json 커밋·push)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm run schedule-made
+        env:
+          # 교시 번호가 바뀌면 다시 렌더·업로드한다
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+      # 오늘 예약인데 19:07 KST 가 이미 지났으면 오늘 게시가 돌지 않으니 바로 실행시킨다
+      - name: 늦은 승인이면 publish 실행
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(TZ=Asia/Seoul date +%F)
+          now=$(TZ=Asia/Seoul date +%H%M)
+          due=$(node -e "console.log(require('./out/produce.json').some(p => p.date === '$today'))")
+          if [ "$due" = "true" ] && [ "$now" -ge 1907 ]; then
+            echo "오늘(${today}) 예약인데 19:07 KST 가 지났습니다. publish 를 실행합니다."
+            gh workflow run publish.yml --ref main
+          else
+            echo "publish 는 예정대로 19:07 KST 에 돕니다."
+          fi
