@@ -120,9 +120,13 @@ export function parseScriptBody(data: unknown): ScriptBody {
 export const CAPTION_MAX = 2200;
 export const HASHTAG_MAX = 30;
 
-/** caption.txt 의 내용 = 캡션 + 빈 줄 + 해시태그 */
+/** 목소리 모델의 라이선스가 기계로 만들었다는 표시를 요구한다. 대본 캡션에 이미 "AI로 만들" 이 있으면 더하지 않는다 */
+export const AI_NOTE = '* 목소리는 AI로 만들었어요.';
+
+/** caption.txt 의 내용 = 캡션 + AI 표시 + 빈 줄 + 해시태그 */
 export function composeCaption(script: Pick<Script, 'caption' | 'hashtags'>): string {
-  const text = `${script.caption.trim()}\n\n${script.hashtags.join(' ')}`;
+  const caption = script.caption.trim();
+  const text = `${/AI로 만들/.test(caption) ? caption : `${caption}\n\n${AI_NOTE}`}\n\n${script.hashtags.join(' ')}`;
   if (text.length > CAPTION_MAX) throw new Error(`캡션이 ${text.length}자입니다. ${CAPTION_MAX}자 이하여야 합니다.`);
   const tags = text.match(/#[^\s#]+/g) ?? [];
   if (tags.length > HASHTAG_MAX) throw new Error(`해시태그가 ${tags.length}개입니다. ${HASHTAG_MAX}개 이하여야 합니다.`);
