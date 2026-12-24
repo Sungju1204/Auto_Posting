@@ -59,8 +59,9 @@
 - 파일 이름이 id 다 (`^[a-z0-9-]+$`, 예: `ep02`). `id` 필드는 쓰지 않는다.
 - `date` (KST `YYYY-MM-DD`): 게시할 날. **이 값이 있는 대본만** 자동으로 만든다. 오늘보다 이르면 만들지 않고 경고만 한다.
 - `sources`: 사실을 확인한 기사·자료 주소 목록 (사람이 승인할 때 보는 용도).
+- `series`: 없으면 수업(N교시), `morning` 은 아침 조례(미국장), `closing` 은 오늘의 종례(국장). 표지 색·이름표와 게시 시각이 달라진다. 수업 파일은 `epNN`, 조례는 `open-MMDD`, 종례는 `close-MMDD`.
 - `npm run make -- <id>` 도 이 파일을 가장 먼저 찾는다. 있으면 Gemini 대본을 만들지 않는다. 정본은 이 파일이고 `out/<id>/script.json` 은 복사본이다.
-- 쓰는 법(호흡·자막·장면 고르기)은 `docs/video-guide.md` 를 따른다.
+- 쓰는 법은 `docs/video-guide.md`(공통)와 `docs/market-guide.md`(조례·종례)를 따른다.
 - `concept` 이 없으면 표지 제목 두 줄을 이어 쓴다.
 - Gemini 응답 스키마에는 `date`·`sources` 가 없다 (모델이 지어내지 않게).
 
@@ -88,6 +89,8 @@
 | `hold` | 모두 | 말이 끝난 뒤 화면을 더 보여 줄 시간 0~3초. 없으면 `number` 0.6, `coins` 0.8, `recap` 1.6, 그 밖 0 |
 | `mood` | 모두 | 그 장면의 캐릭터 표정 (없으면 `compare` 장면은 `compare`, 그 밖은 `smile`) |
 | `type: "coins"` | - | 동전 탑. `value`(큰 숫자)·`towers`(탑마다 동전 수 0~12, 2~12개) 필수, `ends`(첫·마지막 탑 아래 글자. 대사에서 둘째 말을 하면 마지막 탑에 동그라미를 친다)·`note`(계산 기준) 선택 |
+| `type: "board"` | - | 시세판. `rows` 1~3개 필수: `name`(지수), `value`(종가), `change`(`+0.44%` 처럼 부호와 소수 둘째 자리) |
+| `type: "flow"` | - | 원인 → 결과 상자. `items` 2~4개 필수 |
 | `type: "recap"` | 마지막 장면 | 필기 정리. `items`(2~4줄) 필수. `→` 는 화살표 그림으로 바뀐다 |
 
 ```json
@@ -103,7 +106,7 @@
 | 담당 | F3 `src/features/publish/produce.ts` |
 | 상태 | 구현됨 (테스트) |
 
-`npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
+`npm run produce` 가 이번에 만든 영상만 날짜순으로 적는다. 만들 것이 없으면 `[]`. push 로 돌 때는 그 push 에 들어 있는 대본만 만든다 (`PRODUCE_IDS`). 실행마다 따로 승인하고, 승인 전에 대본이 바뀌면 옛 영상은 예약되지 않는다. `lesson` 은 만들 때의 번호이고, `schedule-made` 가 승인 시점의 큐로 다시 정해 다르면 다시 렌더한다.
 
 ```json
 [{ "id": "ep02", "lesson": 2, "date": "2026-12-25", "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/ep02-3f9a1c0b7d2e.mp4" }]
@@ -122,7 +125,7 @@
 |---|---|
 | `script.json` | 위 계약 |
 | `caption.txt` | `caption` + AI 표시(`AI_NOTE`, 본문에 이미 "AI로 만들" 이 있으면 생략) + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
-| `video.mp4` | 1080x1920, 30fps, 30~55초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시 표지 |
+| `video.mp4` | 1080x1920, 30fps, 30~60초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시(또는 `12/28 종례`) 표지 |
 | `render.json` | 이 영상에 박힌 교시 번호 `{ "lesson": 3 }`. 게시 때 확정 번호와 다르면 다시 렌더한다 |
 | `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
 | `publish.json` | F3 내부 기록: `{ "videoUrl", "videoSha1", "checked": { "containerId", "at" }, "posted": { "mediaId", "permalink", "postedAt" } }` |
@@ -160,6 +163,8 @@
 
 - 손으로 고치지 않는다. `schedule` 이 넣고 커밋·push 하며, Actions 가 게시 뒤 `posted` 로 바꿔 커밋한다.
 - 로컬 `post` 로 바로 올린 영상도 `date` = 게시한 날, `status: "posted"` 로 들어간다. 그래서 이 파일이 교시 번호의 정본이다.
+- `series`: 조례(`morning`)·종례(`closing`)면 있다. 이때 `lesson` 은 0 이고 교시 번호와 날짜 순서 검사에 들어가지 않는다.
+- 게시 시각: 수업은 그날 19:07 KST 쯤, 조례·종례는 승인 직후 (`publish.yml` 의 입력 `only=market`). 조례는 정오가 지나면 예약되지 않는다.
 - `lesson`: 교시 번호. 다음 번호 = 이 파일의 가장 큰 `lesson` + 1. 예약은 날짜 순서대로만 받는다 (이미 있는 `pending` 항목보다 이른 날짜는 거절).
 
 ## IgClient (F3 내부, 목 교체 지점)
