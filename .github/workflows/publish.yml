@@ -1,18 +1,12 @@
-# 예약 게시: content/queue.json 의 오늘 항목만 올린다. 렌더링은 하지 않는다.
-# 09:07 UTC (18:07 KST) 에는 종례만, 12:07 UTC (21:07 KST) 에는 수업과 아직 못 올린 것 모두. 조례는 produce.yml 이 아침에 바로 부른다.
-# 시각을 바꾸면 src/features/publish/queue.ts 의 POST_AT 과 produce.yml 도 고친다.
+# 예약 게시: content/queue.json 의 오늘 항목 가운데 올릴 시각(queue.ts 의 POST_AT)이 된 것만 올린다. 렌더링은 하지 않는다.
+# 보통은 produce.yml 이 제시각에 부른다. 아래 예약은 놓친 것을 줍는 용도다: GitHub 의 예약은 몇 시간씩 늦기도 해서
+# (2026-12-24 의 19:07 KST 것이 7시간 뒤에 돌았다) 12:07 ~ 23:07 KST 에 한 시간마다 건다. 이미 올린 것은 건너뛴다.
 # 필요한 Secret: IG_ACCESS_TOKEN, IG_USER_ID. 공개 레포라 로그도 공개된다 — 토큰을 출력하는 단계를 넣지 않는다.
 name: publish
 on:
   schedule:
-    - cron: '7 9 * * *'
-    - cron: '7 12 * * *'
+    - cron: '7 3-14 * * *'
   workflow_dispatch:
-    inputs:
-      only:
-        description: 'morning 이면 조례만, closing 이면 종례만, 비우면 오늘 것 모두'
-        required: false
-        default: ''
 permissions:
   contents: write
 # 두 실행이 겹쳐 같은 영상을 두 번 올리지 않게 한 번에 하나만 돈다
@@ -33,7 +27,6 @@ jobs:
       - name: 오늘 예약 항목 게시
         run: npm run publish-due
         env:
-          PUBLISH_ONLY: ${{ github.event.schedule == '7 9 * * *' && 'closing' || inputs.only }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
       # 게시가 실패해도 이미 올라간 항목의 기록은 남긴다

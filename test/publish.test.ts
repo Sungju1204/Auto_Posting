@@ -1,11 +1,11 @@
 // 인스타그램을 목으로 바꿔 끼워 게시 흐름과 중복 방지를 확인한다. 실제 호출은 하지 않는다.
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ContainerStatus, IgClient, RecentMedia } from '../src/features/publish/instagram.ts';
 import { publishOnce, type Deps, type Posted } from '../src/features/publish/publish.ts';
-import { assertOrder, entryLabel, lessonFor, POST_AT, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
+import { assertOrder, entryLabel, lessonFor, publishDue, readQueue, recordPosted, secondsUntilPost, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
 import { assertFresh } from '../src/features/publish/commands.ts';
 
 class MockIg implements IgClient {
@@ -41,6 +41,8 @@ let file: string;
 let ig: MockIg;
 let deps: Deps;
 const logs: string[] = [];
+/** 수업까지 모두 올릴 수 있는 시각 */
+const NIGHT = new Date('2026-12-27T21:30:00+09:00');
 
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'queue-'));
@@ -59,7 +61,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe('예약 게시 (publish-due)', () => {
   it('그날 항목만 게시하고 기록한다', async () => {
-    expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 1, skipped: 0 });
+    expect(await publishDue(deps, file, '2026-12-27', NIGHT)).toEqual({ posted: 1, skipped: 0 });
     expect(ig.published).toHaveLength(1);
     const [today, later] = readQueue(file);
     expect(today).toMatchObject({ status: 'posted', mediaId: 'm1', permalink: 'https://www.instagram.com/reel/m1/' });
@@ -67,34 +69,34 @@ describe('예약 게시 (publish-due)', () => {
   });
 
   it('같은 날 두 번 돌려도 한 번만 게시한다', async () => {
-    await publishDue(deps, file, '2026-12-27');
-    expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 0, skipped: 1 });
+    await publishDue(deps, file, '2026-12-27', NIGHT);
+    expect(await publishDue(deps, file, '2026-12-27', NIGHT)).toEqual({ posted: 0, skipped: 1 });
     expect(ig.published).toHaveLength(1);
   });
 
   it('게시 뒤 큐 기록이 사라져도(커밋 실패 등) 계정의 같은 캡션을 보고 다시 올리지 않는다', async () => {
     const original = readQueue(file);
-    await publishDue(deps, file, '2026-12-27');
+    await publishDue(deps, file, '2026-12-27', NIGHT);
     writeQueue(file, original); // 기록이 push 되지 못한 상황
-    expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 0, skipped: 1 });
+    expect(await publishDue(deps, file, '2026-12-27', NIGHT)).toEqual({ posted: 0, skipped: 1 });
     expect(ig.published).toHaveLength(1);
     expect(readQueue(file)[0]?.status).toBe('posted');
   });
 
   it('컨테이너가 ERROR 면 실패로 끝난다', async () => {
     ig.statuses = ['ERROR'];
-    await expect(publishDue(deps, file, '2026-12-27')).rejects.toThrow(/ERROR/);
+    await expect(publishDue(deps, file, '2026-12-27', NIGHT)).rejects.toThrow(/ERROR/);
     expect(ig.published).toHaveLength(0);
   });
 
   it('5분 안에 FINISHED 가 안 되면 실패로 끝난다', async () => {
     ig.statuses = Array(10).fill('IN_PROGRESS');
-    await expect(publishDue(deps, file, '2026-12-27')).rejects.toThrow(/5분/);
+    await expect(publishDue(deps, file, '2026-12-27', NIGHT)).rejects.toThrow(/5분/);
     expect(ig.published).toHaveLength(0);
   });
 
   it('이미 게시된 항목은 다시 예약할 수 없다', async () => {
-    await publishDue(deps, file, '2026-12-27');
+    await publishDue(deps, file, '2026-12-27', NIGHT);
     expect(() => upsertEntry(readQueue(file), { id: 'reel-today', lesson: 1, date: '2026-12-30', videoUrl: 'x', caption: 'y' })).toThrow(/이미 게시/);
   });
 });
@@ -148,38 +150,37 @@ describe('조례·종례', () => {
     expect(q.map(entryLabel)).toEqual(['5교시', '12/28 종례', '12/29 조례']);
   });
 
-  it('종례 시각에는 종례만 올리고, 같은 날 수업은 밤까지 남긴다', async () => {
-    writeQueue(file, upsertEntry(readQueue(file), { ...market('close-1227', 'closing', '2026-12-27'), videoUrl: 'https://res.cloudinary.com/x/c.mp4' }));
-    expect(await publishDue(deps, file, '2026-12-27', 'closing')).toEqual({ posted: 1, skipped: 0 });
-    const status = Object.fromEntries(readQueue(file).map((e) => [e.id, e.status]));
-    expect(status).toMatchObject({ 'close-1227': 'posted', 'reel-today': 'pending' });
-    expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 1, skipped: 1 });
+  const kst = (time: string) => new Date(`2026-12-27T${time}:00+09:00`);
+  const queued = (id: string, lesson: number, series?: 'morning' | 'closing') => ({ id, lesson, ...(series ? { series } : {}), date: '2026-12-27', videoUrl: `https://v/${id}.mp4`, caption: id, status: 'pending' as const });
+  const statuses = () => Object.fromEntries(readQueue(file).map((e) => [e.id, e.status]));
+
+  it('올릴 시각이 된 것만 올린다: 종례는 18:07, 수업은 21:07 부터', async () => {
+    writeQueue(file, [queued('ep09', 9), queued('close-1227', 0, 'closing')]);
+    expect(await publishDue(deps, file, '2026-12-27', kst('18:06'))).toEqual({ posted: 0, skipped: 0 });
+    expect(await publishDue(deps, file, '2026-12-27', kst('18:07'))).toEqual({ posted: 1, skipped: 0 });
+    expect(statuses()).toEqual({ 'close-1227': 'posted', ep09: 'pending' });
+    expect(await publishDue(deps, file, '2026-12-27', kst('21:07'))).toEqual({ posted: 1, skipped: 1 });
   });
 
-  it('같은 날이면 조례, 종례, 수업 순서로 올린다', async () => {
-    const day = '2026-12-27';
-    const entry = (id: string, lesson: number, series?: 'morning' | 'closing') => ({ id, lesson, ...(series ? { series } : {}), date: day, videoUrl: `https://v/${id}.mp4`, caption: id, status: 'pending' as const });
-    writeQueue(file, [entry('ep09', 9), entry('close-1226', 0, 'closing'), entry('open-1226', 0, 'morning')]);
+  it('조례는 준비되는 대로 올리고, 정오부터는 다시 돌아도 올리지 않는다', async () => {
+    writeQueue(file, [queued('open-1227', 0, 'morning'), queued('ep09', 9)]);
+    expect(await publishDue(deps, file, '2026-12-27', kst('12:00'))).toEqual({ posted: 0, skipped: 0 });
+    expect(await publishDue(deps, file, '2026-12-27', kst('07:20'))).toEqual({ posted: 1, skipped: 0 });
+    expect(statuses()).toEqual({ 'open-1227': 'posted', ep09: 'pending' });
+  });
+
+  it('밀린 것을 한꺼번에 올리면 종례가 수업보다 먼저다', async () => {
+    writeQueue(file, [queued('a-lesson', 9), queued('close-1227', 0, 'closing')]);
     const order: string[] = [];
-    const seen = { ...deps, log: (line: string) => order.push(...['open-1226', 'close-1226', 'ep09'].filter((id) => line.includes(id) && !order.includes(id))) };
-    await publishDue(seen, file, day, undefined, new Date(`${day}T00:00:00Z`)); // 09:00 KST
-    expect(order).toEqual(['open-1226', 'close-1226', 'ep09']);
+    await publishDue({ ...deps, log: (line) => order.push(...['a-lesson', 'close-1227'].filter((id) => line.startsWith(`✔ ${id}`))) }, file, '2026-12-27', kst('23:07'));
+    expect(order).toEqual(['close-1227', 'a-lesson']);
   });
 
-  it('아침에 못 올린 조례는 밤에 다시 돌아도 올리지 않는다', async () => {
-    const day = '2026-12-27';
-    writeQueue(file, [{ id: 'open-1227', lesson: 0, series: 'morning', date: day, videoUrl: 'https://v/o.mp4', caption: 'o', status: 'pending' }]);
-    expect(await publishDue(deps, file, day, undefined, new Date(`${day}T12:07:00Z`))).toEqual({ posted: 0, skipped: 0 });
-    expect(readQueue(file)[0]?.status).toBe('pending');
-  });
-
-  it('코드의 게시 시각이 워크플로와 같다', () => {
-    const read = (name: string) => readFileSync(path.join(process.cwd(), '.github', 'workflows', name), 'utf8');
-    for (const time of Object.values(POST_AT)) {
-      const [hour, minute] = time.split(':').map(Number) as [number, number];
-      expect(read('publish.yml')).toContain(`cron: '${minute} ${hour - 9} * * *'`);
-      expect(read('produce.yml')).toContain(`-ge ${time.replace(':', '')}`);
-    }
+  it('올릴 시각까지 남은 시간을 센다', () => {
+    expect(secondsUntilPost('closing', kst('17:50'))).toBe(17 * 60);
+    expect(secondsUntilPost('closing', new Date('2026-12-27T17:50:30+09:00'))).toBe(17 * 60 - 30);
+    expect(secondsUntilPost(undefined, kst('21:30'))).toBe(0);
+    expect(secondsUntilPost('morning', kst('07:20'))).toBe(0);
   });
 
   it('조례는 정오가 지나면 올리지 않는다', () => {

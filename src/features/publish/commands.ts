@@ -4,15 +4,18 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Command } from '../../cli.ts';
 import { kstDate, QUEUE_FILE, readJson, requireReel, UserError } from '../../lib/core.ts';
-import { parseHandScript, parseScript, plannedScriptFile, printChecks, SERIES, type Script } from '../script/index.ts';
+import { parseHandScript, parseScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
 import { InstagramClient } from './instagram.ts';
 import { prepareContainer, publishOnce, realSleep, type Deps } from './publish.ts';
-import { assertOrder, entryLabel, entryLedger, isStale, lessonFor, postTime, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from './queue.ts';
+import { assertOrder, entryLabel, entryLedger, isStale, lessonFor, postTime, publishDue, readQueue, recordPosted, secondsUntilPost, upsertEntry, writeQueue } from './queue.ts';
 import { ensureUploaded, readState, writeState } from './upload.ts';
 
 function deps(): Deps {
   return { ig: new InstagramClient(), sleep: realSleep, log: (line) => console.log(line) };
 }
+
+/** GitHub 의 예약 실행은 몇 시간씩 늦기도 한다. 이만큼 안이면 Actions 가 직접 기다렸다가 제시각에 올린다 (produce.yml 의 제한 시간보다 짧게) */
+const MAX_WAIT_SECONDS = 90 * 60;
 
 function oneId(args: string[], usage: string): string {
   const [id] = args;
@@ -202,16 +205,34 @@ export const commands: Record<string, Command> = {
     },
   },
 
+  'release-made': {
+    usage: 'npm run release-made   (GitHub Actions 용: 방금 예약한 오늘 영상을 올릴 시각까지 기다렸다가 publish 를 실행)',
+    run: async (args) => {
+      if (args.length) throw new UserError('release-made 는 인자를 받지 않습니다.');
+      const { readProduced } = await import('./produce.ts');
+      const today = readProduced().filter((p) => p.date === kstDate());
+      if (!today.length) console.log('오늘 올릴 영상이 없습니다. 그날 publish 가 올립니다.');
+      // 코너마다 한 번씩, 이른 시각부터
+      const kinds = [...new Set(today.map((p) => p.series))].sort((a, b) => secondsUntilPost(a) - secondsUntilPost(b));
+      for (const series of kinds) {
+        const wait = secondsUntilPost(series);
+        if (wait > MAX_WAIT_SECONDS) {
+          console.log(`· ${postTime(series)}: 아직 멀어 publish 의 예약에 맡깁니다`);
+          continue;
+        }
+        if (wait > 0) console.log(`· ${postTime(series)}: ${Math.ceil(wait / 60)}분 기다립니다`);
+        await realSleep(wait * 1000);
+        execFileSync('gh', ['workflow', 'run', 'publish.yml', '--ref', 'main'], { stdio: 'inherit' });
+      }
+    },
+  },
+
   'publish-due': {
     usage: 'npm run publish-due   (GitHub Actions 용: 오늘 예약 항목만 게시)',
     run: async (args) => {
       if (args.length) throw new UserError('publish-due 는 인자를 받지 않습니다.');
       const today = kstDate();
-      // publish.yml 이 넘기는 코너. 비어 있으면 오늘 것 모두. 모르는 값이면 엉뚱한 것까지 올리지 않게 멈춘다
-      const wanted = process.env.PUBLISH_ONLY || undefined;
-      const only = SERIES.find((s) => s === wanted);
-      if (wanted && !only) throw new UserError(`PUBLISH_ONLY 는 ${SERIES.join('·')} 중 하나입니다: ${wanted}`);
-      const { posted, skipped } = await publishDue(deps(), QUEUE_FILE, today, only);
+      const { posted, skipped } = await publishDue(deps(), QUEUE_FILE, today);
       console.log(`\n${today}: 게시 ${posted}건, 이미 게시돼 건너뜀 ${skipped}건`);
     },
   },

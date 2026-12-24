@@ -85,7 +85,8 @@ jobs:
     # 만든 영상이 있을 때만 돈다. 대조를 통과했으면 바로, 아니면 approval 환경에서 승인을 기다린다
     if: needs.make.outputs.made != '0'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # 올릴 시각까지 최대 90분 기다린다 (commands.ts 의 MAX_WAIT_SECONDS)
+    timeout-minutes: 130
     environment: ${{ needs.make.outputs.auto == 'true' && 'auto' || 'approval' }}
     permissions:
       contents: write
@@ -125,25 +126,8 @@ jobs:
         env:
           # 교시 번호가 바뀌면 다시 렌더·업로드한다
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-      # 조례는 여기까지 오면 바로 올린다. 종례와 수업은 올릴 시각이 이미 지났을 때만 바로 올린다
-      - name: 바로 올릴 것이 있으면 publish 실행
+      # 조례는 바로, 종례·수업은 올릴 시각까지 기다렸다가 publish 를 실행한다 (시각은 queue.ts 의 POST_AT)
+      - name: 올릴 시각에 publish 실행
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          today=$(TZ=Asia/Seoul date +%F)
-          now=$(TZ=Asia/Seoul date +%H%M)
-          has() { node -e "console.log(require('./out/produce.json').some(p => p.date === '$today' && $1))"; }
-          if [ "$(has '!p.series')" = "true" ] && [ "$now" -ge 2107 ]; then
-            echo "오늘(${today}) 수업인데 21:07 KST 가 지났습니다. 오늘 것을 모두 올립니다."
-            gh workflow run publish.yml --ref main
-            exit 0
-          fi
-          if [ "$(has 'p.series === "morning"')" = "true" ]; then
-            echo "조례를 바로 올립니다."
-            gh workflow run publish.yml --ref main -f only=morning
-          fi
-          if [ "$(has 'p.series === "closing"')" = "true" ] && [ "$now" -ge 1807 ]; then
-            echo "오늘(${today}) 종례인데 18:07 KST 가 지났습니다. 바로 올립니다."
-            gh workflow run publish.yml --ref main -f only=closing
-          fi
-          echo "그 밖의 종례는 18:07, 수업은 21:07 KST 에 올라갑니다."
+        run: npm run release-made

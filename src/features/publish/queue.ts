@@ -20,15 +20,20 @@ export type QueueEntry = {
   postedAt?: string;
 };
 
-/** 게시 시각 (KST). 조례는 준비되는 대로 올린다. 바꿀 때는 publish.yml 의 cron 과 produce.yml 의 시각도 함께 고친다 */
+/** 게시 시각 (KST). 이 시각부터 그날 안에 올린다. 조례는 준비되는 대로 올리고, 정오부터는 지난 소식이라 올리지 않는다 */
 export const POST_AT = { closing: '18:07', lesson: '21:07' } as const;
 
 export const postTime = (series?: Series): string => (series === 'morning' ? '준비되는 대로 바로' : `${POST_AT[series ?? 'lesson']} KST 쯤`);
 
-/** 조례는 정오가 지나면 지난 소식이라 올리지 않는다 */
-export function isStale(series: Series | undefined, now = new Date()): boolean {
-  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(now));
-  return series === 'morning' && hour >= 12;
+const kstTime = (now: Date): string => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
+
+export const isStale = (series: Series | undefined, now = new Date()): boolean => series === 'morning' && kstTime(now) >= '12:00';
+
+/** 올릴 시각까지 남은 초. 이미 지났거나 조례면 0 */
+export function secondsUntilPost(series: Series | undefined, now = new Date()): number {
+  if (series === 'morning') return 0;
+  const seconds = (time: string) => Number(time.slice(0, 2)) * 3600 + Number(time.slice(3, 5)) * 60;
+  return Math.max(0, seconds(POST_AT[series ?? 'lesson']) - seconds(kstTime(now)) - now.getUTCSeconds());
 }
 
 export function readQueue(file: string): QueueEntry[] {
@@ -100,21 +105,25 @@ export function entryLedger(file: string, id: string) {
 }
 
 /**
- * 오늘(KST) 날짜의 미게시 항목만 올린다. 하나라도 실패하면 에러를 던진다 (Actions 를 실패로 표시).
- * only 를 주면 그 코너만 올린다. 조례를 아침에 올릴 때 종례나 수업까지 먼저 나가지 않게 한다. 비우면 오늘 것 모두(앞에서 실패한 것 포함).
+ * 오늘(KST) 날짜의 미게시 항목 가운데 올릴 시각이 된 것만 올린다. 언제 몇 번을 돌려도 결과가 같다.
+ * 하나라도 실패하면 에러를 던진다 (Actions 를 실패로 표시).
  */
-export async function publishDue(deps: Deps, file: string, today: string, only?: Series, now = new Date()): Promise<{ posted: number; skipped: number }> {
+export async function publishDue(deps: Deps, file: string, today: string, now = new Date()): Promise<{ posted: number; skipped: number }> {
   const entries = readQueue(file);
   for (const e of entries.filter((x) => x.status === 'pending' && x.date < today)) {
     deps.log(`⚠ 지난 예약이 게시되지 않았습니다: ${e.id} (${e.date}). 다시 예약하거나 npm run post 로 올리세요.`);
   }
+  const notNow = (e: QueueEntry): string | undefined => {
+    if (e.status === 'posted') return undefined;
+    if (isStale(e.series, now)) return '정오가 지나 올리지 않습니다 (조례)';
+    return secondsUntilPost(e.series, now) > 0 ? `${postTime(e.series)} 올립니다` : undefined;
+  };
   // 하루 순서대로: 조례 → 종례 → 수업
   const turn = (e: QueueEntry) => (e.series ? SERIES.indexOf(e.series) : SERIES.length);
-  const mine = entries.filter((e) => e.date === today && (!only || e.series === only));
-  const late = mine.filter((e) => e.status === 'pending' && isStale(e.series, now));
-  for (const e of late) deps.log(`⚠ ${e.id}: 정오가 지나 올리지 않습니다 (조례)`);
-  const due = mine.filter((e) => !late.includes(e)).sort((a, b) => turn(a) - turn(b));
-  if (!due.length) deps.log(`· ${today} 에 예약된 항목이 없습니다.`);
+  const mine = entries.filter((e) => e.date === today).sort((a, b) => turn(a) - turn(b));
+  for (const e of mine) if (notNow(e)) deps.log(`· ${e.id}: ${notNow(e)}`);
+  const due = mine.filter((e) => !notNow(e));
+  if (!due.length) deps.log(`· ${today}: 지금 올릴 항목이 없습니다.`);
   let posted = 0;
   let skipped = 0;
   const failures: string[] = [];
