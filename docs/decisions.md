@@ -31,3 +31,5 @@
 | 2026-12-24 17:38 | TTS 요청 사이를 21초 벌리고, 분당 한도(429 "per minute")는 안내된 초만큼 기다렸다 다시 한다. 하루 한도만 멈추고 진행 상황을 알린다 | 무료 등급 `gemini-3.8-flash-tts` 는 분당 3회. 장면 7개를 한 번에 만들다 막혔다 | 한도에 걸리면 바로 멈춤 |
 | 2026-12-24 17:38 | SDK 의 `APIConnectionError`("TypeError: unusable")도 일시 오류로 보고 다시 시도 | 분당 한도를 넘긴 TTS 응답을 SDK 가 이 오류로 바꿔 던졌다. 1분 뒤 같은 요청이 성공 | 그대로 실패 |
 | 2026-12-24 17:38 | 대본에 교시 번호를 쓰지 않게 프롬프트에 넣는다 | 번호는 게시 때 확정되는데 모델이 "오늘 1교시 수업" 을 대사에 넣었다 (숫자 검사가 잡음) | 대사의 번호를 나중에 바꾸기 (음성이 박혀 불가) |
+| 2026-12-24 22:30 | IG 호출을 Unified Login(`graph.facebook.com/v26.0`)으로 바꾸고 계정 ID 는 `.env` 의 `IG_USER_ID`, 게시 전 `/me/permissions` 로 `instagram_basic`·`instagram_content_publish` 확인 | 새 앱은 Instagram Login 을 못 쓴다 (migration-guide). Unified Login 은 `/me` 가 인스타 계정을 안 돌려준다. 버전은 사용자 지정 v26.0 (문서 예시는 v27.0) | graph.instagram.com 유지, 토큰 재발급 |
+| 2026-12-24 22:30 | EAA 토큰을 비밀값 검사·redact 에 추가 | IGAA 패턴만으로는 지금 토큰이 커밋에 새도 못 막는다 | 그대로 둠 |
