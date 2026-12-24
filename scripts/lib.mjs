@@ -13,6 +13,9 @@ export const SECRET_PATTERNS = [
   ['Google API 키', 'AIza[0-9A-Za-z_-]{35}'],
   ['Slack 토큰', 'xox[baprs]-[A-Za-z0-9-]{10,}'],
   ['개인 키', '-----BEGIN [A-Z ]*PRIVATE KEY-----'],
+  ['Instagram 토큰', 'IGAA[A-Za-z0-9_-]{20,}'],
+  ['Cloudinary URL', 'cloudinary://[0-9]+:[A-Za-z0-9_-]+@'],
+  ['Gemini 키', 'AQ\\.[A-Za-z0-9_-]{30,}'],
 ];
 
 // .env, .env.local 은 비밀값 자리. .env.example 은 커밋되므로 아니다.
