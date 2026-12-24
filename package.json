@@ -12,6 +12,8 @@
     "check": "tsx src/cli.ts check",
     "post": "tsx src/cli.ts post",
     "schedule": "tsx src/cli.ts schedule",
+    "produce": "tsx src/cli.ts produce",
+    "schedule-made": "tsx src/cli.ts schedule-made",
     "publish-due": "tsx src/cli.ts publish-due",
     "studio": "remotion studio src/features/video/remotion/index.ts",
     "typecheck": "tsc --noEmit",
