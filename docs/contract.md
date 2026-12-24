@@ -59,7 +59,7 @@
 - 파일 이름이 id 다 (`^[a-z0-9-]+$`, 예: `ep02`). `id` 필드는 쓰지 않는다.
 - `date` (KST `YYYY-MM-DD`): 게시할 날. **이 값이 있는 대본만** 자동으로 만든다. 오늘보다 이르면 만들지 않고 경고만 한다.
 - `sources`: 사실을 확인한 기사·자료 주소 목록 (사람이 승인할 때 보는 용도).
-- `npm run make -- <id>` 도 이 파일을 가장 먼저 찾는다. 있으면 Gemini 대본을 만들지 않는다 (음성은 그대로 Gemini TTS). 정본은 이 파일이고 `out/<id>/script.json` 은 복사본이다.
+- `npm run make -- <id>` 도 이 파일을 가장 먼저 찾는다. 있으면 Gemini 대본을 만들지 않는다. 정본은 이 파일이고 `out/<id>/script.json` 은 복사본이다.
 - 쓰는 법(호흡·자막·장면 고르기)은 `docs/video-guide.md` 를 따른다.
 - `concept` 이 없으면 표지 제목 두 줄을 이어 쓴다.
 - Gemini 응답 스키마에는 `date`·`sources` 가 없다 (모델이 지어내지 않게).
@@ -78,7 +78,7 @@
 }
 ```
 
-- `content/voice/<id>/` 폴더가 있으면 Gemini TTS 대신 그 안의 음성을 쓴다. 파일 이름은 `<읽을 문장(별표 뺀 것)의 sha1 앞 12자>.wav` (16비트 mono WAV). 대사와 맞는 파일이 하나라도 없으면 멈춘다. 폴더를 지우면 다시 Gemini 음성으로 만든다.
+- `content/voice/<id>/` 폴더가 있으면 프로그램의 목소리 대신 그 안의 음성(예: 직접 녹음한 목소리)을 쓴다. 파일 이름은 `<읽을 문장(별표 뺀 것)의 sha1 앞 12자>.wav` (16비트 mono WAV). 대사와 맞는 파일이 하나라도 없으면 멈춘다. 폴더를 지우면 다시 프로그램의 목소리로 만든다.
 
 장면에는 아래를 더 쓸 수 있다. Gemini 응답 스키마에는 들어가지 않는다.
 
@@ -121,7 +121,7 @@
 | 파일 | 내용 |
 |---|---|
 | `script.json` | 위 계약 |
-| `caption.txt` | `caption` + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
+| `caption.txt` | `caption` + AI 표시(`AI_NOTE`, 본문에 이미 "AI로 만들" 이 있으면 생략) + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
 | `video.mp4` | 1080x1920, 30fps, 30~55초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시 표지 |
 | `render.json` | 이 영상에 박힌 교시 번호 `{ "lesson": 3 }`. 게시 때 확정 번호와 다르면 다시 렌더한다 |
 | `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
