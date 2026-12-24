@@ -1,5 +1,5 @@
 {
-  "name": "",
-  "setup": [],
-  "verify": []
+  "name": "auto-posting",
+  "setup": ["npm ci"],
+  "verify": ["npm run typecheck", "npm test"]
 }

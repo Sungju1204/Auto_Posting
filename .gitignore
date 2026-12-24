@@ -17,3 +17,6 @@ out/
 .remotion/
 coverage/
 *.tsbuildinfo
+# Remotion 공식 스킬: skills-lock.json 만 커밋하고 npx remotion skills add 로 설치한다
+.agents/
+.claude/skills/
