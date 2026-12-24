@@ -4,7 +4,7 @@ import path from 'node:path';
 import { kstDate, OUT_DIR, QUEUE_FILE, readJson, reelDir, ROOT, UserError, writeJson } from '../../lib/core.ts';
 import { composeCaption, parseHandScript, unverified, type Script, type Series } from '../script/index.ts';
 import { scenesOf } from '../video/remotion/props.ts';
-import { assertOrder, entryLabel, readQueue, type QueueEntry } from './queue.ts';
+import { assertOrder, entryLabel, postTime, readQueue, type QueueEntry } from './queue.ts';
 import { ensureUploaded } from './upload.ts';
 
 export const SCRIPTS_DIR = path.join(ROOT, 'content', 'scripts');
@@ -73,7 +73,7 @@ export function summaryMarkdown(made: (Produced & { script: Script })[], sel: Se
   const lines = [auto ? '# 만든 영상 (대조를 통과해 승인 없이 올라갑니다)' : '# 만든 영상 (승인하면 예약됩니다)', ''];
   if (!made.length) lines.push('만들 대본이 없습니다. 승인할 것이 없습니다.', '');
   for (const m of made) {
-    lines.push(`## ${entryLabel({ ...m, date: m.script.day ?? m.date })} · ${m.date} · \`${m.id}\``, '', ...(m.approval ? [`승인이 필요한 이유: ${m.approval}`, ''] : []), ...(m.series && !auto ? ['승인하면 바로 게시됩니다.', ''] : []), `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
+    lines.push(`## ${entryLabel({ ...m, date: m.script.day ?? m.date })} · ${m.date} · \`${m.id}\``, '', ...(m.approval ? [`승인이 필요한 이유: ${m.approval}`, ''] : []), `올라가는 때: ${postTime(m.series)}`, '', `- 미리보기: ${m.videoUrl}`, `- 표지: ${m.script.coverTitle.join(' / ')}`);
     lines.push('', '**대사**', '');
     for (const [i, scene] of scenesOf(m.script).entries()) lines.push(`${i + 1}. ${scene.narration}`);
     // 게시되는 캡션 전문을 그대로 보여 준다. 캡션 안의 ``` 가 블록을 깨지 않게 더 긴 울타리를 쓴다

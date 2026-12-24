@@ -1,11 +1,11 @@
 // 인스타그램을 목으로 바꿔 끼워 게시 흐름과 중복 방지를 확인한다. 실제 호출은 하지 않는다.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ContainerStatus, IgClient, RecentMedia } from '../src/features/publish/instagram.ts';
 import { publishOnce, type Deps, type Posted } from '../src/features/publish/publish.ts';
-import { assertOrder, entryLabel, lessonFor, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
+import { assertOrder, entryLabel, lessonFor, POST_AT, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from '../src/features/publish/queue.ts';
 import { assertFresh } from '../src/features/publish/commands.ts';
 
 class MockIg implements IgClient {
@@ -148,9 +148,9 @@ describe('조례·종례', () => {
     expect(q.map(entryLabel)).toEqual(['5교시', '12/28 종례', '12/29 조례']);
   });
 
-  it('승인 직후에는 조례·종례만 올리고, 같은 날 수업은 저녁까지 남긴다', async () => {
+  it('종례 시각에는 종례만 올리고, 같은 날 수업은 밤까지 남긴다', async () => {
     writeQueue(file, upsertEntry(readQueue(file), { ...market('close-1227', 'closing', '2026-12-27'), videoUrl: 'https://res.cloudinary.com/x/c.mp4' }));
-    expect(await publishDue(deps, file, '2026-12-27', 'market')).toEqual({ posted: 1, skipped: 0 });
+    expect(await publishDue(deps, file, '2026-12-27', 'closing')).toEqual({ posted: 1, skipped: 0 });
     const status = Object.fromEntries(readQueue(file).map((e) => [e.id, e.status]));
     expect(status).toMatchObject({ 'close-1227': 'posted', 'reel-today': 'pending' });
     expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 1, skipped: 1 });
@@ -162,8 +162,24 @@ describe('조례·종례', () => {
     writeQueue(file, [entry('ep09', 9), entry('close-1226', 0, 'closing'), entry('open-1226', 0, 'morning')]);
     const order: string[] = [];
     const seen = { ...deps, log: (line: string) => order.push(...['open-1226', 'close-1226', 'ep09'].filter((id) => line.includes(id) && !order.includes(id))) };
-    await publishDue(seen, file, day);
+    await publishDue(seen, file, day, undefined, new Date(`${day}T00:00:00Z`)); // 09:00 KST
     expect(order).toEqual(['open-1226', 'close-1226', 'ep09']);
+  });
+
+  it('아침에 못 올린 조례는 밤에 다시 돌아도 올리지 않는다', async () => {
+    const day = '2026-12-27';
+    writeQueue(file, [{ id: 'open-1227', lesson: 0, series: 'morning', date: day, videoUrl: 'https://v/o.mp4', caption: 'o', status: 'pending' }]);
+    expect(await publishDue(deps, file, day, undefined, new Date(`${day}T12:07:00Z`))).toEqual({ posted: 0, skipped: 0 });
+    expect(readQueue(file)[0]?.status).toBe('pending');
+  });
+
+  it('코드의 게시 시각이 워크플로와 같다', () => {
+    const read = (name: string) => readFileSync(path.join(process.cwd(), '.github', 'workflows', name), 'utf8');
+    for (const time of Object.values(POST_AT)) {
+      const [hour, minute] = time.split(':').map(Number) as [number, number];
+      expect(read('publish.yml')).toContain(`cron: '${minute} ${hour - 9} * * *'`);
+      expect(read('produce.yml')).toContain(`-ge ${time.replace(':', '')}`);
+    }
   });
 
   it('조례는 정오가 지나면 올리지 않는다', () => {

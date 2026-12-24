@@ -1,5 +1,5 @@
 # 직접 쓴 대본(content/scripts/<id>.json, date 있는 것)을 영상으로 만들고, 대조를 통과했거나 사람이 승인한 것만 예약한다.
-# 게시는 publish.yml 이 한다: 수업은 그날 19:07 KST 쯤, 조례·종례는 대조 통과나 승인 직후.
+# 게시는 publish.yml 이 한다: 조례는 대조 통과나 승인 직후, 종례는 그날 18:07, 수업은 21:07 KST 쯤.
 # 필요한 Secret: CLOUDINARY_URL. 음성은 키 없이 만들고, 인스타그램 키는 쓰지 않는다.
 # 공개 레포라 로그와 실행 요약도 공개된다 — 키를 출력하는 단계를 넣지 않는다.
 name: produce
@@ -125,7 +125,7 @@ jobs:
         env:
           # 교시 번호가 바뀌면 다시 렌더·업로드한다
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-      # 조례·종례는 여기까지 오면 바로 올린다. 수업은 19:07 KST 가 이미 지났을 때만 바로 올린다
+      # 조례는 여기까지 오면 바로 올린다. 종례와 수업은 올릴 시각이 이미 지났을 때만 바로 올린다
       - name: 바로 올릴 것이 있으면 publish 실행
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,12 +133,17 @@ jobs:
           today=$(TZ=Asia/Seoul date +%F)
           now=$(TZ=Asia/Seoul date +%H%M)
           has() { node -e "console.log(require('./out/produce.json').some(p => p.date === '$today' && $1))"; }
-          if [ "$(has '!p.series')" = "true" ] && [ "$now" -ge 1907 ]; then
-            echo "오늘(${today}) 수업인데 19:07 KST 가 지났습니다. 오늘 것을 모두 올립니다."
+          if [ "$(has '!p.series')" = "true" ] && [ "$now" -ge 2107 ]; then
+            echo "오늘(${today}) 수업인데 21:07 KST 가 지났습니다. 오늘 것을 모두 올립니다."
             gh workflow run publish.yml --ref main
-          elif [ "$(has 'p.series')" = "true" ]; then
-            echo "조례·종례를 바로 올립니다."
-            gh workflow run publish.yml --ref main -f only=market
-          else
-            echo "publish 는 예정대로 19:07 KST 에 돕니다."
+            exit 0
           fi
+          if [ "$(has 'p.series === "morning"')" = "true" ]; then
+            echo "조례를 바로 올립니다."
+            gh workflow run publish.yml --ref main -f only=morning
+          fi
+          if [ "$(has 'p.series === "closing"')" = "true" ] && [ "$now" -ge 1807 ]; then
+            echo "오늘(${today}) 종례인데 18:07 KST 가 지났습니다. 바로 올립니다."
+            gh workflow run publish.yml --ref main -f only=closing
+          fi
+          echo "그 밖의 종례는 18:07, 수업은 21:07 KST 에 올라갑니다."

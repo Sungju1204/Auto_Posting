@@ -20,6 +20,17 @@ export type QueueEntry = {
   postedAt?: string;
 };
 
+/** 게시 시각 (KST). 조례는 준비되는 대로 올린다. 바꿀 때는 publish.yml 의 cron 과 produce.yml 의 시각도 함께 고친다 */
+export const POST_AT = { closing: '18:07', lesson: '21:07' } as const;
+
+export const postTime = (series?: Series): string => (series === 'morning' ? '준비되는 대로 바로' : `${POST_AT[series ?? 'lesson']} KST 쯤`);
+
+/** 조례는 정오가 지나면 지난 소식이라 올리지 않는다 */
+export function isStale(series: Series | undefined, now = new Date()): boolean {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(now));
+  return series === 'morning' && hour >= 12;
+}
+
 export function readQueue(file: string): QueueEntry[] {
   return existsSync(file) ? readJson<QueueEntry[]>(file) : [];
 }
@@ -90,16 +101,19 @@ export function entryLedger(file: string, id: string) {
 
 /**
  * 오늘(KST) 날짜의 미게시 항목만 올린다. 하나라도 실패하면 에러를 던진다 (Actions 를 실패로 표시).
- * only 가 market 이면 조례·종례만 올린다. 승인 직후에 돌 때, 저녁에 올라갈 수업까지 먼저 나가지 않게 한다.
+ * only 를 주면 그 코너만 올린다. 조례를 아침에 올릴 때 종례나 수업까지 먼저 나가지 않게 한다. 비우면 오늘 것 모두(앞에서 실패한 것 포함).
  */
-export async function publishDue(deps: Deps, file: string, today: string, only?: 'market'): Promise<{ posted: number; skipped: number }> {
+export async function publishDue(deps: Deps, file: string, today: string, only?: Series, now = new Date()): Promise<{ posted: number; skipped: number }> {
   const entries = readQueue(file);
   for (const e of entries.filter((x) => x.status === 'pending' && x.date < today)) {
     deps.log(`⚠ 지난 예약이 게시되지 않았습니다: ${e.id} (${e.date}). 다시 예약하거나 npm run post 로 올리세요.`);
   }
   // 하루 순서대로: 조례 → 종례 → 수업
   const turn = (e: QueueEntry) => (e.series ? SERIES.indexOf(e.series) : SERIES.length);
-  const due = entries.filter((e) => e.date === today && (only !== 'market' || e.series)).sort((a, b) => turn(a) - turn(b));
+  const mine = entries.filter((e) => e.date === today && (!only || e.series === only));
+  const late = mine.filter((e) => e.status === 'pending' && isStale(e.series, now));
+  for (const e of late) deps.log(`⚠ ${e.id}: 정오가 지나 올리지 않습니다 (조례)`);
+  const due = mine.filter((e) => !late.includes(e)).sort((a, b) => turn(a) - turn(b));
   if (!due.length) deps.log(`· ${today} 에 예약된 항목이 없습니다.`);
   let posted = 0;
   let skipped = 0;

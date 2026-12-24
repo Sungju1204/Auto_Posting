@@ -4,10 +4,10 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Command } from '../../cli.ts';
 import { kstDate, QUEUE_FILE, readJson, requireReel, UserError } from '../../lib/core.ts';
-import { parseHandScript, parseScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
+import { parseHandScript, parseScript, plannedScriptFile, printChecks, SERIES, type Script } from '../script/index.ts';
 import { InstagramClient } from './instagram.ts';
 import { prepareContainer, publishOnce, realSleep, type Deps } from './publish.ts';
-import { assertOrder, entryLabel, entryLedger, lessonFor, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from './queue.ts';
+import { assertOrder, entryLabel, entryLedger, isStale, lessonFor, postTime, publishDue, readQueue, recordPosted, upsertEntry, writeQueue } from './queue.ts';
 import { ensureUploaded, readState, writeState } from './upload.ts';
 
 function deps(): Deps {
@@ -50,8 +50,7 @@ const scriptIn = (dir: string): Script => parseScript(readJson(path.join(dir, 's
 
 /** 조례는 정오까지만 올린다. 늦게 승인해도 지난 소식이 나가지 않게 한다. */
 export function assertFresh(script: Pick<Script, 'series'>, now = new Date()): void {
-  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(now));
-  if (script.series === 'morning' && hour >= 12) throw new UserError('조례는 정오까지만 올립니다. 이 영상은 게시하지 않습니다.');
+  if (isStale(script.series, now)) throw new UserError('조례는 정오까지만 올립니다. 이 영상은 게시하지 않습니다.');
 }
 
 /** 승인을 기다리는 동안 대본이 바뀌었으면 옛 영상을 예약하지 않는다. */
@@ -90,9 +89,9 @@ export async function scheduleReel(id: string, date: string): Promise<void> {
   const sameDay = entries.filter((e) => e.date === date && e.id !== id && e.series === series);
   if (sameDay.length) console.log(`⚠ ${date} 에 이미 예약된 항목이 있습니다: ${sameDay.map((e) => e.id).join(', ')}`);
   writeQueue(QUEUE_FILE, entries);
-  if (date === today && !series) console.log('⚠ 오늘 날짜입니다. 19:07 KST 가 지났다면 Actions 의 publish 를 수동 실행하세요.');
+  if (date === today && !series) console.log(`⚠ 오늘 날짜입니다. ${postTime()} 이 지났다면 Actions 의 publish 를 수동 실행하세요.`);
   commitQueue(`chore: ${label} ${id} 를 ${date} 에 예약`);
-  console.log(`\n✔ 예약: ${id} → ${date} ${series ? '승인 직후' : '19:07 KST 쯤'} (${label})`);
+  console.log(`\n✔ 예약: ${id} → ${date} ${postTime(series)} (${label})`);
 }
 
 async function postReel(id: string): Promise<void> {
@@ -169,7 +168,7 @@ export const commands: Record<string, Command> = {
   },
 
   schedule: {
-    usage: 'npm run schedule -- <id> <YYYY-MM-DD>   (그날 19:07 KST 쯤 Actions 가 게시)',
+    usage: 'npm run schedule -- <id> <YYYY-MM-DD>   (그날 21:07 KST 쯤 Actions 가 게시)',
     run: async (args) => {
       const [id, date] = args;
       if (!id || !date || args.length !== 2) throw new UserError('사용법: npm run schedule -- <id> <YYYY-MM-DD>');
@@ -208,8 +207,10 @@ export const commands: Record<string, Command> = {
     run: async (args) => {
       if (args.length) throw new UserError('publish-due 는 인자를 받지 않습니다.');
       const today = kstDate();
-      // 승인 직후 자동으로 돌 때는 조례·종례만 (publish.yml 의 only 입력)
-      const only = process.env.PUBLISH_ONLY === 'market' ? 'market' : undefined;
+      // publish.yml 이 넘기는 코너. 비어 있으면 오늘 것 모두. 모르는 값이면 엉뚱한 것까지 올리지 않게 멈춘다
+      const wanted = process.env.PUBLISH_ONLY || undefined;
+      const only = SERIES.find((s) => s === wanted);
+      if (wanted && !only) throw new UserError(`PUBLISH_ONLY 는 ${SERIES.join('·')} 중 하나입니다: ${wanted}`);
       const { posted, skipped } = await publishDue(deps(), QUEUE_FILE, today, only);
       console.log(`\n${today}: 게시 ${posted}건, 이미 게시돼 건너뜀 ${skipped}건`);
     },

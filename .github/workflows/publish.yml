@@ -1,13 +1,16 @@
-# 예약 게시: 매일 10:07 UTC (19:07 KST) 에 content/queue.json 의 오늘 항목만 올린다. 렌더링은 하지 않는다.
+# 예약 게시: content/queue.json 의 오늘 항목만 올린다. 렌더링은 하지 않는다.
+# 09:07 UTC (18:07 KST) 에는 종례만, 12:07 UTC (21:07 KST) 에는 수업과 아직 못 올린 것 모두. 조례는 produce.yml 이 아침에 바로 부른다.
+# 시각을 바꾸면 src/features/publish/queue.ts 의 POST_AT 과 produce.yml 도 고친다.
 # 필요한 Secret: IG_ACCESS_TOKEN, IG_USER_ID. 공개 레포라 로그도 공개된다 — 토큰을 출력하는 단계를 넣지 않는다.
 name: publish
 on:
   schedule:
-    - cron: '7 10 * * *'
+    - cron: '7 9 * * *'
+    - cron: '7 12 * * *'
   workflow_dispatch:
     inputs:
       only:
-        description: 'market 이면 조례·종례만, 비우면 오늘 것 모두'
+        description: 'morning 이면 조례만, closing 이면 종례만, 비우면 오늘 것 모두'
         required: false
         default: ''
 permissions:
@@ -30,7 +33,7 @@ jobs:
       - name: 오늘 예약 항목 게시
         run: npm run publish-due
         env:
-          PUBLISH_ONLY: ${{ inputs.only }}
+          PUBLISH_ONLY: ${{ github.event.schedule == '7 9 * * *' && 'closing' || inputs.only }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
       # 게시가 실패해도 이미 올라간 항목의 기록은 남긴다
