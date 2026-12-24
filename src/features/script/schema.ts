@@ -92,6 +92,8 @@ export const GeneratedBodySchema = ScriptBodySchema.extend({ scenes: z.array(Gen
 /** 직접 쓴 대본에만 있는 선택 필드. Gemini 응답 스키마(GeneratedBodySchema)에는 넣지 않는다 (지어내지 않게). */
 const HandFields = {
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 KST YYYY-MM-DD').optional(),
+  /** 표지에 적을 날짜. 장이 열린 날보다 늦게 올릴 때만 쓴다. 없으면 date */
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 KST YYYY-MM-DD').optional(),
   sources: z.array(z.url()).optional(),
   series: z.enum(SERIES).optional(),
 };

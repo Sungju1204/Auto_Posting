@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GeneratedBodySchema, parseHandScript, parseScript } from '../src/features/script/schema.ts';
-import { loadScripts, selectScripts } from '../src/features/publish/produce.ts';
+import { loadScripts, selectScripts, summaryMarkdown } from '../src/features/publish/produce.ts';
 import { composeCaption, ensureScript } from '../src/features/script/index.ts';
 import { assertArt } from '../src/features/video/art.ts';
 import { resolveTarget } from '../src/features/video/make.ts';
@@ -34,7 +34,7 @@ describe.each(files)('content/scripts/%s', (file) => {
   });
 
   it('파일 이름이 종류와 날짜에 맞다', () => {
-    const day = script.date?.slice(5).replace('-', '');
+    const day = (script.day ?? script.date)?.slice(5).replace('-', '');
     if (script.series) expect(script.id).toBe(`${script.series === 'morning' ? 'open' : 'close'}-${day}`);
     else expect(script.id).toMatch(/^ep\d{2}$/);
     expect(script.date).toBeDefined();
@@ -84,8 +84,14 @@ describe('직접 쓴 대본 연결', () => {
 
   it('produce 가 게시할 날에 맞춰 2교시로 고른다', () => {
     const first = { id: 'reel-fe04fbc2', lesson: 1, date: '2026-12-24', videoUrl: 'u', caption: 'c', status: 'posted' as const };
-    const made = selectScripts(loadScripts(), [first], '2026-12-25').make;
-    expect(made.map((m) => [m.script.id, m.date, m.lesson])[0]).toEqual(['ep02', '2026-12-25', 2]);
+    const made = selectScripts(loadScripts(), [first], '2026-12-25', ['ep02']).make;
+    expect(made.map((m) => [m.script.id, m.date, m.lesson])).toEqual([['ep02', '2026-12-25', 2]]);
+  });
+
+  it('하루 늦게 올리는 종례는 승인 화면에 장이 열린 날을 적는다', () => {
+    const script = load('close-1224.json');
+    const made = { id: script.id, lesson: 0, series: script.series, date: script.date!, videoUrl: 'u', script };
+    expect(summaryMarkdown([made], { make: [], past: [], queued: [], undated: [] })).toMatch(/^## 12\/24 종례 · 2026-12-25/m);
   });
 
   it('없는 회차는 콘셉트로 오해하지 않고 멈춘다', () => {

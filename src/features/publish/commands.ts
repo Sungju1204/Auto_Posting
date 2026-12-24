@@ -77,7 +77,7 @@ export async function scheduleReel(id: string, date: string): Promise<void> {
   assertSameScript(id, script);
   const queue = readQueue(QUEUE_FILE);
   const lesson = series ? 0 : lessonFor(queue, id);
-  const label = entryLabel({ lesson, series, date });
+  const label = entryLabel({ lesson, series, date: script.day ?? date });
   // 날짜 순서부터 확인한다 (렌더·업로드 전에)
   try {
     upsertEntry(queue, { id, lesson, ...(series ? { series } : {}), date, videoUrl: '', caption: '' });

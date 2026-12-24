@@ -156,6 +156,16 @@ describe('조례·종례', () => {
     expect(await publishDue(deps, file, '2026-12-27')).toEqual({ posted: 1, skipped: 1 });
   });
 
+  it('같은 날이면 조례, 종례, 수업 순서로 올린다', async () => {
+    const day = '2026-12-27';
+    const entry = (id: string, lesson: number, series?: 'morning' | 'closing') => ({ id, lesson, ...(series ? { series } : {}), date: day, videoUrl: `https://v/${id}.mp4`, caption: id, status: 'pending' as const });
+    writeQueue(file, [entry('ep09', 9), entry('close-1226', 0, 'closing'), entry('open-1226', 0, 'morning')]);
+    const order: string[] = [];
+    const seen = { ...deps, log: (line: string) => order.push(...['open-1226', 'close-1226', 'ep09'].filter((id) => line.includes(id) && !order.includes(id))) };
+    await publishDue(seen, file, day);
+    expect(order).toEqual(['open-1226', 'close-1226', 'ep09']);
+  });
+
   it('조례는 정오가 지나면 올리지 않는다', () => {
     expect(() => assertFresh({ series: 'morning' }, new Date('2026-12-29T02:59:00Z'))).not.toThrow(); // 11:59 KST
     expect(() => assertFresh({ series: 'morning' }, new Date('2026-12-29T03:00:00Z'))).toThrow(/정오/);

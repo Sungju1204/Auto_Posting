@@ -38,7 +38,7 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
   mkdirSync(dir, { recursive: true });
   const script = await ensureScript(id, concept, dir);
   const number = script.series ? 0 : (lesson ?? lessonFor(readQueue(QUEUE_FILE), id));
-  const label = entryLabel({ lesson: number, series: script.series, date: script.date ?? kstDate() });
+  const label = entryLabel({ lesson: number, series: script.series, date: script.day ?? script.date ?? kstDate() });
   console.log(`▶ ${id}  ${label}  (${concept})`);
   printChecks(script);
   assertArt(script);

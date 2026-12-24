@@ -1,7 +1,7 @@
 // 예약 큐 content/queue.json. schedule 이 넣고, Actions 의 publish-due 가 그날 항목만 게시한다.
 import { existsSync } from 'node:fs';
 import { readJson, writeJson } from '../../lib/core.ts';
-import { SERIES_NAME, type Series } from '../script/schema.ts';
+import { SERIES, SERIES_NAME, type Series } from '../script/schema.ts';
 import { publishOnce, type Deps, type Posted } from './publish.ts';
 
 export type QueueEntry = {
@@ -97,7 +97,9 @@ export async function publishDue(deps: Deps, file: string, today: string, only?:
   for (const e of entries.filter((x) => x.status === 'pending' && x.date < today)) {
     deps.log(`⚠ 지난 예약이 게시되지 않았습니다: ${e.id} (${e.date}). 다시 예약하거나 npm run post 로 올리세요.`);
   }
-  const due = entries.filter((e) => e.date === today && (only !== 'market' || e.series));
+  // 하루 순서대로: 조례 → 종례 → 수업
+  const turn = (e: QueueEntry) => (e.series ? SERIES.indexOf(e.series) : SERIES.length);
+  const due = entries.filter((e) => e.date === today && (only !== 'market' || e.series)).sort((a, b) => turn(a) - turn(b));
   if (!due.length) deps.log(`· ${today} 에 예약된 항목이 없습니다.`);
   let posted = 0;
   let skipped = 0;
