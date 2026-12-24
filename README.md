@@ -21,6 +21,7 @@ cp .env.example .env   # GEMINI_API_KEY, GEMINI_TEXT_MODEL, GEMINI_TTS_MODEL, IG
 
 ```bash
 npm run make -- "용돈 받으면 통장 3개로 나눠요"   # out/<id>/ 에 video.mp4, caption.txt, script.json
+npm run make -- ep02                             # content/scripts/ep02.json 에 직접 쓴 대본으로 (Gemini 대본 생략)
 npm run check -- <id>                            # 업로드·컨테이너 생성까지만 (게시 안 함)
 npm run post -- <id>                             # 실제 게시, 게시물 주소 출력
 npm run auto -- "콘셉트"                          # 만들기 + 게시 (확인할 사실이 남아 있으면 멈춤)
