@@ -29,6 +29,17 @@ export function readWav(buf: Buffer): WavInfo {
   throw new Error('WAV 에 data 청크가 없습니다');
 }
 
+/** 16bit WAV 의 소리 표본. 여러 채널이면 첫 채널만 쓴다. */
+export function wavSamples(buf: Buffer): { samples: Int16Array; sampleRate: number } {
+  const { sampleRate, channels, bitsPerSample, seconds } = readWav(buf);
+  if (bitsPerSample !== 16) throw new Error(`16bit WAV 만 읽을 수 있습니다 (${bitsPerSample}bit)`);
+  const count = Math.round(seconds * sampleRate);
+  const start = buf.indexOf('data', 12, 'ascii') + 8;
+  const samples = new Int16Array(count);
+  for (let i = 0; i < count; i += 1) samples[i] = buf.readInt16LE(start + i * channels * 2);
+  return { samples, sampleRate };
+}
+
 /** 헤더 없는 16bit PCM 에 WAV 헤더를 붙인다. */
 export function pcmToWav(pcm: Buffer, sampleRate = 24000, channels = 1): Buffer {
   const header = Buffer.alloc(44);

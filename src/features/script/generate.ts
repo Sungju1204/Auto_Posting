@@ -2,7 +2,7 @@
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 import { requireEnv, UserError } from '../../lib/core.ts';
-import { parseScriptBody, ScriptBodySchema, type ScriptBody } from './schema.ts';
+import { GeneratedBodySchema, parseScriptBody, type ScriptBody } from './schema.ts';
 
 export const SYSTEM_PROMPT = `너는 인스타그램 릴스 채널 "금융새내기"의 대본 작가다.
 채널 주제: 대학생 눈높이의 금융 기초 (통장, 적금, 세금, 금리, 소비 습관). 영상은 "N교시" 수업처럼 시작한다.
@@ -13,10 +13,13 @@ export const SYSTEM_PROMPT = `너는 인스타그램 릴스 채널 "금융새내
 - mood: 표지 캐릭터 표정. 궁금증을 던지면 curious, 둘을 비교하면 compare, 조심할 점이면 worry, 그 밖에는 smile.
 - hook: 표지가 보이는 동안 나갈 첫 대사 한 문장 (25자 안팎). 표지 제목을 말로 풀어 궁금하게 만든다. 콘셉트에 운영자의 경험이나 의견이 있으면 그걸 훅으로 쓴다.
 - scenes: 5~7개. 각 장면 type 은 bigText(큰 글자), number(숫자 강조), compare(둘 비교), list(목록 2~4개) 중 하나. 한 유형만 반복하지 말고 섞는다.
-- narration: 장면에서 읽을 대사. 수업 듣고 온 새내기가 친구에게 알려 주는 해요체, 1~2문장, 35자 안팎. 숫자는 읽는 그대로 한글로 쓴다 (예: 70퍼센트, 3만 원).
+- narration: 장면에서 읽을 대사이자 자막. 수업 듣고 온 새내기가 친구에게 알려 주는 해요체, 1~2문장, 25~48자. 숫자는 읽는 그대로 한글로 쓴다 (예: 70퍼센트, 3만 원).
+- 장면 하나에는 메시지 하나만 담는다. 새 숫자는 한 장면에 하나만, 문장 끝에 둔다. 쉬어 갈 곳에는 쉼표나 마침표를 찍는다. 문장은 "그런데", "그래서", "그러니까"로 잇는다.
+- 강조: hook 과 narration 에서 가장 중요한 말 한 곳을 *별표*로 감싼다 (예: "이자는 거의 *두 배* 차이 나요!"). 별표는 자막에 형광펜으로 그어지고 읽지는 않는다. 조사는 별표 밖에 둔다.
+- 화면 글자의 첫 단어는 대사에 나온 단어를 그대로 쓴다. 그 말을 하는 순간에 화면에 나온다.
 - headline: 화면에 크게 보일 문구. 15자 이내.
 - value(number 장면만): 화면에 보일 숫자 (예: 70%). 콘셉트에 글자 그대로 나온 숫자만 쓴다. 콘셉트에 숫자가 없으면 number 장면을 쓰지 않는다. left/right(compare 장면만): label 6자 이내, text 10자 이내. items(list 장면만): 항목마다 12자 이내.
-- 대사(hook 포함)를 모두 합쳐 220~320자. 영상 길이가 25~40초가 되도록 맞춘다.
+- 대사(hook 포함)를 모두 합쳐 240~300자. 영상 길이가 40~50초가 되도록 맞춘다.
 - 마지막 장면은 댓글이나 저장을 권하는 한 마디로 끝낸다.
 - 교시 번호("1교시" 등)는 대본 어디에도 쓰지 않는다. 번호는 게시할 때 표지에 자동으로 붙는다. "오늘 수업"처럼 말한다.
 - caption: 해시태그를 뺀 인스타그램 캡션 본문, 3~5줄. hashtags: 5~10개, 한글 위주, #금융새내기 를 꼭 넣는다. 각 항목은 # 으로 시작하고 띄어쓰기가 없다 (예: "#대학생재테크").
@@ -32,7 +35,7 @@ export const SYSTEM_PROMPT = `너는 인스타그램 릴스 채널 "금융새내
 
 /** Gemini 응답 스키마. zod 스키마를 JSON Schema 로 바꿔 넘긴다. */
 export function responseSchema(): unknown {
-  return z.toJSONSchema(ScriptBodySchema, { target: 'draft-7', io: 'input' });
+  return z.toJSONSchema(GeneratedBodySchema, { target: 'draft-7', io: 'input' });
 }
 
 /** SDK 는 API 에 따라 ApiError·RateLimitError 등 다른 클래스를 던진다. 상태 코드만 읽는다. */

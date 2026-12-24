@@ -53,8 +53,11 @@ const EYE_SHIFT: Record<Mood, [number, number]> = {
   worry: [0, 3],
 };
 
-// look: 말할 때 눈동자를 조금 옮긴다. blink: 0=뜬 눈, 1=감은 눈. 둘 다 기본값이면 원본과 같다.
-const Face: React.FC<{mood: Mood; look?: [number, number]; blink?: number}> = ({mood, look = [0, 0], blink = 0}) => {
+// 살아 있는 캐릭터. look: 눈동자 이동, blink: 0=뜬 눈 1=감은 눈, talk: 입 벌림 0~1, sway: 잎 흔들림 각도. 비우면 원본과 같다.
+export type Live = {look?: [number, number]; blink?: number; talk?: number; sway?: number};
+
+const Face: React.FC<{mood: Mood} & Omit<Live, "sway">> = ({mood, look = [0, 0], blink = 0, talk = 0}) => {
+  const talking = talk > 0.12;
   const [dx, dy] = [EYE_SHIFT[mood][0] + look[0], EYE_SHIFT[mood][1] + look[1]];
   const open = 1 - 0.85 * blink;
   const line = {fill: "none", stroke: INK, strokeLinecap: "round", strokeLinejoin: "round"} as const;
@@ -70,22 +73,34 @@ const Face: React.FC<{mood: Mood; look?: [number, number]; blink?: number}> = ({
       ))}
       {mood === "curious" && <path d="M240 243q20-15 40-4" {...line} strokeWidth={10} />}
       {mood === "worry" && <path d="M116 262l34-16M284 262l-34-16" {...line} strokeWidth={10} />}
-      {mood === "smile" && <path d="M172 322q28 34 56 0" {...line} strokeWidth={12} />}
-      {mood === "curious" && <ellipse cx={203} cy={336} rx={13} ry={15} fill={INK} />}
-      {mood === "compare" && <path d="M176 334q12-14 24 0t24 0" {...line} strokeWidth={11} />}
-      {mood === "worry" && <path d="M176 344q24-24 48 0" {...line} strokeWidth={12} />}
+      {!talking && mood === "smile" && <path d="M172 322q28 34 56 0" {...line} strokeWidth={12} />}
+      {!talking && mood === "curious" && <ellipse cx={203} cy={336} rx={13} ry={15} fill={INK} />}
+      {!talking && mood === "compare" && <path d="M176 334q12-14 24 0t24 0" {...line} strokeWidth={11} />}
+      {!talking && mood === "worry" && <path d="M176 344q24-24 48 0" {...line} strokeWidth={12} />}
+      {talking && mood === "smile" && (
+        <>
+          <path d={`M168 321Q200 ${334 + talk * 62} 232 321Q200 317 168 321Z`} fill={INK} stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+          {talk > 0.45 && <ellipse cx={200} cy={325 + talk * 23} rx={13} ry={talk * 8} fill="#E8755A" />}
+        </>
+      )}
+      {talking && mood !== "smile" && (
+        <>
+          <ellipse cx={201} cy={338} rx={15 + talk * 4} ry={7 + talk * 15} fill={INK} />
+          {talk > 0.5 && <ellipse cx={201} cy={340 + talk * 8} rx={9} ry={talk * 6} fill="#E8755A" />}
+        </>
+      )}
     </g>
   );
 };
 
 // 400x450 좌표계의 새싹 동전. 본문 장면에서도 <svg> 안에 넣어 쓸 수 있다.
-// sway: 잎 흔들림 각도(도). look·blink: Face 참고. 기본값이면 원본과 같다.
-export const Mascot: React.FC<{mood?: Mood; leaves?: Leaves; sway?: number; look?: [number, number]; blink?: number}> = ({
+export const Mascot: React.FC<{mood?: Mood; leaves?: Leaves} & Live> = ({
   mood = "smile",
   leaves = THEMES[0].leaves,
   sway = 0,
   look,
   blink,
+  talk,
 }) => (
   <g strokeLinecap="round" strokeLinejoin="round">
     <path d="M200 146V108" stroke={leaves.stem} strokeWidth={16} />
@@ -98,7 +113,7 @@ export const Mascot: React.FC<{mood?: Mood; leaves?: Leaves; sway?: number; look
     <circle cx={200} cy={288} r={142} fill="none" stroke={GOLD.ridge} strokeWidth={12} strokeDasharray="6 12.59" strokeLinecap="butt" />
     <circle cx={200} cy={288} r={126} fill={GOLD.face} />
     <path d="M170 194L184 230L200 200L216 230L230 194M160 211H240" fill="none" stroke={GOLD.ridge} strokeWidth={10} />
-    <Face mood={mood} look={look} blink={blink} />
+    <Face mood={mood} look={look} blink={blink} talk={talk} />
   </g>
 );
 
@@ -111,7 +126,7 @@ export const titleSize = (title: string[]) =>
 
 export const themeOf = (lesson: number): Theme => THEMES[(Math.max(1, lesson) - 1) % THEMES.length]!;
 
-export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood}> = ({lesson, title, mood = "smile"}) => {
+export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood; live?: Live}> = ({lesson, title, mood = "smile", live}) => {
   const t = themeOf(lesson);
   const s = 1.36;
   const x = 738 - 200 * s;
@@ -125,7 +140,7 @@ export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood}
             <path key={p} d={`M${p} 0V${DESK_Y}M0 ${p}H1080`} stroke={t.grid} strokeWidth={3} />
           ))}
         <g transform={`translate(${x} ${y}) scale(${s})`}>
-          <Mascot mood={mood} leaves={t.leaves} />
+          <Mascot mood={mood} leaves={t.leaves} {...live} />
         </g>
         <rect y={DESK_Y} width={1080} height={1920 - DESK_Y} fill="#8A5210" />
         <rect y={DESK_Y} width={1080} height={30} fill="#C27C1A" />

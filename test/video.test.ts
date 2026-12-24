@@ -5,8 +5,10 @@ import { mockScript } from '../src/features/script/mock.ts';
 import { inspectMp4, pcmToWav, readWav } from '../src/features/video/media.ts';
 import { ensureLessonWith, planScenes } from '../src/features/video/plan.ts';
 import { THEMES, themeOf } from '../src/features/video/remotion/BrandCover.tsx';
-import { juaWidth } from '../src/features/video/remotion/scenes.tsx';
-import { chunkNarration } from '../src/features/video/remotion/scenes.tsx';
+import { cueFrame, numberFrame, phrases, shown } from '../src/features/video/remotion/captions.tsx';
+import { juaWidth, rollValue } from '../src/features/video/remotion/scenes.tsx';
+import { splitWords } from '../src/features/video/timing.ts';
+import { BUBBLE } from '../src/features/video/tokens.ts';
 
 function box(type: string, ...children: Buffer[]): Buffer {
   const body = Buffer.concat(children);
@@ -42,19 +44,51 @@ describe('음성 길이 → 장면 길이', () => {
   it('장면 = 훅 + 대본 장면, 길이는 음성 길이 + 여유', () => {
     const scenes = planScenes(mockScript, speeches(4.5));
     expect(scenes[0]).toMatchObject({ type: 'cover', narration: mockScript.hook, title: mockScript.coverTitle, mood: 'smile', audio: 'audio/0.wav' });
-    expect(scenes[1]?.durationInFrames).toBe(Math.ceil(4.5 * 30) + 9);
+    // 표지 다음 장면: 말 시작 전 15프레임, 말이 끝나고 11프레임
+    expect(scenes[1]).toMatchObject({ lead: 15, durationInFrames: 15 + Math.ceil(4.5 * 30) + 11 });
+    // 숫자 장면은 읽을 틈 0.6초를 더 준다
+    expect(scenes[3]).toMatchObject({ type: 'number', durationInFrames: 9 + Math.ceil(4.5 * 30) + 11 + 18 });
   });
-  it('25초보다 짧으면 마지막 장면을 늘린다', () => {
+  it('음성 앞뒤 무음은 장면 길이에 넣지 않는다', () => {
+    const word = { text: '안녕', start: 0.65, end: 1.2, strong: null };
+    const scenes = planScenes(mockScript, speeches(6).map((s) => ({ ...s, words: [word], mouth: new Array(180).fill(0), voice: { start: 0.65, end: 5 } })));
+    // 0.65초에 시작하는 소리: 0.05초를 남기고 18프레임을 잘라 낸다
+    expect(scenes[2]).toMatchObject({ audioTrim: 18, durationInFrames: 9 + 150 - 18 + 11 });
+    expect(scenes[2]!.words[0]!.from).toBe(9 + 20 - 18);
+    expect(scenes[2]!.mouth).toHaveLength(180 - 18);
+  });
+  it('30초보다 짧으면 마지막 장면을 늘린다', () => {
     const scenes = planScenes(mockScript, speeches(2));
-    expect(scenes.reduce((n, s) => n + s.durationInFrames, 0)).toBe(25 * 30);
+    expect(scenes.reduce((n, s) => n + s.durationInFrames, 0)).toBe(30 * 30);
   });
-  it('40초를 넘으면 멈춘다', () => {
-    expect(() => planScenes(mockScript, speeches(7))).toThrow(/40초/);
+  it('55초를 넘으면 멈춘다', () => {
+    expect(() => planScenes(mockScript, speeches(8))).toThrow(/55초/);
   });
-  it('자막은 짧은 조각으로 나뉜다', () => {
-    const chunks = chunkNarration('생활비 통장, 저축 통장, 비상금 통장. 이렇게 세 개예요.');
-    expect(chunks.join(' ')).toBe('생활비 통장, 저축 통장, 비상금 통장. 이렇게 세 개예요.');
-    for (const c of chunks) expect(c.length).toBeLessThanOrEqual(20);
+});
+
+describe('자막과 숫자', () => {
+  const lines = (text: string) =>
+    phrases(splitWords(text).map((w, i) => ({ ...w, from: i, to: i + 1 })), BUBBLE.limit).map((line) => line.map((w) => shown(w.text)).join(' '));
+
+  it('문장부호에서 끊는다', () => {
+    expect(lines('생활비 통장, 저축 통장, 비상금 통장. 이렇게 세 개면 충분해요!')).toEqual(['생활비 통장', '저축 통장', '비상금 통장', '이렇게 세 개면', '충분해요!']);
+  });
+  it('강조한 말과 꾸미는 말은 나누지 않는다', () => {
+    expect(lines('그래서 이자가 *4만 8천 원*이에요.')).toEqual(['그래서 이자가', '4만 8천 원이에요']);
+    expect(lines('예금은 목돈을 한 번에 맡기는 거고,')).toEqual(['예금은 목돈을', '한 번에 맡기는 거고']);
+    expect(lines('은행이 망하면 내 돈은 어떻게 될까요?')).toEqual(['은행이 망하면 내 돈은', '어떻게 될까요?']);
+  });
+  it('화면 요소는 그 말을 하는 순간에 나온다', () => {
+    const words = splitWords('생활비 통장, 저축 통장, 그리고 연 4퍼센트 이자예요. 모두 2만 6천 원!').map((w, i) => ({ ...w, from: i * 10, to: i * 10 + 10 }));
+    expect(cueFrame(words, ['저축 통장'], 999, 0)).toBe(17); // 앞의 "통장" 이 아니라 "저축" 에서
+    expect(cueFrame(words, ['연 4%'], 999)).toBe(57);
+    expect(cueFrame(words, ['없는 말'], 999)).toBe(999);
+    expect(numberFrame(words, 999)).toBe(88); // 마지막 숫자 덩어리의 첫 단어
+  });
+  it('숫자는 모양을 지키며 올라가고, 끝에는 대본 그대로다', () => {
+    expect(rollValue('이자 48,000원', 0.5)).toBe('이자 24,000원');
+    expect(rollValue('연 2.50%', 0.5)).toBe('연 1.25%');
+    expect(rollValue('이자 48,000원', 1)).toBe('이자 48,000원');
   });
 });
 

@@ -7,29 +7,59 @@ export const MOODS = ['smile', 'curious', 'compare', 'worry'] as const;
 
 const short = (max: number) => z.string().trim().min(1).max(max);
 
+/** content/art/<이름>.svg */
+const Art = z.string().regex(/^[a-z0-9-]+$/, '그림 이름은 영문 소문자·숫자·하이픈만 됩니다');
 const Side = z.object({ label: short(12), text: short(24) });
+const SideWithArt = Side.extend({ art: Art.optional() });
 
-export const SceneSchema = z
-  .object({
-    type: z.enum(SCENE_TYPES).describe('bigText=큰 글자, number=숫자 강조, compare=둘 비교, list=목록'),
-    narration: short(120).describe('이 장면에서 읽을 대사. 해요체 1~2문장'),
-    headline: short(30).describe('화면에 크게 보일 짧은 문구'),
-    value: short(12).optional().describe('number 장면의 숫자 (콘셉트에 있는 숫자만)'),
-    items: z.array(short(24)).min(2).max(4).optional().describe('list 장면의 항목 2~4개'),
-    left: Side.optional().describe('compare 장면의 왼쪽'),
-    right: Side.optional().describe('compare 장면의 오른쪽'),
-  })
-  .superRefine((scene, ctx) => {
-    const need = (field: 'value' | 'items' | 'left' | 'right') => {
-      if (scene[field] === undefined) ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에는 ${field} 가 필요합니다`, path: [field] });
-    };
-    if (scene.type === 'number') need('value');
-    if (scene.type === 'list') need('items');
-    if (scene.type === 'compare') {
-      need('left');
-      need('right');
-    }
-  });
+const GeneratedSceneShape = z.object({
+  type: z.enum(SCENE_TYPES).describe('bigText=큰 글자, number=숫자 강조, compare=둘 비교, list=목록'),
+  narration: short(120).describe('이 장면에서 읽을 대사. 해요체 1~2문장'),
+  headline: short(30).describe('화면에 크게 보일 짧은 문구'),
+  value: short(12).optional().describe('number 장면의 숫자 (콘셉트에 있는 숫자만)'),
+  items: z.array(short(24)).min(2).max(4).optional().describe('list 장면의 항목 2~4개'),
+  left: Side.optional().describe('compare 장면의 왼쪽'),
+  right: Side.optional().describe('compare 장면의 오른쪽'),
+});
+
+/** 직접 쓴 대본(content/scripts)은 그림(art)·표정(mood)·쉼(hold)과 동전 탑(coins)·필기 정리(recap) 장면을 더 쓸 수 있다. Gemini 에게는 알려 주지 않는다. */
+const PlannedSceneShape = GeneratedSceneShape.extend({
+  type: z.enum([...SCENE_TYPES, 'coins', 'recap']),
+  mood: z.enum(MOODS).optional(),
+  /** 말이 끝난 뒤 화면을 더 보여 줄 시간(초). 없으면 장면 유형별 기본값 */
+  hold: z.number().min(0).max(3).optional(),
+  art: Art.optional(),
+  left: SideWithArt.optional(),
+  right: SideWithArt.optional(),
+  /** coins 장면: 탑마다 쌓을 동전 수 */
+  towers: z.array(z.number().int().min(0).max(12)).min(2).max(12).optional(),
+  /** coins 장면: 첫 탑과 마지막 탑 아래 글자 */
+  ends: z.tuple([short(8), short(8)]).optional(),
+  /** coins 장면: 계산 기준 같은 작은 설명 */
+  note: short(40).optional(),
+});
+
+function checkScene(scene: z.infer<typeof PlannedSceneShape>, ctx: z.RefinementCtx): void {
+  const need = (field: 'value' | 'items' | 'left' | 'right' | 'towers') => {
+    if (scene[field] === undefined) ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에는 ${field} 가 필요합니다`, path: [field] });
+  };
+  if (scene.type === 'number') need('value');
+  if (scene.type === 'list' || scene.type === 'recap') need('items');
+  if (scene.type === 'compare') {
+    need('left');
+    need('right');
+  }
+  if (scene.type === 'coins') {
+    need('value');
+    need('towers');
+  }
+  if (scene.art && scene.type !== 'bigText' && scene.type !== 'number') {
+    ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에는 art 를 쓸 수 없습니다 (bigText·number 만, compare 는 left·right 안에)`, path: ['art'] });
+  }
+}
+
+const GeneratedSceneSchema = GeneratedSceneShape.superRefine(checkScene);
+export const SceneSchema = PlannedSceneShape.superRefine(checkScene);
 
 export const ScriptBodySchema = z.object({
   coverTitle: z.array(short(9)).length(2).describe('표지 제목 두 줄. 한 줄에 공백 포함 7자 안팎'),
@@ -44,7 +74,10 @@ export const ScriptBodySchema = z.object({
   checks: z.array(short(200)).describe('올리기 전에 사람이 확인해야 할 사실. 없으면 빈 배열'),
 });
 
-/** 직접 쓴 대본에만 있는 선택 필드. Gemini 응답 스키마(ScriptBodySchema)에는 넣지 않는다 (지어내지 않게). */
+/** Gemini 응답 스키마용. 그림 파일이 필요한 장면은 뺀다. */
+export const GeneratedBodySchema = ScriptBodySchema.extend({ scenes: z.array(GeneratedSceneSchema).min(5).max(7) });
+
+/** 직접 쓴 대본에만 있는 선택 필드. Gemini 응답 스키마(GeneratedBodySchema)에는 넣지 않는다 (지어내지 않게). */
 const HandFields = {
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 KST YYYY-MM-DD').optional(),
   sources: z.array(z.url()).optional(),

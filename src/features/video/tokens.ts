@@ -29,9 +29,18 @@ export const FONT = {
 } as const;
 
 /** 본문 캐릭터: 책상 위 왼쪽에 앉는다. 400x450 좌표계를 이 배율로 줄인다. */
-export const MASCOT = { scale: 0.62, x: 56 } as const;
-/** 자막 말풍선: 캐릭터 오른쪽, 책상 바로 위 */
-export const BUBBLE = { left: 340, right: 60, top: 1250, bottom: 1480, bg: '#FFFFFF' } as const;
+export const MASCOT = { scale: 0.62, x: 42 } as const;
+/**
+ * 단어 자막 말풍선: 캐릭터 오른쪽, 책상 바로 위 한 줄. limit 은 한 줄에 들어갈 글자 폭(글자 크기 1 기준).
+ * 가장 긴 줄도 x 960 을 넘지 않는다. 화면 오른쪽 아래 120px 은 좋아요·댓글 버튼 자리다.
+ */
+export const BUBBLE = { left: 316, bottom: 1474, size: 68, limit: 8.6, bg: '#FFFFFF' } as const;
+/** 표지에서 훅 대사가 나오는 말풍선: 큰 캐릭터 왼쪽, 책 위. 두 줄까지 */
+export const COVER_BUBBLE = { right: 566, bottom: 1284, size: 58, limit: 6.75, rows: 2 } as const;
+/** 지금 말하는 단어 색, 강조 단어에 긋는 형광펜 */
+export const CAPTION = { now: '#3B6D11', marker: '#FFD75E' } as const;
+/** 화면에서 한 곳을 짚을 때 치는 동그라미·밑줄 */
+export const RED_PEN = '#E4572E';
 
 export const SIZE = {
   hook: 112,
@@ -41,14 +50,31 @@ export const SIZE = {
   item: 64,
   cardLabel: 48,
   cardText: 72,
-  caption: 46,
+  /** 그림 높이: 큰 글자 장면, 비교 카드 */
+  art: 420,
+  cardArt: 210,
+  coinValue: 170,
+  recap: 68,
+  note: 36,
   gap: 48,
   radius: 36,
 } as const;
 
-/** 장면 사이 여유 (음성이 끝나고 다음 장면까지) */
-export const SCENE_TAIL_FRAMES = 9;
+/** 장면이 바뀌고 말을 시작하기까지. 표지는 바로, 표지 다음 장면은 표지가 넘어간 뒤에 시작한다. 음성 앞뒤의 무음은 잘라 내므로 이 값이 곧 호흡이다 */
+export const LEAD_FRAMES = { cover: 3, first: 15, scene: 9 } as const;
+/** 말이 끝나고 다음 장면까지 */
+export const SCENE_TAIL_FRAMES = 11;
+/** 말이 끝난 뒤 더 보여 줄 시간(초). 숫자와 필기는 읽을 틈이 필요하다. 대본의 hold 가 있으면 그것을 쓴다 */
+export const HOLD_SECONDS: Record<string, number> = { number: 0.6, coins: 0.8, recap: 1.6 };
+/** 표지가 왼쪽으로 넘어가는 시간, 장면 내용이 빠지는 시간 */
+export const COVER_OUT_FRAMES = 12;
+export const SCENE_OUT_FRAMES = 6;
+/** 효과음 크기 */
+export const SFX_VOLUME = { pop: 0.16, ding: 0.2, swish: 0.12 } as const;
 /** 영상 길이 범위 (초) */
-export const DURATION = { min: 25, max: 40 } as const;
-/** 배경음 크기 */
-export const BGM_VOLUME = 0.08;
+export const DURATION = { min: 30, max: 55 } as const;
+/** 목소리 크기를 맞추는 기준 (1 = 최대). 효과음·배경음 크기는 이 목소리에 맞춘 값이다 */
+export const VOICE_LEVEL = { rms: 0.17, peak: 0.86 } as const;
+/** 배경음 크기, 끝에서 줄어드는 시간 */
+export const BGM_VOLUME = 0.13;
+export const BGM_OUT_FRAMES = 30;

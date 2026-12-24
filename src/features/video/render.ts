@@ -5,6 +5,7 @@ import path from 'node:path';
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
 import { ROOT } from '../../lib/core.ts';
+import { ART_DIR } from './art.ts';
 import { inspectMp4 } from './media.ts';
 import type { ReelProps } from './remotion/props.ts';
 
@@ -25,12 +26,14 @@ export function findBgm(): string | undefined {
     .sort()[0];
 }
 
-/** Remotion 이 읽을 public 폴더를 out/<id>/public 에 만든다: 글꼴 + 음성 + 배경음 */
+/** Remotion 이 읽을 public 폴더를 out/<id>/public 에 만든다: 글꼴 + 효과음 + 그림 + 음성 + 배경음 */
 function stagePublic(dir: string, audioDir: string, bgm: string | undefined): string {
   const stage = path.join(dir, 'public');
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   cpSync(path.join(ROOT, 'public', 'fonts'), path.join(stage, 'fonts'), { recursive: true });
+  cpSync(path.join(ROOT, 'public', 'sfx'), path.join(stage, 'sfx'), { recursive: true });
+  cpSync(ART_DIR, path.join(stage, 'art'), { recursive: true });
   cpSync(audioDir, path.join(stage, 'audio'), { recursive: true });
   if (bgm) cpSync(path.join(BGM_DIR, bgm), path.join(stage, 'bgm', bgm));
   return stage;

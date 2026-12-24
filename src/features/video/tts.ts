@@ -9,7 +9,7 @@ import { pcmToWav, readWav } from './media.ts';
 export const VOICE = 'Achird';
 /** 무료 등급 TTS 는 분당 3회. 요청 사이를 이만큼 벌린다 */
 export const TTS_GAP_MS = 21_000;
-export const STYLE = '금융 수업을 듣고 온 대학 새내기가 친구에게 알려 주듯 밝고 또렷하게, 조금 빠른 속도로';
+export const STYLE = '금융 수업을 듣고 온 대학 새내기가 친구에게 알려 주듯 밝고 또렷하게, 서두르지 않는 편안한 속도로. 쉼표와 마침표에서는 잠깐 쉬고, 숫자는 또박또박';
 
 export type { Speech } from './plan.ts';
 import type { Speech } from './plan.ts';

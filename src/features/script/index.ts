@@ -1,15 +1,27 @@
 // F1 바깥에서 쓰는 입구. 다른 기능 폴더는 이 파일과 schema.ts 만 가져다 쓴다.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { readJson, writeJson } from '../../lib/core.ts';
+import { assertId, readJson, ROOT, writeJson } from '../../lib/core.ts';
 import { generateScript } from './generate.ts';
-import { parseScript, type Script } from './schema.ts';
+import { parseHandScript, parseScript, type Script } from './schema.ts';
 
 export { composeCaption, parseHandScript, parseScript, type Script } from './schema.ts';
 
-/** out/<id>/script.json 이 있으면 그대로 쓰고(손으로 고친 내용 유지), 없으면 새로 만든다. */
+/** 직접 쓴 대본. 레포에 커밋된 이 파일이 정본이라 out 의 저장본보다 먼저 쓴다. */
+export function plannedScriptFile(id: string): string {
+  return path.join(ROOT, 'content', 'scripts', `${assertId(id)}.json`);
+}
+
+/** 직접 쓴 대본 → out/<id>/script.json 저장본 → Gemini 순서로 찾는다. */
 export async function ensureScript(id: string, concept: string, dir: string): Promise<Script> {
   const file = path.join(dir, 'script.json');
+  const planned = plannedScriptFile(id);
+  if (existsSync(planned)) {
+    const script = parseHandScript(id, readJson(planned));
+    console.log(`· 대본: 직접 쓴 content/scripts/${id}.json 을 씁니다`);
+    writeJson(file, script);
+    return script;
+  }
   if (existsSync(file)) {
     console.log(`· 대본: 저장된 ${path.relative(process.cwd(), file)} 를 씁니다`);
     return parseScript(readJson(file));

@@ -1,12 +1,14 @@
 // F2 입구: 콘셉트(또는 id) → out/<id>/ 에 script.json, caption.txt, video.mp4
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { idFromConcept, ID_PATTERN, QUEUE_FILE, readJson, reelDir, writeJson } from '../../lib/core.ts';
+import { idFromConcept, ID_PATTERN, QUEUE_FILE, readJson, reelDir, UserError, writeJson } from '../../lib/core.ts';
 import { lessonFor, readQueue } from '../publish/queue.ts';
-import { composeCaption, ensureScript, printChecks, type Script } from '../script/index.ts';
+import { composeCaption, ensureScript, parseHandScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
+import { assertArt } from './art.ts';
 import { scenesOf, type ReelProps } from './remotion/props.ts';
 import { findBgm, renderReel } from './render.ts';
-import { ensureLessonWith, planScenes } from './plan.ts';
+import { analyzeSpeech, ensureLessonWith, planScenes } from './plan.ts';
+import { spoken } from './timing.ts';
 import { VIDEO } from './tokens.ts';
 import { speakAll } from './tts.ts';
 
@@ -15,8 +17,13 @@ export type MadeReel = { id: string; dir: string; script: Script; video: string;
 /** 인자가 이미 만든 id 면 그 폴더를, 아니면 콘셉트로 보고 id 를 만든다. */
 export function resolveTarget(arg: string): { id: string; concept: string } {
   const value = arg.trim();
-  if (ID_PATTERN.test(value) && existsSync(path.join(reelDir(value), 'script.json'))) {
-    return { id: value, concept: readJson<Script>(path.join(reelDir(value), 'script.json')).concept };
+  if (ID_PATTERN.test(value)) {
+    const planned = plannedScriptFile(value);
+    if (existsSync(planned)) return { id: value, concept: parseHandScript(value, readJson(planned)).concept };
+    const saved = path.join(reelDir(value), 'script.json');
+    if (existsSync(saved)) return { id: value, concept: readJson<Script>(saved).concept };
+    // ep02 를 콘셉트로 보고 Gemini 에게 엉뚱한 대본을 맡기지 않는다
+    if (/^ep\d+$/.test(value)) throw new UserError(`content/scripts/${value}.json 이 없습니다. git pull 을 먼저 하세요.`);
   }
   return { id: idFromConcept(value), concept: value };
 }
@@ -34,10 +41,12 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
 
   const script = await ensureScript(id, concept, dir);
   printChecks(script);
+  assertArt(script);
   writeFileSync(path.join(dir, 'caption.txt'), composeCaption(script), 'utf8');
 
   const audioDir = path.join(dir, 'audio');
-  const speeches = await speakAll(scenesOf(script).map((s) => s.narration), audioDir);
+  const lines = scenesOf(script).map((s) => s.narration);
+  const speeches = (await speakAll(lines.map(spoken), audioDir)).map((s, i) => analyzeSpeech(s, lines[i]!, audioDir));
   const scenes = planScenes(script, speeches);
   const bgmFile = findBgm();
   const props: ReelProps = { lesson: number, scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };
