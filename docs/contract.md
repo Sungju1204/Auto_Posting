@@ -166,7 +166,8 @@
 - 손으로 고치지 않는다. `schedule` 이 넣고 커밋·push 하며, Actions 가 게시 뒤 `posted` 로 바꿔 커밋한다.
 - 로컬 `post` 로 바로 올린 영상도 `date` = 게시한 날, `status: "posted"` 로 들어간다. 그래서 이 파일이 교시 번호의 정본이다.
 - `series`: 조례(`morning`)·종례(`closing`)면 있다. 이때 `lesson` 은 0 이고 교시 번호와 날짜 순서 검사에 들어가지 않는다.
-- 게시 시각: 조례는 대조 통과나 승인 직후 (`publish.yml` 의 입력 `only=morning`), 종례는 그날 18:07 (`only=closing`), 수업은 21:07 KST 쯤 (`only` 없이, 앞에서 못 올린 것까지). 정본은 `src/features/publish/queue.ts` 의 `POST_AT` 이다. 조례는 정오가 지나면 예약도 게시도 하지 않는다.
+- 게시 시각: 조례는 대조 통과나 승인 직후(정오 전까지만), 종례는 그날 18:07, 수업은 21:07 KST 쯤. 정본은 `src/features/publish/queue.ts` 의 `POST_AT` 한 곳이다. `publish-due` 는 언제 돌려도 올릴 시각이 된 것만 올린다.
+- 제시각에 부르는 것은 `produce.yml` 이다: 예약한 뒤 올릴 시각까지 90분 안이면 기다렸다가 `publish` 를 실행한다 (`npm run release-made`). `publish.yml` 의 예약(12:07~23:07 KST, 한 시간마다)은 놓친 것을 줍는 용도다. GitHub 의 예약 실행은 몇 시간씩 늦기도 한다.
 - `lesson`: 교시 번호. 다음 번호 = 이 파일의 가장 큰 `lesson` + 1. 예약은 날짜 순서대로만 받는다 (이미 있는 `pending` 항목보다 이른 날짜는 거절).
 
 ## IgClient (F3 내부, 목 교체 지점)
