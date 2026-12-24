@@ -1,7 +1,7 @@
 # auto-posting · 금융새내기
 
 콘셉트 한 줄을 넣으면 대본·음성·자막이 든 세로 릴스를 만들어 인스타그램에 올려 주는 명령줄 프로그램.
-대학생 눈높이의 금융 기초 채널 **금융새내기**(통장, 적금, 세금, 금리, 소비 습관)를 2026-12-25 ~ 2027-01-10 하루 1개씩 올리려고 만들었다.
+대학생 눈높이의 금융 기초 채널 **금융새내기**(통장, 적금, 세금, 금리, 소비 습관)에 매일 영상을 올리려고 만들었다.
 
 - 대본·음성: Gemini API (무료 등급) · 영상: Remotion · 영상 보관: Cloudinary · 예약 게시: GitHub Actions
 
@@ -43,11 +43,13 @@ npm test
 
 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL OFL 1.1, `public/fonts/LICENSE.txt`), [Jua](https://github.com/google/fonts/tree/main/ofl/jua) (SIL OFL 1.1, `public/fonts/Jua-OFL.txt`).
 
-## 직접 쓴 대본 → 승인 → 예약 (Actions)
+## 직접 쓴 대본 → 대조나 승인 → 예약 (Actions)
 
 1. `content/scripts/<id>.json` 을 main 에 push 한다 (형식은 `docs/contract.md`, `date` 필수).
-2. Actions `produce` 가 영상을 만들어 Cloudinary 에 올리고, 실행 요약에 교시·날짜·미리보기 주소·대사·자료를 적은 뒤 승인 대기에서 멈춘다.
-3. 실행 화면의 **Review deployments → approval → Approve and deploy** 를 누르면 `content/queue.json` 에 예약된다. 누르지 않으면 아무것도 올라가지 않는다.
-4. `publish` 가 그날 19:07 KST 쯤 게시한다. 승인이 그 시각보다 늦으면 바로 실행된다.
+2. Actions `produce` 가 영상을 만들어 Cloudinary 에 올리고, 실행 요약에 교시·날짜·미리보기 주소·대사·자료를 적는다. 대조 기록(`verified`)이 다 갖춰진 대본은 바로 4번으로 가고, 아니면 승인 대기에서 멈춘다 (2026-12-28 에 올리는 것까지는 모두 멈춘다).
+3. 실행 화면의 **Review deployments → approval → Approve and deploy** 를 누르면 `content/queue.json` 에 예약된다. 누르지 않으면 그 영상은 올라가지 않는다.
+4. `publish` 가 수업은 그날 19:07 KST 쯤, 조례·종례는 바로 게시한다. 수업 승인이 그 시각보다 늦으면 바로 실행된다.
+
+자동 게시를 멈추려면 Claude 의 예약 작업을 끄거나, `src/features/publish/produce.ts` 의 `AUTO_FROM` 을 먼 날짜로 바꾼다 (모두 승인을 기다리게 된다).
 
 로컬에서도 같다: `npm run produce` (만들기·업로드), `npm run schedule-made` (예약).

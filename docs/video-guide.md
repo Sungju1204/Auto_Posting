@@ -3,7 +3,7 @@
 > 대본(`content/scripts/<id>.json`)을 쓰는 사람과 에이전트가 따르는 문서. 필드 모양은 `docs/contract.md` 가 정본이다.
 > 조례(미국장)·종례(국장)는 `docs/market-guide.md` 의 구성을 따르고, 자막·호흡·그림은 이 문서를 따른다. 수업 주제는 `docs/lesson-plan.md` 에 있다.
 > 본보기는 `content/scripts/ep02.json`·`ep03.json` 이다. 새 대본은 이 파일을 옆에 두고 쓴다.
-> `date` 에 게시할 날을, `sources` 에 사실을 확인한 주소를 적는다. main 에 올라가면 영상이 만들어져 승인을 기다린다.
+> `date` 에 게시할 날을, `sources` 에 사실을 확인한 주소를 적는다. main 에 올라가면 영상이 만들어진다. `docs/check-guide.md` 의 대조를 통과한 대본은 승인 없이 올라가고, 아니면 승인을 기다린다.
 
 ## 1. 한 편의 뼈대 (40~50초, 표지 + 장면 5~7개)
 
