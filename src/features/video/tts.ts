@@ -7,7 +7,9 @@ import { isQuotaError, withRetry } from '../script/generate.ts';
 import { pcmToWav, readWav } from './media.ts';
 
 export const VOICE = 'Achird';
-export const STYLE = '대학생 친구에게 설명하듯 밝고 또렷하게, 조금 빠른 속도로';
+/** 무료 등급 TTS 는 분당 3회. 요청 사이를 이만큼 벌린다 */
+export const TTS_GAP_MS = 21_000;
+export const STYLE = '금융 수업을 듣고 온 대학 새내기가 친구에게 알려 주듯 밝고 또렷하게, 조금 빠른 속도로';
 
 export type { Speech } from './plan.ts';
 import type { Speech } from './plan.ts';
@@ -37,10 +39,17 @@ export async function speakAll(texts: string[], audioDir: string): Promise<Speec
   let ai: GoogleGenAI | undefined;
   const result: Speech[] = [];
   let requested = 0;
+  let lastAt = 0;
   for (const [i, text] of texts.entries()) {
     const file = audioFileName(model, text);
     const full = path.join(audioDir, file);
     if (!existsSync(full)) {
+      const gap = lastAt + TTS_GAP_MS - Date.now();
+      if (lastAt && gap > 0) {
+        console.log(`  음성 ${i + 1}/${texts.length}: 분당 한도 때문에 ${Math.ceil(gap / 1000)}초 기다립니다`);
+        await new Promise((resolve) => setTimeout(resolve, gap));
+      }
+      lastAt = Date.now();
       ai ??= new GoogleGenAI({ apiKey: requireEnv('GEMINI_API_KEY'), httpOptions: { apiVersion: 'v1beta' } });
       try {
         const client = ai;
@@ -48,7 +57,7 @@ export async function speakAll(texts: string[], audioDir: string): Promise<Speec
       } catch (err) {
         if (isQuotaError(err)) {
           throw new UserError(
-            `Gemini 무료 한도를 넘었습니다 (음성 단계). 대본은 저장됐고, 음성은 ${i}/${texts.length}개까지 만들었습니다.\n같은 명령을 다시 실행하면 ${i + 1}번째 장면부터 이어서 만듭니다.`,
+            `Gemini 무료 한도(하루 한도 등)를 넘었습니다 (음성 단계). 대본은 저장됐고, 음성은 ${i}/${texts.length}개까지 만들었습니다.\n같은 명령을 다시 실행하면 ${i + 1}번째 장면부터 이어서 만듭니다.`,
           );
         }
         throw err;
