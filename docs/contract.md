@@ -127,7 +127,7 @@
 |---|---|
 | `script.json` | 위 계약 |
 | `caption.txt` | `caption` + AI 표시(`AI_NOTE`, 본문에 이미 "AI로 만들" 이 있으면 생략) + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
-| `video.mp4` | 1080x1920, 30fps, 30~60초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 N교시(또는 `12/28 종례`) 표지 |
+| `video.mp4` | 1080x1920, 30fps, 30~60초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 표지. 이름표는 수업이 `3교시`, 조례가 `밤사이 미국 증시`, 종례가 `오늘의 한국 증시` 이고, 조례·종례의 날짜와 코너 이름은 책에 적힌다 |
 | `render.json` | 이 영상에 박힌 교시 번호 `{ "lesson": 3 }`. 게시 때 확정 번호와 다르면 다시 렌더한다 |
 | `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
 | `publish.json` | F3 내부 기록: `{ "videoUrl", "videoSha1", "checked": { "containerId", "at" }, "posted": { "mediaId", "permalink", "postedAt" } }` |
