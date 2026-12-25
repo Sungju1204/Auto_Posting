@@ -8,6 +8,7 @@
 | | 아침 조례 (미국장) | 오늘의 종례 (국장) |
 |---|---|---|
 | 한 줄 소개 | 밤사이 미국장을 아침에 알려 준다 | 장이 끝난 뒤 오늘 국장을 정리한다 |
+| 표지 이름표 (자동) | 밤사이 미국 증시 | 오늘의 한국 증시 |
 | `series` | `morning` | `closing` |
 | 파일 | `content/scripts/open-YYMMDD.json` (예: `open-261229`) | `content/scripts/close-YYMMDD.json` (예: `close-261228`) |
 | `date` | 올리는 날 (한국 날짜). 미국 거래일의 다음 날이다 | 거래일 |
