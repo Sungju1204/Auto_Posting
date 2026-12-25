@@ -177,11 +177,18 @@ export const titleSize = (title: string[]) =>
 
 export const themeOf = (lesson: number): Theme => THEMES[(Math.max(1, lesson) - 1) % THEMES.length]!;
 
-/** label 은 왼쪽 위 이름표(3교시, 12/28 종례), series 가 있으면 조례·종례 색을 쓴다 */
+/** 이름표에는 처음 보는 사람도 바로 아는 말을 쓴다. 조례·종례의 날짜와 코너 이름은 책에 적는다. label 은 "3교시" 나 "12/28 종례" */
+export const coverText = (lesson: number, label?: string, series?: "morning" | "closing"): {tab: string; books: [string, string]} => {
+  if (!series) return {tab: label ?? `${lesson}교시`, books: ["금융", "새내기"]};
+  const [day = "", corner = ""] = (label ?? "").split(" ");
+  return {tab: {morning: "밤사이 미국 증시", closing: "오늘의 한국 증시"}[series], books: [day, corner]};
+};
+
+/** series 가 있으면 조례·종례 색을 쓴다 */
 export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood; live?: Live; label?: string; series?: "morning" | "closing"}> = ({lesson, title, mood = "smile", live, label, series}) => {
   const t = series ? SERIES_THEMES[series] : themeOf(lesson);
   const outfit = series ? ({morning: "sleepy", closing: "bag"} as const)[series] : undefined;
-  const [topWord, lowWord] = series ? {morning: ["밤사이", "미국장"], closing: ["오늘의", "국장"]}[series] : ["금융", "새내기"];
+  const {tab, books: [topWord, lowWord]} = coverText(lesson, label, series);
   const s = 1.36;
   const x = 738 - 200 * s;
   const y = DESK_Y - 404 * s;
@@ -215,7 +222,7 @@ export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood;
           fontSize: 104, lineHeight: 1, backgroundColor: t.tab[0], color: t.tab[1],
         }}
       >
-        {label ?? `${lesson}교시`}
+        {tab}
       </div>
       <div
         style={{

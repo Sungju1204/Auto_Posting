@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { mockScript } from '../src/features/script/mock.ts';
 import { inspectMp4, pcmToWav, readWav } from '../src/features/video/media.ts';
 import { ensureLessonWith, planScenes } from '../src/features/video/plan.ts';
-import { THEMES, themeOf } from '../src/features/video/remotion/BrandCover.tsx';
+import { coverText, themeOf, THEMES } from '../src/features/video/remotion/BrandCover.tsx';
 import { cueFrame, numberFrame, phrases, shown } from '../src/features/video/remotion/captions.tsx';
 import { juaWidth, rollValue } from '../src/features/video/remotion/scenes.tsx';
 import { splitWords } from '../src/features/video/timing.ts';
@@ -93,6 +93,12 @@ describe('자막과 숫자', () => {
 });
 
 describe('금융새내기 표지', () => {
+  it('조례·종례는 이름표에 주제를, 책에 날짜와 코너 이름을 적는다', () => {
+    expect(coverText(0, '12/28 종례', 'closing')).toEqual({ tab: '오늘의 한국 증시', books: ['12/28', '종례'] });
+    expect(coverText(0, '12/29 조례', 'morning')).toEqual({ tab: '밤사이 미국 증시', books: ['12/29', '조례'] });
+    expect(coverText(4, '4교시')).toEqual({ tab: '4교시', books: ['금융', '새내기'] });
+  });
+
   it('교시 번호로 테마를 돌려 쓴다 (칠판·공책·연두)', () => {
     expect(themeOf(1)).toBe(THEMES[0]);
     expect(themeOf(2)).toBe(THEMES[1]);
