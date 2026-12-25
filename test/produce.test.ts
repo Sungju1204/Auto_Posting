@@ -55,6 +55,15 @@ describe('selectScripts', () => {
     expect(summaryMarkdown([], sel)).toContain('승인할 것이 없습니다');
   });
 
+  it('예약됐어도 게시 전이면, 이번에 고친 대본은 같은 번호로 다시 만든다', () => {
+    const q = [...queue, queued('ep03', 2, '2026-12-26', 'pending'), queued('ep04', 3, '2026-12-27', 'pending')];
+    const scripts = [hand('ep03', '2026-12-26'), hand('reel-fe04fbc2', '2026-12-26')];
+    expect(selectScripts(scripts, q, '2026-12-25', ['ep03']).make.map((m) => [m.script.id, m.date, m.lesson])).toEqual([['ep03', '2026-12-26', 2]]);
+    // 고치지 않은 것과 이미 게시된 것은 건드리지 않는다
+    expect(selectScripts(scripts, q, '2026-12-25').make).toEqual([]);
+    expect(selectScripts(scripts, q, '2026-12-25', ['reel-fe04fbc2']).make).toEqual([]);
+  });
+
   it('이미 예약된 날짜보다 이른 대본은 만들기 전에 멈춘다', () => {
     const q = [...queue, queued('ep03', 2, '2026-12-28', 'pending')];
     expect(() => selectScripts([hand('ep02', '2026-12-25')], q, '2026-12-24')).toThrow(/순서/);

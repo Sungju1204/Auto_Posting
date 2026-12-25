@@ -27,26 +27,28 @@ export function approvalReason(script: Script): string | undefined {
 
 /**
  * 만들 대본을 고른다: date 가 오늘(KST) 이후이고 큐에 없는 것만, 날짜 순서대로.
+ * 예약됐지만 아직 게시 전인 대본을 이번에 고쳤으면(ids) 같은 번호로 다시 만든다. 승인하기 전까지는 예약된 옛 영상이 그대로 남는다.
  * 번호는 큐의 가장 큰 번호 다음부터 수업에만 차례로 붙인다 (조례·종례는 0).
  * ids 를 주면 그 대본만 본다. 다른 영상의 승인 대기를 건드리지 않게 한다.
  */
 export function selectScripts(scripts: Script[], queue: QueueEntry[], today: string, ids: string[] = []): Selection {
-  const inQueue = new Set(queue.map((e) => e.id));
+  const entry = new Map(queue.map((e) => [e.id, e]));
+  const again = (id: string) => ids.includes(id) && entry.get(id)?.status === 'pending';
   const sel: Selection = { make: [], past: [], queued: [], undated: [] };
   const due: (Script & { date: string })[] = [];
   for (const s of scripts.filter((x) => !ids.length || ids.includes(x.id))) {
     if (!s.date) sel.undated.push(s);
-    else if (inQueue.has(s.id)) sel.queued.push(s);
+    else if (entry.has(s.id) && !again(s.id)) sel.queued.push(s);
     else if (s.date < today) sel.past.push(s);
     else due.push(s as Script & { date: string });
   }
   due.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const base = Math.max(0, ...queue.map((e) => e.lesson ?? 0));
   let number = base;
-  sel.make = due.map((script) => ({ script, date: script.date, lesson: script.series ? 0 : (number += 1) }));
+  sel.make = due.map((script) => ({ script, date: script.date, lesson: script.series ? 0 : (entry.get(script.id)?.lesson ?? (number += 1)) }));
   // 이미 예약된 것보다 이른 날짜면 번호와 날짜 순서가 어긋난다. 만들기 전에 멈춘다.
   try {
-    assertOrder([...queue, ...sel.make.map(({ script, date, lesson }) => ({ id: script.id, lesson, ...(script.series ? { series: script.series } : {}), date, videoUrl: '', caption: '', status: 'pending' as const }))]);
+    assertOrder([...queue.filter((e) => !again(e.id)), ...sel.make.map(({ script, date, lesson }) => ({ id: script.id, lesson, ...(script.series ? { series: script.series } : {}), date, videoUrl: '', caption: '', status: 'pending' as const }))]);
   } catch (err) {
     throw new UserError(`대본 날짜가 이미 예약된 항목과 순서가 어긋납니다. ${err instanceof Error ? err.message : String(err)}`);
   }
