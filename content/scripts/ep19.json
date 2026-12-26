@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-26",
+  "sources": [
+    "https://www.kosaf.go.kr/ko/tuition.do?pg=tuition04_02_01",
+    "https://www.kosaf.go.kr/ko/tuition.do?pg=tuition04_01_01",
+    "https://kbthink.com/loan/borrow-guide/fixed-vs-variable-rate.html",
+    "https://www.tossbank.com/articles/loaninterest2",
+    "https://www.pennmike.com/news/articleView.html?idxno=132723",
+    "https://focustimes.co.kr/View.aspx?No=4328980",
+    "https://www.khan.co.kr/article/202405022106015"
+  ],
+  "concept": "고정금리는 정한 금리가 끝까지 그대로, 변동금리는 정해진 주기마다 바뀐다. 학자금대출은 일반 상환이 고정금리, 취업 후 상환이 변동금리. 1,000만 원의 금리가 연 4%에서 5%로 오르면 1년 이자는 400,000원에서 500,000원 (원금을 갚지 않고 이자만 낼 때). 오를 땐 고정, 내릴 땐 변동이 유리하지만 앞날은 알 수 없다",
+  "coverTitle": [
+    "대출 금리",
+    "고정? 변동?"
+  ],
+  "mood": "curious",
+  "hook": "내 학자금대출, 고정금리일까요 *변동금리*일까요?",
+  "scenes": [
+    {
+      "type": "compare",
+      "narration": "고정금리는 *끝까지* 그대로고, 변동금리는 정해진 때마다 *바뀔 수* 있어요.",
+      "headline": "금리가 바뀌느냐, 마느냐",
+      "mood": "smile",
+      "left": {
+        "label": "고정금리",
+        "text": "끝까지 그대로",
+        "art": "rate-flat"
+      },
+      "right": {
+        "label": "변동금리",
+        "text": "때마다 바뀔 수 있음",
+        "art": "rate-wave"
+      }
+    },
+    {
+      "type": "compare",
+      "narration": "학자금대출은 *이름*을 보세요. 일반 상환은 고정, 취업 후 상환은 *변동금리*예요.",
+      "headline": "학자금대출은 이름을 보기",
+      "mood": "smile",
+      "left": {
+        "label": "일반 상환",
+        "text": "고정금리"
+      },
+      "right": {
+        "label": "취업 후 상환",
+        "text": "변동금리"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "이번엔 은행 대출이에요. 1,000만 원을 연 4퍼센트로 빌렸는데, *5퍼센트*가 되면요?",
+      "headline": "은행에서 1,000만 원\n5퍼센트가 되면?",
+      "mood": "curious",
+      "art": "bundle",
+      "hold": 0.6
+    },
+    {
+      "type": "number",
+      "narration": "고정금리는 그대로, 변동금리는 1년 이자가 40만 원에서 *50만 원*이 돼요.",
+      "headline": "변동금리 1년 이자",
+      "mood": "worry",
+      "value": "500,000원"
+    },
+    {
+      "type": "bigText",
+      "narration": "금리가 내리면 반대예요. 그래서 오를 땐 *고정*, 내릴 땐 *변동*이 유리해요.",
+      "headline": "오를 땐 고정,\n내릴 땐 변동!",
+      "art": "rate-up-down"
+    },
+    {
+      "type": "bigText",
+      "narration": "그런데 앞날은 모르니, *이자가 늘어도* 낼 수 있는지 먼저 보세요.",
+      "headline": "고르기 전에 먼저\n이자가 늘어도 괜찮아?",
+      "mood": "curious",
+      "art": "calendar"
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, 대출받기 전에 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "일반 상환 → 고정금리",
+        "취업 후 상환 → 변동금리",
+        "오를 땐 고정, 내릴 땐 변동"
+      ]
+    }
+  ],
+  "caption": "고정금리와 변동금리, 뭐가 유리한지는 금리가 어디로 가느냐에 달려 있어요.\n\n1,000만 원을 연 4%로 빌렸는데 5%로 오르면\n고정금리: 1년 이자 400,000원 그대로\n변동금리: 1년 이자 400,000원 → 500,000원\n\n금리가 내리면 반대로 변동금리만 이자가 줄어요.\n앞으로 어떻게 될지는 알 수 없으니, 이자가 늘어도 감당할 수 있는지 먼저 따져 보세요.\n\n학자금대출은 일반 상환이 고정금리, 취업 후 상환이 변동금리예요. 2026년 2학기에는 둘 다 연 1.7%예요.\n\n* 5%로 오른 채로 1년이 지나고, 그동안 원금은 갚지 않는다고 계산한 예시예요. 학자금대출 금리가 아니에요.\n* 처음 금리는 보통 변동금리가 조금 더 낮아요. 2026년 10월 은행 새 주택담보대출 평균은 고정형 5.13%, 변동형 4.90%였어요 (한국은행).\n* 이름은 고정형이어도 몇 년 뒤 금리가 바뀌는 대출이 있어요. 언제 바뀌는지 꼭 확인하세요.\n* 목소리와 그림은 AI로 만들었어요.",
+  "hashtags": [
+    "#금융새내기",
+    "#고정금리",
+    "#변동금리",
+    "#학자금대출",
+    "#대학생재테크",
+    "#사회초년생",
+    "#금융공부"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "고정금리는 대출 기간 내내 같은 금리",
+      "url": "https://kbthink.com/loan/borrow-guide/fixed-vs-variable-rate.html"
+    },
+    {
+      "fact": "고정금리는 만기까지 고정, 변동금리는 3·6·12개월 등 일정 주기마다 바뀔 수 있음",
+      "url": "https://www.tossbank.com/articles/loaninterest2"
+    },
+    {
+      "fact": "일반 상환 학자금대출은 고정금리, 2026년 2학기 연 1.7%",
+      "url": "https://www.kosaf.go.kr/ko/tuition.do?pg=tuition04_02_01"
+    },
+    {
+      "fact": "취업 후 상환 학자금대출은 변동금리, 2026년 2학기 연 1.7%",
+      "url": "https://www.kosaf.go.kr/ko/tuition.do?pg=tuition04_01_01"
+    },
+    {
+      "fact": "1,000만 원을 연 4%로 빌리면 1년 이자 400,000원 (40만 원, 원금을 갚지 않을 때, 다시 계산함). 고정금리는 금리가 올라도 그대로",
+      "url": "https://kbthink.com/loan/borrow-guide/fixed-vs-variable-rate.html"
+    },
+    {
+      "fact": "1,000만 원의 금리가 5%가 되면 변동금리 1년 이자 500,000원 (50만 원, 5%가 1년 이어지고 원금을 갚지 않을 때, 다시 계산함)",
+      "url": "https://kbthink.com/loan/borrow-guide/fixed-vs-variable-rate.html"
+    },
+    {
+      "fact": "금리가 오를 땐 고정금리, 내릴 땐 변동금리가 유리",
+      "url": "https://www.tossbank.com/articles/loaninterest2"
+    },
+    {
+      "fact": "금리가 내리면 변동금리만 이자가 줄고, 처음 금리는 보통 변동금리가 조금 더 낮음",
+      "url": "https://kbthink.com/loan/borrow-guide/fixed-vs-variable-rate.html"
+    },
+    {
+      "fact": "2026년 10월 은행 새 주택담보대출 평균 고정형 5.13%, 변동형 4.90% (한국은행)",
+      "url": "https://www.pennmike.com/news/articleView.html?idxno=132723"
+    },
+    {
+      "fact": "2026년 10월 은행 새 주택담보대출 평균 고정형 5.13%, 변동형 4.90% (한국은행)",
+      "url": "https://focustimes.co.kr/View.aspx?No=4328980"
+    },
+    {
+      "fact": "고정형이어도 몇 년 뒤 금리가 바뀌는 대출이 있음 (혼합형·주기형)",
+      "url": "https://www.khan.co.kr/article/202405022106015"
+    }
+  ]
+}
