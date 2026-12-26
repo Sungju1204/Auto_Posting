@@ -13,7 +13,9 @@ const FACTS = [
   { fact: '코스닥 737.23 (-0.45%)', url: 'https://www.hankyung.com/a' },
   { fact: '코스닥 737.23 (-0.45%)', url: 'https://www.ddaily.co.kr/b' },
   { fact: '기관 1.5조 원 넘게 순매수 (1조 5,440억 원)', url: 'https://www.hankyung.com/a' },
+  { fact: '기관 1.5조 원 넘게 순매수 (1조 5,442억 원)', url: 'https://www.ddaily.co.kr/b' },
   { fact: '개인과 외국인 1.6조 원 가까이 순매도 (1조 1,820억 + 4,070억 원)', url: 'https://www.hankyung.com/a' },
+  { fact: '개인과 외국인 1.6조 원 가까이 순매도 (1조 1,824억 + 4,067억 원)', url: 'https://www.ddaily.co.kr/b' },
   { fact: '원·달러 환율 3.5원 내린 1,335.4원', url: 'https://www.hankyung.com/a' },
 ];
 const script = (verified: typeof FACTS | undefined, date: string = AUTO_FROM) => parseHandScript('close-261229', { ...body, date, day: undefined, ...(verified ? { verified } : {}) });
@@ -46,6 +48,11 @@ describe('대조 기록', () => {
 });
 
 describe('승인이 필요한 영상', () => {
+  it('증시 코너의 사고판 금액도 한 매체에서만 봤으면 통과하지 못한다', () => {
+    const one = FACTS.filter((f) => !(f.fact.startsWith('기관') && f.url.includes('ddaily')));
+    expect(unverified(script(one))).toEqual(['기관 +1.5조 는 서로 다른 매체 두 곳이 필요합니다']);
+  });
+
   it('시작 날짜 전에는 대조를 통과해도 승인을 기다린다', () => {
     expect(approvalReason(script(FACTS, '2026-12-28'))).toMatch(/직접 승인/);
     expect(approvalReason(script(FACTS))).toBeUndefined();

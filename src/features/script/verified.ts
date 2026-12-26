@@ -24,6 +24,12 @@ export function unverified(script: Script): string[] {
     const same = facts.filter((f) => f.fact.includes(row.value) && f.fact.includes(row.change));
     if (sites(same) < 2) left.push(`${row.name} ${row.value} (${row.change}) 는 서로 다른 매체 두 곳이 필요합니다`);
   }
+  // 증시 코너의 compare 는 사고판 금액이고 매체마다 다르다. 지수처럼 두 곳에서 본다
+  for (const side of script.series ? script.scenes.flatMap((s) => [s.left, s.right]) : []) {
+    const amount = figures(side?.text ?? '', FIGURE);
+    const same = facts.filter((f) => amount.every((n) => figures(f.fact, NUMBER).includes(n)));
+    if (amount.length && sites(same) < 2) left.push(`${side?.label} ${side?.text} 는 서로 다른 매체 두 곳이 필요합니다`);
+  }
   if (sites(facts) < 2) left.push('서로 다른 사이트 두 곳 이상에서 확인해야 합니다');
   const seen = new Set(facts.flatMap((f) => figures(f.fact, NUMBER)));
   const missing = [...new Set(figures(textOf(script), FIGURE))].filter((n) => !seen.has(n));
