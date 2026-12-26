@@ -35,7 +35,7 @@
     { "type": "bigText", "narration": "여러분은 용돈 어떻게 나눠요? 댓글로 알려 주세요.", "headline": "여러분은 어떻게 나눠요?" }
   ],
   "caption": "용돈 받자마자 통장 3개로 나누는 방법 💸\n생활비 70 / 저축 20 / 비상금 10\n여러분 비율도 궁금해요!",
-  "hashtags": ["#통장쪼개기", "#대학생재테크", "#금융기초", "#용돈관리"],
+  "hashtags": ["#통장쪼개기", "#재테크초보", "#금융기초", "#용돈관리"],
   "checks": []
 }
 ```
@@ -146,7 +146,7 @@
     "lesson": 2,
     "date": "2026-12-27",
     "videoUrl": "https://res.cloudinary.com/<cloud>/video/upload/v1/auto-posting/reel-1a2b3c4d.mp4",
-    "caption": "캡션 본문\n\n#금융기초 #대학생재테크",
+    "caption": "캡션 본문\n\n#금융기초 #재테크초보",
     "status": "pending"
   },
   {
