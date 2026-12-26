@@ -31,6 +31,12 @@ describe('대조 기록', () => {
     expect(unverified(script(FACTS.filter((f) => !f.fact.includes('환율'))))).toEqual(['대조 기록에 없는 숫자: 1,335.4 / 3.5']);
   });
 
+  it('같은 숫자라도 퍼센트와 돈은 따로 본다', () => {
+    const s = { ...script(FACTS), caption: '물가 예상은 1.5% 였어요' };
+    expect(unverified(s)).toEqual(['대조 기록에 없는 숫자: 1.5%']);
+    expect(unverified({ ...s, verified: [...FACTS, { fact: '물가 예상 1.5퍼센트', url: 'https://www.ddaily.co.kr/b' }] })).toEqual([]);
+  });
+
   it('지수를 한 매체에서만 봤거나 부호가 다르면 통과하지 못한다', () => {
     expect(unverified(script(FACTS.filter((_, i) => i !== 1))).join()).toMatch(/코스피 5,246\.43 .*두 곳/);
     expect(unverified(script(FACTS.map((f) => ({ ...f, fact: f.fact.replace('+0.44%', '-0.44%') })))).join()).toMatch(/코스피/);

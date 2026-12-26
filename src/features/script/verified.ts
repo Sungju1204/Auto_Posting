@@ -1,9 +1,11 @@
 // 승인 없이 올려도 되는 대본인지 본다. 대조 기록(verified)은 대본을 쓰지 않은 에이전트가 docs/check-guide.md 대로 남긴다.
 import type { Script } from './schema.ts';
 
-/** 소수, 그리고 %·돈 앞의 숫자. 날짜·개수처럼 틀려도 눈에 띄는 숫자는 보지 않는다 */
-const FIGURE = /\d[\d,]*\.\d+|\d[\d,]*(?=\s*(?:%|퍼센트|원|달러|[천만억조]))/g;
-const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
+/** 퍼센트, 소수, 돈 앞의 숫자. 날짜·개수처럼 틀려도 눈에 띄는 숫자는 보지 않는다 */
+const FIGURE = /\d[\d,]*(?:\.\d+)?\s*(?:%|퍼센트)|\d[\d,]*\.\d+|\d[\d,]*(?=\s*(?:원|달러|[천만억조]))/g;
+const NUMBER = /\d[\d,]*(?:\.\d+)?(?:\s*(?:%|퍼센트))?/g;
+/** 3.7% 와 3.7조 는 다른 숫자다. 퍼센트는 % 로 맞춘다 */
+const figures = (text: string, pattern: RegExp): string[] => (text.match(pattern) ?? []).map((t) => t.replace(/\s*(?:%|퍼센트)$/, '%'));
 
 /** 화면·대사·캡션에 나오는 글자 전부 */
 function textOf(script: Script): string {
@@ -23,8 +25,8 @@ export function unverified(script: Script): string[] {
     if (sites(same) < 2) left.push(`${row.name} ${row.value} (${row.change}) 는 서로 다른 매체 두 곳이 필요합니다`);
   }
   if (sites(facts) < 2) left.push('서로 다른 사이트 두 곳 이상에서 확인해야 합니다');
-  const seen = new Set(facts.flatMap((f) => f.fact.match(NUMBER) ?? []));
-  const missing = [...new Set(textOf(script).match(FIGURE) ?? [])].filter((n) => !seen.has(n));
+  const seen = new Set(facts.flatMap((f) => figures(f.fact, NUMBER)));
+  const missing = [...new Set(figures(textOf(script), FIGURE))].filter((n) => !seen.has(n));
   if (missing.length) left.push(`대조 기록에 없는 숫자: ${missing.join(' / ')}`);
   return left;
 }
