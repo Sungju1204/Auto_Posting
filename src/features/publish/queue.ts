@@ -21,7 +21,7 @@ export type QueueEntry = {
 };
 
 /** 게시 시각 (KST). 이 시각부터 그날 안에 올린다. 조례는 준비되는 대로 올리고, 정오부터는 지난 소식이라 올리지 않는다 */
-export const POST_AT = { closing: '18:07', lesson: '21:07' } as const;
+export const POST_AT = { closing: '18:07', week: '12:07', plan: '18:07', lesson: '20:07' } as const;
 
 export const postTime = (series?: Series): string => (series === 'morning' ? '준비되는 대로 바로' : `${POST_AT[series ?? 'lesson']} KST 쯤`);
 

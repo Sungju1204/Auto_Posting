@@ -96,6 +96,8 @@ describe('금융새내기 표지', () => {
   it('조례·종례는 이름표에 주제를, 책에 날짜와 코너 이름을 적는다', () => {
     expect(coverText(0, '12/28 종례', 'closing')).toEqual({ tab: '오늘의 한국 증시', books: ['12/28', '종례'] });
     expect(coverText(0, '12/29 조례', 'morning')).toEqual({ tab: '밤사이 미국 증시', books: ['12/29', '조례'] });
+    expect(coverText(0, '12/26 총정리', 'week')).toEqual({ tab: '이번 주 증시 정리', books: ['12/26', '총정리'] });
+    expect(coverText(0, '12/27 시간표', 'plan')).toEqual({ tab: '다음 주 경제 일정', books: ['12/27', '시간표'] });
     expect(coverText(4, '4교시')).toEqual({ tab: '4교시', books: ['금융', '새내기'] });
   });
 

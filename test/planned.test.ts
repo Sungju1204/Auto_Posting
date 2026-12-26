@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { GeneratedBodySchema, parseHandScript, parseScript } from '../src/features/script/schema.ts';
 import { loadScripts, selectScripts, summaryMarkdown } from '../src/features/publish/produce.ts';
 import { composeCaption, ensureScript, unverified } from '../src/features/script/index.ts';
+import { SERIES_FILE } from '../src/features/script/schema.ts';
 import { assertArt } from '../src/features/video/art.ts';
 import { resolveTarget } from '../src/features/video/make.ts';
 import { scenesOf } from '../src/features/video/remotion/props.ts';
@@ -26,7 +27,7 @@ describe.each(files)('content/scripts/%s', (file) => {
   });
 
   // 1초에 6.2자쯤 읽는다. 수업은 35~52초, 조례·종례는 42~58초
-  it('대사 합이 수업 220~320자, 조례·종례 260~360자다', () => {
+  it('대사 합이 수업 220~320자, 조례·종례·주말 코너 260~360자다', () => {
     const total = spoken([script.hook, ...script.scenes.map((s) => s.narration)].join('')).length;
     const [min, max] = script.series ? [260, 360] : [220, 320];
     expect(total).toBeGreaterThanOrEqual(min!);
@@ -40,7 +41,7 @@ describe.each(files)('content/scripts/%s', (file) => {
   it('파일 이름이 종류와 날짜에 맞다', () => {
     // 해가 바뀌어도 이름이 겹치지 않게 연도를 넣는다. 처음 두 편(12/24)만 MMDD 다
     const day = (script.day ?? script.date)?.slice(2).replaceAll('-', '');
-    if (script.series) expect(script.id).toBe(`${script.series === 'morning' ? 'open' : 'close'}-${day === '261224' ? '1224' : day}`);
+    if (script.series) expect(script.id).toBe(`${SERIES_FILE[script.series]}-${day === '261224' ? '1224' : day}`);
     else expect(script.id).toMatch(/^ep\d{2,}$/);
     expect(script.date).toBeDefined();
     expect(script.sources?.length ?? 0).toBeGreaterThanOrEqual(script.series ? 3 : 1);

@@ -154,12 +154,20 @@ describe('조례·종례', () => {
   const queued = (id: string, lesson: number, series?: 'morning' | 'closing') => ({ id, lesson, ...(series ? { series } : {}), date: '2026-12-27', videoUrl: `https://v/${id}.mp4`, caption: id, status: 'pending' as const });
   const statuses = () => Object.fromEntries(readQueue(file).map((e) => [e.id, e.status]));
 
-  it('올릴 시각이 된 것만 올린다: 종례는 18:07, 수업은 21:07 부터', async () => {
+  it('올릴 시각이 된 것만 올린다: 종례는 18:07, 수업은 20:07 부터', async () => {
     writeQueue(file, [queued('ep09', 9), queued('close-1227', 0, 'closing')]);
     expect(await publishDue(deps, file, '2026-12-27', kst('18:06'))).toEqual({ posted: 0, skipped: 0 });
     expect(await publishDue(deps, file, '2026-12-27', kst('18:07'))).toEqual({ posted: 1, skipped: 0 });
     expect(statuses()).toEqual({ 'close-1227': 'posted', ep09: 'pending' });
-    expect(await publishDue(deps, file, '2026-12-27', kst('21:07'))).toEqual({ posted: 1, skipped: 1 });
+    expect(await publishDue(deps, file, '2026-12-27', kst('20:07'))).toEqual({ posted: 1, skipped: 1 });
+  });
+
+  it('주말 총정리는 12:07, 시간표는 18:07 부터 올린다', async () => {
+    writeQueue(file, [queued('ep09', 9), { ...queued('week-261227', 0), series: 'week' }, { ...queued('plan-261227', 0), series: 'plan' }]);
+    expect(await publishDue(deps, file, '2026-12-27', kst('12:06'))).toEqual({ posted: 0, skipped: 0 });
+    expect(await publishDue(deps, file, '2026-12-27', kst('12:07'))).toEqual({ posted: 1, skipped: 0 });
+    expect(statuses()).toEqual({ ep09: 'pending', 'week-261227': 'posted', 'plan-261227': 'pending' });
+    expect(await publishDue(deps, file, '2026-12-27', kst('18:07'))).toEqual({ posted: 1, skipped: 1 });
   });
 
   it('조례는 준비되는 대로 올리고, 정오부터는 다시 돌아도 올리지 않는다', async () => {

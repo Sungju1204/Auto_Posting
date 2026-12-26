@@ -7,10 +7,12 @@ export const MOODS = ['smile', 'curious', 'compare', 'worry'] as const;
 
 const short = (max: number) => z.string().trim().min(1).max(max);
 
-/** 수업(N교시)이 아닌 묶음: morning=아침 조례(미국장), closing=오늘의 종례(국장) */
-export const SERIES = ['morning', 'closing'] as const;
+/** 수업(N교시)이 아닌 묶음: morning=아침 조례(미국장), closing=오늘의 종례(국장), week=이번 주 총정리(토), plan=다음 주 시간표(일) */
+export const SERIES = ['morning', 'closing', 'week', 'plan'] as const;
 export type Series = (typeof SERIES)[number];
-export const SERIES_NAME: Record<Series, string> = { morning: '조례', closing: '종례' };
+export const SERIES_NAME: Record<Series, string> = { morning: '조례', closing: '종례', week: '총정리', plan: '시간표' };
+/** 대본 파일 이름의 앞부분 (open-261229.json) */
+export const SERIES_FILE: Record<Series, string> = { morning: 'open', closing: 'close', week: 'week', plan: 'plan' };
 
 /** content/art/<이름>.svg */
 const Art = z.string().regex(/^[a-z0-9-]+$/, '그림 이름은 영문 소문자·숫자·하이픈만 됩니다');

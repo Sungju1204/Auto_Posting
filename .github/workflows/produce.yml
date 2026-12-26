@@ -1,5 +1,5 @@
 # 직접 쓴 대본(content/scripts/<id>.json, date 있는 것)을 영상으로 만들고, 대조를 통과했거나 사람이 승인한 것만 예약한다.
-# 게시는 publish.yml 이 한다: 조례는 대조 통과나 승인 직후, 종례는 그날 18:07, 수업은 21:07 KST 쯤.
+# 게시는 publish.yml 이 한다: 조례는 대조 통과나 승인 직후, 나머지는 queue.ts 의 POST_AT 시각에.
 # 필요한 Secret: CLOUDINARY_URL. 음성은 키 없이 만들고, 인스타그램 키는 쓰지 않는다.
 # 공개 레포라 로그와 실행 요약도 공개된다 — 키를 출력하는 단계를 넣지 않는다.
 name: produce

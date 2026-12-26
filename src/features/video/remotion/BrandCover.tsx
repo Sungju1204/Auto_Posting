@@ -3,6 +3,7 @@
 // 예시: <BrandCover lesson={1} title={["금리가", "뭔데?"]} mood="curious" />
 import React from "react";
 import {AbsoluteFill} from "remotion";
+import type {Series} from "../../script/schema.ts";
 
 export type Mood = "smile" | "curious" | "compare" | "worry";
 
@@ -50,8 +51,19 @@ export const THEMES: Theme[] = [
 
 const SPROUT: Leaves = {left: "#4F8317", right: "#7FB23F", stem: "#3B6D11", vein: "#EAF3DE"};
 
+// 주말(총정리·시간표)은 느긋한 보라
+const WEEKEND: Theme = {
+  bg: "#DCD5F2",
+  title: "#2D2254",
+  tab: ["#2D2254", "#F3EFFF"],
+  books: ["#FFFFFF", "#2D2254", "#6A56B5", "#F6F3FF"],
+  leaves: SPROUT,
+};
+
 // 조례(미국장)는 해 뜨는 아침, 종례(국장)는 해 지는 저녁
-export const SERIES_THEMES: Record<"morning" | "closing", Theme> = {
+export const SERIES_THEMES: Record<Series, Theme> = {
+  week: WEEKEND,
+  plan: WEEKEND,
   morning: {
     bg: "#CBE6F1",
     title: "#12384A",
@@ -178,16 +190,16 @@ export const titleSize = (title: string[]) =>
 export const themeOf = (lesson: number): Theme => THEMES[(Math.max(1, lesson) - 1) % THEMES.length]!;
 
 /** 이름표에는 처음 보는 사람도 바로 아는 말을 쓴다. 조례·종례의 날짜와 코너 이름은 책에 적는다. label 은 "3교시" 나 "12/28 종례" */
-export const coverText = (lesson: number, label?: string, series?: "morning" | "closing"): {tab: string; books: [string, string]} => {
+export const coverText = (lesson: number, label?: string, series?: Series): {tab: string; books: [string, string]} => {
   if (!series) return {tab: label ?? `${lesson}교시`, books: ["금융", "새내기"]};
   const [day = "", corner = ""] = (label ?? "").split(" ");
-  return {tab: {morning: "밤사이 미국 증시", closing: "오늘의 한국 증시"}[series], books: [day, corner]};
+  return {tab: {morning: "밤사이 미국 증시", closing: "오늘의 한국 증시", week: "이번 주 증시 정리", plan: "다음 주 경제 일정"}[series], books: [day, corner]};
 };
 
 /** series 가 있으면 조례·종례 색을 쓴다 */
-export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood; live?: Live; label?: string; series?: "morning" | "closing"}> = ({lesson, title, mood = "smile", live, label, series}) => {
+export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood; live?: Live; label?: string; series?: Series}> = ({lesson, title, mood = "smile", live, label, series}) => {
   const t = series ? SERIES_THEMES[series] : themeOf(lesson);
-  const outfit = series ? ({morning: "sleepy", closing: "bag"} as const)[series] : undefined;
+  const outfit = series === "morning" ? "sleepy" : series === "closing" ? "bag" : undefined;
   const {tab, books: [topWord, lowWord]} = coverText(lesson, label, series);
   const s = 1.36;
   const x = 738 - 200 * s;

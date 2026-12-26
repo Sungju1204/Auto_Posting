@@ -171,7 +171,7 @@ export const commands: Record<string, Command> = {
   },
 
   schedule: {
-    usage: 'npm run schedule -- <id> <YYYY-MM-DD>   (그날 21:07 KST 쯤 Actions 가 게시)',
+    usage: 'npm run schedule -- <id> <YYYY-MM-DD>   (그날 20:07 KST 쯤 Actions 가 게시)',
     run: async (args) => {
       const [id, date] = args;
       if (!id || !date || args.length !== 2) throw new UserError('사용법: npm run schedule -- <id> <YYYY-MM-DD>');
