@@ -17,7 +17,7 @@ export type Planned = { script: Script; date: string; lesson: number };
 export type Selection = { make: Planned[]; past: Script[]; queued: Script[]; undated: Script[] };
 
 /** 이날 올리는 영상부터 대조를 통과하면 승인 없이 올린다 */
-export const AUTO_FROM = '2026-12-29';
+export const AUTO_FROM = '2026-12-26';
 
 /** 사람의 승인이 필요한 이유. 없으면 바로 예약한다 */
 export function approvalReason(script: Script): string | undefined {

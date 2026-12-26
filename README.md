@@ -46,7 +46,7 @@ npm test
 ## 직접 쓴 대본 → 대조나 승인 → 예약 (Actions)
 
 1. `content/scripts/<id>.json` 을 main 에 push 한다 (형식은 `docs/contract.md`, `date` 필수).
-2. Actions `produce` 가 영상을 만들어 Cloudinary 에 올리고, 실행 요약에 교시·날짜·미리보기 주소·대사·자료를 적는다. 대조 기록(`verified`)이 다 갖춰진 대본은 바로 4번으로 가고, 아니면 승인 대기에서 멈춘다 (2026-12-28 에 올리는 것까지는 모두 멈춘다).
+2. Actions `produce` 가 영상을 만들어 Cloudinary 에 올리고, 실행 요약에 교시·날짜·미리보기 주소·대사·자료를 적는다. 대조 기록(`verified`)이 다 갖춰진 대본은 바로 4번으로 가고, 아니면 승인 대기에서 멈춘다.
 3. 실행 화면의 **Review deployments → approval → Approve and deploy** 를 누르면 `content/queue.json` 에 예약된다. 누르지 않으면 그 영상은 올라가지 않는다.
 4. `publish` 가 조례는 바로, 총정리는 토요일 12:07, 종례와 시간표는 그날 18:07, 수업은 20:07 KST 쯤 게시한다. 승인이 그 시각보다 늦으면 바로 실행된다.
 

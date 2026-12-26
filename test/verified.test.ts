@@ -54,7 +54,7 @@ describe('승인이 필요한 영상', () => {
   });
 
   it('시작 날짜 전에는 대조를 통과해도 승인을 기다린다', () => {
-    expect(approvalReason(script(FACTS, '2026-12-28'))).toMatch(/직접 승인/);
+    expect(approvalReason(script(FACTS, '2026-12-25'))).toMatch(/직접 승인/);
     expect(approvalReason(script(FACTS))).toBeUndefined();
     expect(approvalReason(script(undefined))).toMatch(/대조 기록/);
   });
