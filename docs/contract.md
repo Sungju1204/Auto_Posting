@@ -187,3 +187,5 @@
 게시·확인 전에 한 번 `GET /me/permissions` 로 `instagram_basic`·`instagram_content_publish` 가 `granted` 인지 본다. 없으면 이름을 적어 멈춘다. 토큰 갱신(`ig_refresh_token`)은 쓰지 않는다.
 
 **토큰은 60일이 지나면 끊기고, 그때부터 게시가 모두 실패한다.** 발급일 2026-12-24, 만료 2027-02-22 쯤. 새로 발급하면 `.env` 와 GitHub Secret `IG_ACCESS_TOKEN` 을 바꾸고 이 두 날짜도 고친다.
+
+**게시가 `API access blocked` (code 200/5258005) 로 실패하면 메타가 앱의 접속을 막은 것이다.** 영상·코드·토큰을 고치지 않고, 계속 다시 시도하지도 않는다. 임성주가 PC 에서 https://developers.facebook.com/apps/ 에 로그인해 나오는 안내(계정 확인 등)를 끝내면 풀린다. 그다음 `gh workflow run publish.yml --repo Sungju1204/Auto_Posting --ref main` 을 한 번 실행하면 오늘 날짜로 남은 것이 올라간다. 자정이 지나면 올라가지 않는다. (2026-12-26 16:59 에 막혔고, 로그인한 뒤 17:15 에 올라갔다)
