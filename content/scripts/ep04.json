@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-27",
+  "sources": [
+    "https://toss.im/tossfeed/article/credit-ranking-fact-check",
+    "https://www.fsc.go.kr/no010103/24406?curPage=17",
+    "https://kbthink.com/main/asset-management/wealth-manage-tip/kbthink-original/202411/credit-score-faq.html",
+    "https://www.tossbank.com/articles/raise-credit-score",
+    "https://www.mt.co.kr/finance/2026/09/26/2026092311585934296",
+    "https://www.etoday.co.kr/news/view/2639388",
+    "https://www.korea.kr/news/policyNewsView.do?newsId=148972917"
+  ],
+  "concept": "내 신용점수를 내가 조회해도 점수는 떨어지지 않는다 (2011년 10월부터 조회 기록은 평가에 들어가지 않음). 조심할 것은 연체: 10만 원 이상을 5영업일 연속 밀리면 단기연체 정보가 공유될 수 있다. 최근 통신비를 6개월 이상 밀리지 않고 낸 기록은 신용평가회사에 등록하면 도움이 될 수 있다",
+  "coverTitle": [
+    "내 신용점수",
+    "조회하면 깎여?"
+  ],
+  "mood": "curious",
+  "hook": "신용점수 깎일까 봐, *조회* 안 하고 있었나요?",
+  "scenes": [
+    {
+      "type": "bigText",
+      "narration": "신용점수는 대출 심사 때 은행이 참고하는 점수예요. 그런데 내가 조회하면 *떨어질까요?*",
+      "headline": "은행이 참고하는 점수\n내가 조회하면?",
+      "mood": "curious",
+      "art": "score-check",
+      "hold": 0.6
+    },
+    {
+      "type": "compare",
+      "narration": "예전에는 조회 기록도 점수에 들어갔어요. 지금은 내가 조회해도 *안 떨어져요!*",
+      "headline": "조회 기록, 점수에 들어갈까?",
+      "mood": "smile",
+      "left": {
+        "label": "예전에는",
+        "text": "조회 기록도 반영"
+      },
+      "right": {
+        "label": "지금은",
+        "text": "안 떨어져요"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "진짜 조심할 건 따로 있어요. *연체*, 그러니까 카드값이나 대출 이자를 제때 못 내는 거예요.",
+      "headline": "진짜 조심할 건\n연체!",
+      "mood": "worry",
+      "art": "score-gauge"
+    },
+    {
+      "type": "number",
+      "narration": "밀린 돈이 10만 원 이상인 채로 은행 여는 날이 *5일* 지나면, 점수가 떨어질 수 있어요.",
+      "headline": "10만 원 이상 밀린 채로",
+      "mood": "worry",
+      "value": "5일",
+      "note": "은행 여는 날만 센 날짜 (5영업일)"
+    },
+    {
+      "type": "flow",
+      "narration": "반대로 최근 통신비를 6개월 이상 제때 냈다면, 신용평가회사에 *등록*해 보세요. 도움이 될 수 있어요.",
+      "headline": "점수에 도움이 될 수 있는 것",
+      "items": [
+        "최근 통신비를 6개월 이상",
+        "제때 냈다면",
+        "신용평가회사에 기록 등록"
+      ]
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, 내 점수도 한번 확인해 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "내가 조회 → 안 떨어져요",
+        "10만 원·5영업일 연체 조심",
+        "통신비 낸 기록 등록하기"
+      ]
+    }
+  ],
+  "caption": "내 신용점수, 내가 조회해도 떨어지지 않아요. 2011년 10월부터 내가 조회한 기록은 점수에 들어가지 않아요.\n\n진짜 조심할 건 연체예요.\n10만 원 이상을 5영업일(은행 여는 날로 5일) 연속으로 밀리면 연체 정보가 신용평가회사에 공유될 수 있어요. 그러면 카드가 멈추거나 대출이 거절되고, 점수가 떨어질 수도 있어요.\n\n최근 통신비나 건강보험료를 6개월 이상 밀리지 않고 냈다면, 그 기록을 신용평가회사 누리집(예: 나이스지키미)에 등록해 보세요. 점수에 도움이 될 수 있어요.\n\n자동이체 통장에 잔액이 있는지 오늘 한번 확인해 보세요.\n\n* 얼마나 떨어지고 오르는지는 사람마다 달라요. 기록을 등록해도 점수가 꼭 오르는 건 아니에요.\n* 2026년 12월에 확인한 기준이에요.\n* 목소리와 그림은 AI로 만들었어요.",
+  "hashtags": [
+    "#금융새내기",
+    "#신용점수",
+    "#신용점수조회",
+    "#연체",
+    "#재테크초보",
+    "#사회초년생",
+    "#금융공부"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "신용점수는 대출 심사 때 은행이 참고하는 점수",
+      "url": "https://kbthink.com/main/asset-management/wealth-manage-tip/kbthink-original/202411/credit-score-faq.html"
+    },
+    {
+      "fact": "2011년 10월부터 조회한 기록은 점수에 들어가지 않음. 예전에는 반영",
+      "url": "https://kbthink.com/main/asset-management/wealth-manage-tip/kbthink-original/202411/credit-score-faq.html"
+    },
+    {
+      "fact": "2011년 10월부터 신용조회기록을 신용평가에 반영하지 않음 (2011년 4월 18일 금융위원회 발표)",
+      "url": "https://fsc.go.kr/no010103/24406?curPage=20"
+    },
+    {
+      "fact": "내가 조회해도 신용점수는 떨어지지 않음",
+      "url": "https://www.tossbank.com/articles/raise-credit-score"
+    },
+    {
+      "fact": "10만 원 이상을 5영업일(은행 여는 날로 5일) 이상 밀리면 연체 정보가 신용평가회사에 공유되고, 카드 정지·대출 거절·신용점수 하락이 생길 수 있음",
+      "url": "https://www.heraldk.com/article/2026032513000038811"
+    },
+    {
+      "fact": "10만 원 이상, 5영업일(5일) 이상 연체하면 카드 정지·대출 거절 등 불이익을 받을 수 있고, 연체 기록은 신용평가에 반영됨",
+      "url": "https://news.bizwatch.co.kr/article/finance/2026/03/25/0035"
+    },
+    {
+      "fact": "최근 통신비나 건강보험료를 6개월 이상 밀리지 않고 낸 기록은 점수에 도움이 될 수 있음 (최근 3개월 이내 자료). 등록해도 꼭 오르는 것은 아님",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148972917"
+    },
+    {
+      "fact": "나이스지키미(NICE지키미) 누리집에 통신비·건강보험료 납부 내역을 등록할 수 있음",
+      "url": "https://m.korea.kr/news/policyNewsView.do?newsId=148972917"
+    }
+  ]
+}
