@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<g transform="translate(200 150) rotate(6) scale(1.4)"><rect x="-120" y="-70" width="240" height="152" rx="20" fill="#8A5210"/><rect x="-120" y="-78" width="240" height="152" rx="20" fill="#C27C1A" stroke="#F6FAEE" stroke-width="8"/><path d="M-116 -46H116" stroke="#8A5210" stroke-width="20"/><rect x="-94" y="-22" width="48" height="38" rx="8" fill="#FFD75E" stroke="#8A5210" stroke-width="4"/><path d="M-94 -3H-46M-70 -22V16" stroke="#8A5210" stroke-width="4"/><path d="M-92 44H-24" stroke="#F6FAEE" stroke-width="10" stroke-linecap="round"/><path d="M36 44H92" stroke="#F6FAEE" stroke-width="10" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-28",
+  "sources": [
+    "https://www.fnnews.com/news/202612170701431211",
+    "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780",
+    "https://kbthink.com/main/living-finance/consumption-life/card-consumption/creditcard-year-end-tax-adjustment.html",
+    "https://m.card-gorilla.com/contents/detail/3407",
+    "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-3-2-1/parsed/content.view.html",
+    "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-1-2-1/parsed/content.view.html",
+    "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/1-1-1-1/parsed/content.view.html",
+    "https://kbthink.com/main/asset-management/moneyclass/teens-money-master/credit-debit-card.html",
+    "https://news.bizwatch.co.kr/article/finance/2023/01/02/0039"
+  ],
+  "concept": "체크카드와 신용카드의 차이. 연말정산 소득공제율은 체크카드 30%, 신용카드 15%이고 카드로 쓴 돈이 총급여의 25%를 넘어야 넘은 만큼만 공제된다. 체크카드는 바로, 신용카드는 결제일에 돈이 빠지고, 신용카드 대금을 연체하면 신용점수가 떨어질 수 있다",
+  "coverTitle": [
+    "체크카드 신용카드",
+    "뭐가 달라?"
+  ],
+  "mood": "compare",
+  "hook": "연봉의 4분의 1까지는, 뭘 긁어도 공제가 *0원*!",
+  "scenes": [
+    {
+      "type": "number",
+      "narration": "연봉 4천만 원이면, 연말정산 카드 공제는 1년 카드값이 *1천만 원*을 넘어야 시작돼요.",
+      "headline": "연봉 4,000만 원이면",
+      "mood": "worry",
+      "value": "1,000만 원",
+      "note": "4,000만 원의 4분의 1 (25%)"
+    },
+    {
+      "type": "compare",
+      "narration": "넘은 돈부터는 신용카드면 *15퍼센트*, 체크카드면 *30퍼센트*를 빼고 세금을 매겨요.",
+      "headline": "넘은 돈에서 빼 주는 비율",
+      "mood": "smile",
+      "left": {
+        "label": "신용카드",
+        "text": "15%",
+        "art": "card-credit"
+      },
+      "right": {
+        "label": "체크카드",
+        "text": "30%",
+        "art": "card-check"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "그래서 그 전까진 할인 좋은 *신용카드*, 넘은 뒤엔 *체크카드*를 쓰는 방법이 있어요.",
+      "headline": "그 전까진 신용카드,\n넘은 뒤엔 체크카드",
+      "art": "card-switch"
+    },
+    {
+      "type": "compare",
+      "narration": "돈 빠지는 때도 달라요. 체크카드는 긁는 *즉시*, 신용카드는 *결제일*에 빠져요.",
+      "headline": "통장에서 돈 빠지는 때",
+      "left": {
+        "label": "체크카드",
+        "text": "긁는 즉시",
+        "art": "bankbook"
+      },
+      "right": {
+        "label": "신용카드",
+        "text": "결제일에",
+        "art": "calendar"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "그날 카드값을 못 내면 *연체*예요. 그러면 신용점수가 떨어질 수 있어요.",
+      "headline": "카드값을 못 내면\n신용점수가 떨어질 수도",
+      "mood": "worry",
+      "art": "score-gauge"
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, 카드 긁기 전에 꺼내 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "연봉 4분의 1까지 신용카드",
+        "넘은 뒤엔 체크카드 30%",
+        "신용카드는 결제일 연체 조심"
+      ]
+    }
+  ],
+  "caption": "체크카드와 신용카드, 똑같이 써도 연말정산 소득공제율은 두 배 차이 나요.\n\n신용카드 15%\n체크카드 30%\n\n단, 1년 동안 카드 등으로 쓴 돈이 연봉의 25%(4분의 1)를 넘어야 하고, 넘은 만큼만 공제돼요. 연봉 4,000만 원이면 1,000만 원을 넘은 돈부터예요.\n\n신용카드로 25%를 채운 뒤에 100만 원을 더 쓰면\n신용카드는 15만 원, 체크카드는 30만 원을 소득에서 빼 줘요.\n돌려받는 돈이 아니라, 세금을 매기는 소득에서 빼 주는 돈이에요.\n\n신용카드는 결제일에 통장 잔액이 모자라지 않은지 꼭 확인하세요. 밀리면 연체 이자가 붙고, 신용점수가 떨어질 수도 있어요.\n\n* 월급을 받는 직장인의 연말정산 기준이에요. 연봉은 세금을 안 매기는 식대 같은 돈을 뺀 총급여를 말해요.\n* 긁은 순서가 아니라 1년 합계로 계산하고, 25%는 신용카드로 쓴 돈부터 채운 것으로 봐요.\n* 공제에는 한도가 있어요. 연봉 7,000만 원 이하이고 자녀가 없으면 기본 한도는 300만 원이에요. 보험료나 세금처럼 공제되지 않는 지출도 있어요.\n* 할인과 연회비는 카드마다 달라요. 2026년 12월에 확인한 기준이에요.",
+  "hashtags": [
+    "#금융새내기",
+    "#체크카드",
+    "#신용카드",
+    "#소득공제",
+    "#연말정산",
+    "#재테크초보",
+    "#금융공부"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "카드 등으로 쓴 1년 합계가 총급여의 25%(4분의 1)를 넘어야 공제. 그 전까지는 공제 0원",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-3-2-1/parsed/content.view.html"
+    },
+    {
+      "fact": "총급여의 25%를 넘은 만큼만 공제",
+      "url": "https://www.fnnews.com/news/202612170701431211"
+    },
+    {
+      "fact": "연봉 4,000만 원(4천만 원)의 25%는 1,000만 원(1천만 원) (다시 계산함)",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-3-2-1/parsed/content.view.html"
+    },
+    {
+      "fact": "소득공제율 신용카드 15%(15퍼센트), 체크카드 30%(30퍼센트), 두 배 차이",
+      "url": "https://www.fnnews.com/news/202612170701431211"
+    },
+    {
+      "fact": "소득공제율 신용카드 15%, 체크카드 30%",
+      "url": "https://m.card-gorilla.com/contents/detail/3407"
+    },
+    {
+      "fact": "세금 자체가 아니라 세금을 계산하는 기준이 되는 소득을 줄여 주는 제도",
+      "url": "https://kbthink.com/main/living-finance/consumption-life/card-consumption/creditcard-year-end-tax-adjustment.html"
+    },
+    {
+      "fact": "25%를 채운 뒤 100만 원을 더 쓰면 신용카드 15만 원, 체크카드 30만 원을 소득에서 빼 줌 (공제율로 다시 계산함)",
+      "url": "https://www.fnnews.com/news/202612170701431211"
+    },
+    {
+      "fact": "25%까지는 혜택이 큰 신용카드, 넘은 뒤엔 체크카드를 쓰는 방법",
+      "url": "https://m.card-gorilla.com/contents/detail/3407"
+    },
+    {
+      "fact": "결제 순서와 상관없이 신용카드로 쓴 돈부터 25%를 채운 것으로 계산",
+      "url": "https://m.card-gorilla.com/contents/detail/3407"
+    },
+    {
+      "fact": "체크카드는 구매 즉시, 신용카드는 지정한 결제일에 결제",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/1-1-1-1/parsed/content.view.html"
+    },
+    {
+      "fact": "체크카드는 결제하는 즉시 계좌에서 빠져나감. 카드 대금을 못 내면 연체 이자를 내고 신용점수가 떨어질 수 있음",
+      "url": "https://kbthink.com/main/asset-management/moneyclass/teens-money-master/credit-debit-card.html"
+    },
+    {
+      "fact": "신용카드 대금을 결제일에 못 내면 지연배상금을 내고 신용평점이 하락할 수 있음",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-1-2-1/parsed/content.view.html"
+    },
+    {
+      "fact": "총급여 7,000만 원 이하이고 자녀가 없으면 기본 한도 300만 원 (2026년 귀속)",
+      "url": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?nttSn=1356780"
+    },
+    {
+      "fact": "보험료, 국세·지방세는 카드 소득공제에서 제외",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-3-2-1/parsed/content.view.html"
+    },
+    {
+      "fact": "총급여는 식대 같은 비과세 급여를 뺀 금액",
+      "url": "https://news.bizwatch.co.kr/article/finance/2023/01/02/0039"
+    },
+    {
+      "fact": "할인과 연회비는 카드마다 다름",
+      "url": "https://kbthink.com/main/asset-management/moneyclass/teens-money-master/credit-debit-card.html"
+    }
+  ]
+}
