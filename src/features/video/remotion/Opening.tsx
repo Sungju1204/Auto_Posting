@@ -61,11 +61,6 @@ export const Opening: React.FC<{ t: Theme; title: string[]; mood: Mood; live: Li
     <AbsoluteFill style={{ backgroundColor: bg, overflow: 'hidden' }}>
       <AbsoluteFill style={{ translate: `${shake}px ${-shake * 0.6}px` }}>
         <svg width={VIDEO.width} height={VIDEO.height} viewBox={`0 0 ${VIDEO.width} ${VIDEO.height}`} style={{ position: 'absolute', overflow: 'visible' }}>
-          <g transform={`rotate(${frame * 0.7} 738 1354)`} fill="#FFFFFF" opacity={0.09}>
-            {Array.from({ length: 12 }, (_, i) => (
-              <path key={i} d="M738 1354L548 -800H928Z" transform={`rotate(${i * 30} 738 1354)`} />
-            ))}
-          </g>
           <g transform={`translate(${x} ${y - hop}) scale(${s})`}>
             <Mascot mood={mood} leaves={THEMES[0]!.leaves} outfit={outfit} {...live} />
           </g>
