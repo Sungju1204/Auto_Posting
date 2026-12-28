@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-29",
+  "series": "morning",
+  "sources": [
+    "https://view.asiae.co.kr/article/2026122906321497047",
+    "https://www.etoday.co.kr/news/view/2666081",
+    "https://finance.yahoo.com/markets/live/stock-market-today-monday-december-28-dow-sp-500-nasdaq-cuba-strike-143308358.html",
+    "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214251417.html",
+    "https://www.fnnews.com/news/202612290620419176",
+    "https://news.sbs.co.kr/news/endPage.do?news_id=N1008913520",
+    "https://www.segye.com/newsView/20261226501637",
+    "https://www.thefairnews.co.kr/news/articleView.html?idxno=98963"
+  ],
+  "concept": "12월 28일(현지) 뉴욕증시 마감. S&P500 7,418.97(-0.16%), 나스닥 25,090.63(-0.38%), 다우 50,481.92(-0.11%). 미국의 쿠바 공습과 대중국 반도체 수출통제 강화 우려. 국제유가는 오르다가 하락 마감. 31일 새벽 4시 12월 FOMC 의사록",
+  "coverTitle": ["쿠바 공습에", "미국 증시는?"],
+  "mood": "worry",
+  "hook": "3대 지수가 다 내렸는데, *1퍼센트*도 안 빠졌어요.",
+  "scenes": [
+    {
+      "type": "board",
+      "narration": "나스닥은 *0.38퍼센트*, S&P500은 0.16퍼센트, 다우는 0.11퍼센트 내렸어요.",
+      "headline": "밤사이 출석체크",
+      "mood": "worry",
+      "rows": [
+        { "name": "나스닥", "value": "25,090.63", "change": "-0.38%" },
+        { "name": "S&P500", "value": "7,418.97", "change": "-0.16%" },
+        { "name": "다우", "value": "50,481.92", "change": "-0.11%" }
+      ]
+    },
+    {
+      "type": "flow",
+      "narration": "쿠바 공습에 불안이 커졌고, 중국에 *반도체* 파는 걸 까다롭게 하는 법도, 부담을 줬다는 분석이 많아요.",
+      "headline": "왜 내렸을까",
+      "mood": "worry",
+      "items": ["쿠바 공습에 불안", "중국 반도체 판매 규제", "부담을 느낀 증시"]
+    },
+    {
+      "type": "list",
+      "narration": "이 법은 대통령 *서명 없이도* 확정될 예정이에요. SK하이닉스는 미국에서 2.37퍼센트 내렸고, 여행 주식은 장 초반 약했어요.",
+      "headline": "밤사이 이슈",
+      "mood": "worry",
+      "items": ["서명 없이 확정될 예정", "SK하이닉스 2.37% 하락", "여행 주식 장 초반 약세"]
+    },
+    {
+      "type": "flow",
+      "narration": "국제유가는 공습 소식에 오르다가, 쿠바가 공급하는 기름이 많지 않아, *결국* 내렸다는 분석이 있어요.",
+      "headline": "기름값은 어떻게 됐을까",
+      "mood": "curious",
+      "items": ["공습 소식에 상승", "쿠바 공급 비중은 작아", "결국 하락 마감"]
+    },
+    {
+      "type": "bigText",
+      "narration": "국제유가가 바뀌면 주유소 기름값에는, 보통 *2주에서 3주* 뒤에 반영돼요.",
+      "headline": "주유소 기름값에는\n2주에서 3주 뒤 반영"
+    },
+    {
+      "type": "bigText",
+      "narration": "31일 새벽 4시에는, 미국이 이달에 왜 *금리*를 올렸는지, 회의 기록이 나와요.",
+      "headline": "31일 새벽 4시\n금리 회의 기록 공개",
+      "art": "calendar"
+    },
+    {
+      "type": "recap",
+      "narration": "*저장*해 두고, 내일 또 만나요!",
+      "headline": "알림장",
+      "items": ["나스닥 25,090 (-0.38%)", "공습·반도체 규제 부담", "유가 → 주유소 2~3주", "31일 새벽 회의 기록"]
+    }
+  ],
+  "caption": "미국의 쿠바 공습 소식에 미국 3대 지수가 모두 조금씩 내렸어요.\n\nS&P500 7,418.97 (-0.16%)\n나스닥 25,090.63 (-0.38%)\n다우 50,481.92 (-0.11%)\n\n1. 중국에 대한 반도체 수출 규제를 강화하는 법은 트럼프 대통령이 서명하지 않아도 법이 될 예정이에요\n2. 미국에서 거래되는 SK하이닉스 주식예탁증서(ADR)는 2.37% 내렸고, 항공·크루즈 같은 여행 주식은 장 초반에 약했어요\n3. 국제유가는 공습 소식에 오르다가 내림세로 마감했어요. 미국 기준인 WTI는 1.29% 내린 배럴당 79.89달러예요\n\n국제유가는 보통 2~3주 뒤에 주유소 기름값에 반영돼요.\n\n다음 일정: 31일 새벽 4시(한국 시각) 미국 12월 금리 회의 의사록 공개, 30일 국내 증시 올해 마지막 거래\n\n* 12월 28일 미국 마감 기준이에요. 투자 권유가 아닌 공부 기록이에요.\n* 자료: 아시아경제, 파이낸셜뉴스, SBS, 세계일보",
+  "hashtags": ["#금융새내기", "#조례", "#미국증시", "#나스닥", "#국제유가", "#재테크초보", "#경제공부"],
+  "checks": [],
+  "verified": [
+    {"fact":"S&P500 7,418.97 (-0.16%)","url":"https://www.etoday.co.kr/news/view/2666088"},
+    {"fact":"S&P500 7,418.97 (-0.16%)","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"나스닥 25,090.63 (-0.38%)","url":"https://www.etoday.co.kr/news/view/2666088"},
+    {"fact":"나스닥 25,090.63 (-0.38%)","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"다우 50,481.92 (-0.11%)","url":"https://www.etoday.co.kr/news/view/2666088"},
+    {"fact":"다우 50,481.92 (-0.11%)","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"3대 지수 모두 하락, 1퍼센트도 안 빠짐 (가장 큰 하락이 나스닥 -0.38%, 종가 기준)","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"쿠바 공습 불안과 대중국 반도체 수출통제가 하락 이유로 꼽힘","url":"https://www.fnnews.com/news/202612290620419176"},
+    {"fact":"반도체 수출 규제 강화법은 대통령 서명 없이 확정될 예정","url":"https://finance.yahoo.com/markets/live/stock-market-today-monday-december-28-dow-sp-500-nasdaq-cuba-strike-143308358.html"},
+    {"fact":"반도체 수출 규제 강화법은 대통령 서명 없이 확정될 예정","url":"https://www.etoday.co.kr/news/view/2666088"},
+    {"fact":"SK하이닉스 미국 ADR 2.37% 하락","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"SK하이닉스 미국 ADR 2.37% 하락","url":"https://www.fnnews.com/news/202612290620419176"},
+    {"fact":"항공·크루즈 주식 장 초반 약세","url":"https://finance.yahoo.com/markets/live/stock-market-today-monday-december-28-dow-sp-500-nasdaq-cuba-strike-143308358.html"},
+    {"fact":"국제유가는 공습 소식에 오르다 하락 마감, 쿠바 공급 비중이 크지 않다는 분석","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"WTI 1.29% 내린 배럴당 79.89달러","url":"https://www.etoday.co.kr/news/view/2666088"},
+    {"fact":"WTI 1.29% 내린 배럴당 79.89달러","url":"https://view.asiae.co.kr/article/2026122906321497047"},
+    {"fact":"국제유가 변동은 보통 2~3주 뒤 주유소 기름값에 반영","url":"https://www.segye.com/newsView/20261226501637"},
+    {"fact":"12월 FOMC 의사록 31일 새벽 4시(한국 시각) 공개","url":"https://www.thefairnews.co.kr/news/articleView.html?idxno=98963"},
+    {"fact":"미국이 12월 8~9일 회의에서 금리를 올림","url":"https://www.thefairnews.co.kr/news/articleView.html?idxno=98963"},
+    {"fact":"30일이 국내 증시 올해 마지막 거래일","url":"https://www.thefairnews.co.kr/news/articleView.html?idxno=98963"}
+  ]
+}
