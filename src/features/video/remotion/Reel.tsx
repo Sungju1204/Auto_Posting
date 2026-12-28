@@ -2,7 +2,7 @@
 import type React from 'react';
 import { Audio } from '@remotion/media';
 import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion';
-import { BrandCover, coverText, Mascot, SERIES_THEMES, type Outfit, type Theme } from './BrandCover.tsx';
+import { BrandCover, coverOutfit, coverText, Mascot, SERIES_THEMES, THEMES, type Outfit, type Theme } from './BrandCover.tsx';
 import { Captions, numberFrame } from './captions.tsx';
 import { Opening } from './Opening.tsx';
 import { totalFrames, type ReelProps, type ReelScene } from './props.ts';
@@ -67,14 +67,14 @@ const Presenter: React.FC<{ t: Theme; placed: Placed[]; outfit?: Outfit }> = ({ 
   );
 };
 
-/** 여는 화면. 캐릭터가 훅을 말하고 끝나면 왼쪽으로 넘어간다. 증시 코너는 무슨 이야기인지 알 수 있게 이름표를 붙인다. */
-const OpeningView: React.FC<Pick<ReelProps, 'lesson' | 'label' | 'series'> & { t: Theme; scene: Cover; outfit?: Outfit }> = ({ t, lesson, label, series, scene, outfit }) => {
+/** 여는 화면. 캐릭터가 훅을 말하고 끝나면 왼쪽으로 넘어간다. 코너 이름은 표지와 같은 자리(이름표·책)에 적는다. 수업은 늘 칠판색이다. */
+const OpeningView: React.FC<Pick<ReelProps, 'lesson' | 'label' | 'series'> & { scene: Cover }> = ({ lesson, label, series, scene }) => {
   const frame = useCurrentFrame();
   const x = interpolate(frame, [scene.durationInFrames, scene.durationInFrames + COVER_OUT_FRAMES], [0, -VIDEO.width - 40], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const live = liveAt(frame, talkAt(scene, frame), speakingAt(scene, frame));
   return (
     <AbsoluteFill style={{ translate: `${x}px 0px`, boxShadow: x ? '0 0 60px rgba(0,0,0,0.35)' : undefined }}>
-      <Opening t={t} title={scene.title} mood={scene.mood} live={live} outfit={outfit} tab={series ? coverText(lesson, label, series).tab : undefined} frames={scene.durationInFrames} />
+      <Opening t={series ? SERIES_THEMES[series] : THEMES[0]!} title={scene.title} mood={scene.mood} live={live} outfit={coverOutfit(series)} {...coverText(lesson, label, series)} frames={scene.durationInFrames} />
       <Captions words={scene.words} side="right" box={COVER_BUBBLE} size={COVER_BUBBLE.size} limit={COVER_BUBBLE.limit} rows={COVER_BUBBLE.rows} />
     </AbsoluteFill>
   );
@@ -106,7 +106,7 @@ export const Reel: React.FC<ReelProps> = ({ lesson, label, series, scenes, bgm }
       {body.length ? <Presenter t={t} placed={body} outfit={outfit} /> : null}
       {cover ? (
         <Sequence name="cover" durationInFrames={cover.scene.durationInFrames + COVER_OUT_FRAMES}>
-          <OpeningView t={t} lesson={lesson} label={label} series={series} scene={cover.scene as Cover} outfit={outfit} />
+          <OpeningView lesson={lesson} label={label} series={series} scene={cover.scene as Cover} />
           <Sfx name="swish" at={cover.scene.durationInFrames} />
         </Sequence>
       ) : null}

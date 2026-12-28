@@ -1,4 +1,4 @@
-// 금융새내기 표지. 영상 첫 장면에 그대로 쓴다 (첫 프레임이 인스타그램 표지가 된다).
+// 금융새내기 표지. 영상 맨 끝에 두고 프로필 표지로 쓴다. 첫 장면(Opening.tsx)도 이름표·책·책상을 여기와 같은 자리에 둔다.
 // Jua 글꼴은 Root.tsx 가 public/fonts/Jua-Regular.ttf 를 delayRender 로 불러온다 (첫 프레임에 글꼴이 빠지지 않게).
 // 예시: <BrandCover lesson={1} title={["금리가", "뭔데?"]} mood="curious" />
 import React from "react";
@@ -196,15 +196,26 @@ export const coverText = (lesson: number, label?: string, series?: Series): {tab
   return {tab: {morning: "밤사이 미국 증시", closing: "오늘의 한국 증시", week: "이번 주 증시 정리", plan: "다음 주 경제 일정"}[series], books: [day, corner]};
 };
 
+/** 조례는 졸린 얼굴, 종례는 책가방 */
+export const coverOutfit = (series?: Series): Outfit | undefined => (series === "morning" ? "sleepy" : series === "closing" ? "bag" : undefined);
+
+/** 책상 위에 쌓은 책 두 권. 코너 이름을 적는다 */
+export const Books: React.FC<{words: [string, string]; colors: Theme["books"]}> = ({words: [topWord, lowWord], colors: [topBook, topInk, lowBook, lowInk]}) => (
+  <g fontSize={60} fontFamily="Jua" textAnchor="middle">
+    <rect x={100} y={DESK_Y - 92} width={330} height={92} rx={12} fill={lowBook} />
+    <text x={265} y={DESK_Y - 25} fill={lowInk}>{lowWord}</text>
+    <rect x={128} y={DESK_Y - 180} width={280} height={88} rx={12} fill={topBook} />
+    <text x={268} y={DESK_Y - 115} fill={topInk}>{topWord}</text>
+  </g>
+);
+
 /** series 가 있으면 조례·종례 색을 쓴다 */
 export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood; live?: Live; label?: string; series?: Series}> = ({lesson, title, mood = "smile", live, label, series}) => {
   const t = series ? SERIES_THEMES[series] : themeOf(lesson);
-  const outfit = series === "morning" ? "sleepy" : series === "closing" ? "bag" : undefined;
-  const {tab, books: [topWord, lowWord]} = coverText(lesson, label, series);
+  const {tab, books} = coverText(lesson, label, series);
   const s = 1.36;
   const x = 738 - 200 * s;
   const y = DESK_Y - 404 * s;
-  const [topBook, topInk, lowBook, lowInk] = t.books;
   return (
     <AbsoluteFill style={{backgroundColor: t.bg, fontFamily: "Jua"}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: "absolute"}}>
@@ -214,16 +225,11 @@ export const BrandCover: React.FC<{lesson: number; title: string[]; mood?: Mood;
           ))}
         <Sun t={t} />
         <g transform={`translate(${x} ${y}) scale(${s})`}>
-          <Mascot mood={mood} leaves={t.leaves} outfit={outfit} {...live} />
+          <Mascot mood={mood} leaves={t.leaves} outfit={coverOutfit(series)} {...live} />
         </g>
         <rect y={DESK_Y} width={1080} height={1920 - DESK_Y} fill="#8A5210" />
         <rect y={DESK_Y} width={1080} height={30} fill="#C27C1A" />
-        <g fontSize={60} textAnchor="middle">
-          <rect x={100} y={DESK_Y - 92} width={330} height={92} rx={12} fill={lowBook} />
-          <text x={265} y={DESK_Y - 25} fill={lowInk}>{lowWord}</text>
-          <rect x={128} y={DESK_Y - 180} width={280} height={88} rx={12} fill={topBook} />
-          <text x={268} y={DESK_Y - 115} fill={topInk}>{topWord}</text>
-        </g>
+        <Books words={books} colors={t.books} />
         {[x + 74 * s, x + 326 * s].map((cx) => (
           <ellipse key={cx} cx={cx} cy={DESK_Y + 2} rx={38} ry={27} fill={GOLD.rim} />
         ))}
