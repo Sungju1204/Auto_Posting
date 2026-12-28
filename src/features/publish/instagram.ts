@@ -18,7 +18,8 @@ export type RecentMedia = { id: string; caption?: string; permalink?: string };
 
 /** 게시 로직이 쓰는 인스타그램 기능. 테스트에서는 목으로 바꿔 끼운다. */
 export interface IgClient {
-  createReel(videoUrl: string, caption: string): Promise<string>;
+  /** coverMs: 프로필 표지로 쓸 장면(밀리초). 없으면 첫 프레임 */
+  createReel(videoUrl: string, caption: string, coverMs?: number): Promise<string>;
   status(containerId: string): Promise<{ code: ContainerStatus; detail?: string }>;
   publish(containerId: string): Promise<string>;
   permalink(mediaId: string): Promise<string>;
@@ -70,7 +71,7 @@ export class InstagramClient implements IgClient {
     this.checked = true;
   }
 
-  async createReel(videoUrl: string, caption: string): Promise<string> {
+  async createReel(videoUrl: string, caption: string, coverMs?: number): Promise<string> {
     await this.assertPermissions();
     const data = await this.call('POST', `/${this.igId()}/media`, {
       media_type: 'REELS',
@@ -78,6 +79,7 @@ export class InstagramClient implements IgClient {
       caption,
       share_to_feed: true,
       is_ai_generated: true,
+      ...(coverMs === undefined ? {} : { thumb_offset: coverMs }),
     });
     return String(data.id);
   }

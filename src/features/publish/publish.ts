@@ -15,9 +15,12 @@ export const POLL = { intervalMs: 60_000, tries: 5 } as const;
 
 export type Posted = { mediaId: string; permalink: string; postedAt: string };
 
+/** 올릴 것. coverMs 는 프로필 표지로 쓸 장면(밀리초) */
+export type Upload = { videoUrl: string; caption: string; coverMs?: number };
+
 /** 컨테이너를 만들고 FINISHED 가 될 때까지 기다린다. 게시는 하지 않는다. */
-export async function prepareContainer(deps: Deps, videoUrl: string, caption: string): Promise<string> {
-  const containerId = await deps.ig.createReel(videoUrl, caption);
+export async function prepareContainer(deps: Deps, input: Upload): Promise<string> {
+  const containerId = await deps.ig.createReel(input.videoUrl, input.caption, input.coverMs);
   deps.log(`· 컨테이너 ${containerId} 생성, 처리 대기 (1분 간격, 최대 ${POLL.tries}분)`);
   for (let i = 1; i <= POLL.tries; i += 1) {
     await deps.sleep(POLL.intervalMs);
@@ -53,7 +56,7 @@ export type Ledger = {
  */
 export async function publishOnce(
   deps: Deps,
-  input: { videoUrl: string; caption: string },
+  input: Upload,
   ledger: Ledger,
 ): Promise<Posted & { alreadyPosted: boolean }> {
   const before = ledger.posted();
@@ -65,7 +68,7 @@ export async function publishOnce(
     ledger.record(posted);
     return { ...posted, alreadyPosted: true };
   }
-  const containerId = await prepareContainer(deps, input.videoUrl, input.caption);
+  const containerId = await prepareContainer(deps, input);
   const mediaId = await deps.ig.publish(containerId);
   // 주소 조회가 실패해도 게시 기록은 먼저 남긴다
   const posted: Posted = { mediaId, permalink: '', postedAt: new Date().toISOString() };

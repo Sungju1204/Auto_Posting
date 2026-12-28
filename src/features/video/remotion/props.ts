@@ -2,9 +2,9 @@
 import { mockScript } from '../../script/mock.ts';
 import type { Scene, Script, Series } from '../../script/schema.ts';
 import { splitWords, syllables, type Word } from '../timing.ts';
-import { LEAD_FRAMES, SCENE_TAIL_FRAMES, VIDEO } from '../tokens.ts';
+import { LEAD_FRAMES, OUTRO_FRAMES, SCENE_TAIL_FRAMES, VIDEO } from '../tokens.ts';
 
-/** 첫 장면: 금융새내기 표지. 표지 위로 훅 대사가 나간다. */
+/** 첫 장면: 여는 화면. 표지 제목이 크게 박히고 훅 대사가 나간다. 같은 제목의 표지는 영상 맨 끝에 나온다. */
 export type CoverScene = { type: 'cover'; narration: string; title: string[]; mood: Script['mood'] };
 
 /** 단어 자막 하나. 프레임은 장면 처음이 0 */
@@ -36,6 +36,12 @@ export type ReelProps = {
   /** public 폴더 기준 배경음 경로 */
   bgm?: string;
 };
+
+/** 영상 전체 프레임: 장면 + 맨 끝의 표지 */
+export const totalFrames = (scenes: ReelScene[]): number => scenes.reduce((n, s) => n + s.durationInFrames, OUTRO_FRAMES);
+
+/** 인스타그램 표지로 쓸 장면(밀리초): 맨 끝 표지의 한가운데 */
+export const coverMs = (scenes: ReelScene[]): number => Math.round(((totalFrames(scenes) - OUTRO_FRAMES / 2) / VIDEO.fps) * 1000);
 
 export function scenesOf(script: Script): Array<Scene | CoverScene> {
   return [{ type: 'cover', narration: script.hook, title: script.coverTitle, mood: script.mood }, ...script.scenes];

@@ -1,6 +1,6 @@
 import { loadFont } from '@remotion/fonts';
 import { cancelRender, Composition, continueRender, delayRender, staticFile } from 'remotion';
-import { previewProps, type ReelProps } from './props.ts';
+import { previewProps, totalFrames, type ReelProps } from './props.ts';
 import { Reel } from './Reel.tsx';
 import { FONT, VIDEO } from '../tokens.ts';
 
@@ -20,7 +20,7 @@ export const RemotionRoot = () => (
     durationInFrames={1}
     defaultProps={previewProps}
     calculateMetadata={({ props }: { props: ReelProps }) => ({
-      durationInFrames: props.scenes.reduce((n, s) => n + s.durationInFrames, 0),
+      durationInFrames: totalFrames(props.scenes),
     })}
   />
 );

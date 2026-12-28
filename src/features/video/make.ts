@@ -5,7 +5,7 @@ import { idFromConcept, ID_PATTERN, kstDate, QUEUE_FILE, readJson, reelDir, User
 import { entryLabel, lessonFor, readQueue } from '../publish/queue.ts';
 import { composeCaption, ensureScript, parseHandScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
 import { assertArt } from './art.ts';
-import { scenesOf, type ReelProps } from './remotion/props.ts';
+import { coverMs, scenesOf, totalFrames, type ReelProps } from './remotion/props.ts';
 import { findBgm, renderReel } from './render.ts';
 import { analyzeSpeech, ensureLessonWith, planScenes } from './plan.ts';
 import { spoken } from './timing.ts';
@@ -52,11 +52,11 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
   const scenes = planScenes(script, speeches);
   const bgmFile = findBgm();
   const props: ReelProps = { lesson: number, label, series: script.series, scenes, bgm: bgmFile ? `bgm/${bgmFile}` : undefined };
-  const seconds = scenes.reduce((n, s) => n + s.durationInFrames, 0) / VIDEO.fps;
+  const seconds = totalFrames(scenes) / VIDEO.fps;
   console.log(`· 길이: ${seconds.toFixed(1)}초, 장면 ${scenes.length}개, 배경음 ${bgmFile ?? '없음'}`);
 
   const video = await renderReel(dir, audioDir, props, bgmFile);
-  writeJson(path.join(dir, 'render.json'), { lesson: number });
+  writeJson(path.join(dir, 'render.json'), { lesson: number, coverMs: coverMs(scenes) });
   console.log(`✔ 완료: ${path.relative(process.cwd(), dir)}${path.sep} (video.mp4, caption.txt, script.json)`);
   return { id, dir, script, video, lesson: number };
 }

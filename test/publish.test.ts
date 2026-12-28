@@ -14,8 +14,10 @@ class MockIg implements IgClient {
   statuses: ContainerStatus[] = ['IN_PROGRESS', 'FINISHED'];
   private captions = new Map<string, string>();
   private n = 0;
-  async createReel(_videoUrl: string, caption: string) {
+  covers: (number | undefined)[] = [];
+  async createReel(_videoUrl: string, caption: string, coverMs?: number) {
     const id = `c${++this.n}`;
+    this.covers.push(coverMs);
     this.captions.set(id, caption);
     return id;
   }
@@ -66,6 +68,13 @@ describe('예약 게시 (publish-due)', () => {
     const [today, later] = readQueue(file);
     expect(today).toMatchObject({ status: 'posted', mediaId: 'm1', permalink: 'https://www.instagram.com/reel/m1/' });
     expect(later?.status).toBe('pending');
+  });
+
+  it('프로필 표지로 쓸 장면을 함께 넘긴다. 없으면 첫 프레임이다', async () => {
+    await publishDue(deps, file, '2026-12-27', NIGHT);
+    writeQueue(file, upsertEntry(readQueue(file), { id: 'reel-cover', lesson: 3, date: '2026-12-29', videoUrl: 'https://res.cloudinary.com/x/reel-cover.mp4', caption: '표지', coverMs: 46700 }));
+    await publishDue(deps, file, '2026-12-29', new Date('2026-12-29T21:30:00+09:00'));
+    expect(ig.covers).toEqual([undefined, 46700]);
   });
 
   it('같은 날 두 번 돌려도 한 번만 게시한다', async () => {

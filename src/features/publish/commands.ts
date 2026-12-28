@@ -87,8 +87,8 @@ export async function scheduleReel(id: string, date: string): Promise<void> {
     throw new UserError(err instanceof Error ? err.message : String(err));
   }
   await ensureLessonRendered(id, lesson);
-  const { videoUrl, caption } = await ensureUploaded(id, dir);
-  const entries = upsertEntry(readQueue(QUEUE_FILE), { id, lesson, ...(series ? { series } : {}), date, videoUrl, caption });
+  const upload = await ensureUploaded(id, dir);
+  const entries = upsertEntry(readQueue(QUEUE_FILE), { id, lesson, ...(series ? { series } : {}), date, ...upload });
   const sameDay = entries.filter((e) => e.date === date && e.id !== id && e.series === series);
   if (sameDay.length) console.log(`⚠ ${date} 에 이미 예약된 항목이 있습니다: ${sameDay.map((e) => e.id).join(', ')}`);
   writeQueue(QUEUE_FILE, entries);
@@ -141,7 +141,7 @@ export const commands: Record<string, Command> = {
       const id = oneId(args, 'npm run check -- <id>');
       const dir = requireReel(id);
       const input = await ensureUploaded(id, dir);
-      const containerId = await prepareContainer(deps(), input.videoUrl, input.caption);
+      const containerId = await prepareContainer(deps(), input);
       writeState(dir, { ...readState(dir), checked: { containerId, at: new Date().toISOString() } });
       console.log(`\n✔ FINISHED: 컨테이너 ${containerId} (게시하지 않았습니다. 24시간 뒤 만료)`);
       console.log(`올리려면: npm run post -- ${id}`);

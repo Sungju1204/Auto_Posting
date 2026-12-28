@@ -6,7 +6,7 @@ import type { Script } from '../script/schema.ts';
 import { wavSamples } from './media.ts';
 import { scenesOf, type ReelProps } from './remotion/props.ts';
 import { loudness, mouthFrames, voicedSpans, wordTimings, type Word } from './timing.ts';
-import { DURATION, HOLD_SECONDS, LEAD_FRAMES, SCENE_TAIL_FRAMES, VIDEO, VOICE_LEVEL } from './tokens.ts';
+import { COVER_TAIL_FRAMES, DURATION, HOLD_SECONDS, LEAD_FRAMES, OUTRO_FRAMES, SCENE_TAIL_FRAMES, VIDEO, VOICE_LEVEL } from './tokens.ts';
 
 /** voice 는 실제로 소리가 나는 구간(초). 없으면 파일 전체를 말하는 시간으로 본다. gain 은 목소리 크기를 맞추는 배율 */
 export type Speech = { file: string; seconds: number; words?: Word[]; mouth?: number[]; voice?: { start: number; end: number }; gain?: number };
@@ -62,12 +62,12 @@ export function planScenes(script: Script, speeches: Speech[]): ReelProps['scene
       lead,
       words: (speech.words ?? []).map((w) => ({ text: w.text, strong: w.strong, from: at(w.start), to: at(w.end) })),
       mouth: (speech.mouth ?? []).slice(audioTrim),
-      durationInFrames: lead + Math.ceil(voice.end * fps) - audioTrim + SCENE_TAIL_FRAMES + Math.round(hold * fps),
+      durationInFrames: lead + Math.ceil(voice.end * fps) - audioTrim + (scene.type === 'cover' ? COVER_TAIL_FRAMES : SCENE_TAIL_FRAMES) + Math.round(hold * fps),
     };
   });
   const total = scenes.reduce((n, s) => n + s.durationInFrames, 0);
   const min = DURATION.min * fps;
-  const max = DURATION.max * fps;
+  const max = DURATION.max * fps - OUTRO_FRAMES;
   if (total > max) {
     throw new UserError(
       `영상이 ${(total / fps).toFixed(1)}초로 ${DURATION.max}초를 넘습니다. 대본(content/scripts 또는 out/${script.id}/script.json)의 narration 을 줄인 뒤\n  npm run make -- ${script.id}\n로 다시 만드세요 (바뀐 장면만 음성을 새로 만듭니다).`,

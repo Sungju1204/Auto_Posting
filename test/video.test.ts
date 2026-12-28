@@ -6,9 +6,11 @@ import { inspectMp4, pcmToWav, readWav } from '../src/features/video/media.ts';
 import { ensureLessonWith, planScenes } from '../src/features/video/plan.ts';
 import { coverText, themeOf, THEMES } from '../src/features/video/remotion/BrandCover.tsx';
 import { cueFrame, numberFrame, phrases, shown } from '../src/features/video/remotion/captions.tsx';
+import { posterLines, posterSizes } from '../src/features/video/remotion/Opening.tsx';
+import { coverMs, totalFrames } from '../src/features/video/remotion/props.ts';
 import { juaWidth, rollValue } from '../src/features/video/remotion/scenes.tsx';
 import { splitWords } from '../src/features/video/timing.ts';
-import { BUBBLE } from '../src/features/video/tokens.ts';
+import { BUBBLE, OPENING, OUTRO_FRAMES } from '../src/features/video/tokens.ts';
 
 function box(type: string, ...children: Buffer[]): Buffer {
   const body = Buffer.concat(children);
@@ -44,8 +46,9 @@ describe('음성 길이 → 장면 길이', () => {
   it('장면 = 훅 + 대본 장면, 길이는 음성 길이 + 여유', () => {
     const scenes = planScenes(mockScript, speeches(4.5));
     expect(scenes[0]).toMatchObject({ type: 'cover', narration: mockScript.hook, title: mockScript.coverTitle, mood: 'smile', audio: 'audio/0.wav' });
-    // 표지 다음 장면: 말 시작 전 15프레임, 말이 끝나고 11프레임
-    expect(scenes[1]).toMatchObject({ lead: 15, durationInFrames: 15 + Math.ceil(4.5 * 30) + 11 });
+    // 여는 화면은 바로 말하고 바로 넘어간다: 앞 2프레임, 뒤 3프레임
+    expect(scenes[0]).toMatchObject({ lead: 2, durationInFrames: 2 + Math.ceil(4.5 * 30) + 3 });
+    expect(scenes[1]).toMatchObject({ lead: 9, durationInFrames: 9 + Math.ceil(4.5 * 30) + 11 });
     // 숫자 장면은 읽을 틈 0.6초를 더 준다
     expect(scenes[3]).toMatchObject({ type: 'number', durationInFrames: 9 + Math.ceil(4.5 * 30) + 11 + 18 });
   });
@@ -60,6 +63,11 @@ describe('음성 길이 → 장면 길이', () => {
   it('30초보다 짧으면 마지막 장면을 늘린다', () => {
     const scenes = planScenes(mockScript, speeches(2));
     expect(scenes.reduce((n, s) => n + s.durationInFrames, 0)).toBe(30 * 30);
+  });
+  it('맨 끝에 표지를 붙이고, 그 한가운데를 인스타그램 표지로 쓴다', () => {
+    const scenes = planScenes(mockScript, speeches(2));
+    expect(totalFrames(scenes)).toBe(900 + OUTRO_FRAMES);
+    expect(coverMs(scenes)).toBe(30_300);
   });
   it('60초를 넘으면 멈춘다', () => {
     expect(() => planScenes(mockScript, speeches(9))).toThrow(/60초/);
@@ -89,6 +97,21 @@ describe('자막과 숫자', () => {
     expect(rollValue('이자 48,000원', 0.5)).toBe('이자 24,000원');
     expect(rollValue('연 2.50%', 0.5)).toBe('연 1.25%');
     expect(rollValue('이자 48,000원', 1)).toBe('이자 48,000원');
+  });
+});
+
+describe('여는 화면', () => {
+  it('표지 제목을 화면 가득 채울 짧은 줄로 나눈다', () => {
+    expect(posterLines(['내 신용점수', '조회하면 깎여?'])).toEqual(['내 신용점수', '조회하면', '깎여?']);
+    expect(posterLines(['예금 적금', '뭐가 달라?'])).toEqual(['예금 적금', '뭐가 달라?']);
+    expect(posterLines(['코스피 왜', '출렁였을까?'])).toEqual(['코스피 왜', '출렁였을까?']);
+    expect(posterLines(['다 올랐는데', '반도체는 왜?'])).toEqual(['다 올랐는데', '반도체는', '왜?']);
+  });
+  it('줄마다 폭 안에 들어가고, 다 더한 높이가 자리를 넘지 않는다', () => {
+    const rows = posterLines(['5,300 앞에서', '멈춘 코스피']);
+    const sizes = posterSizes(rows, 600);
+    rows.forEach((r, i) => expect(juaWidth(r) * sizes[i]!).toBeLessThanOrEqual(OPENING.width));
+    expect(sizes.reduce((n, s) => n + s * OPENING.lineHeight, 0)).toBeLessThanOrEqual(600);
   });
 });
 

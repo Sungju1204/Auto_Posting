@@ -14,6 +14,8 @@ export type QueueEntry = {
   date: string;
   videoUrl: string;
   caption: string;
+  /** 프로필 표지로 쓸 장면(밀리초). 영상 맨 끝의 표지다. 없으면 첫 프레임 */
+  coverMs?: number;
   status: 'pending' | 'posted';
   mediaId?: string;
   permalink?: string;

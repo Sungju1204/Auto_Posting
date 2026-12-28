@@ -35,8 +35,10 @@ export const MASCOT = { scale: 0.62, x: 42 } as const;
  * 가장 긴 줄도 x 960 을 넘지 않는다. 화면 오른쪽 아래 120px 은 좋아요·댓글 버튼 자리다.
  */
 export const BUBBLE = { left: 316, bottom: 1474, size: 68, limit: 8.6, bg: '#FFFFFF' } as const;
-/** 표지에서 훅 대사가 나오는 말풍선: 큰 캐릭터 왼쪽, 책 위. 두 줄까지 */
-export const COVER_BUBBLE = { right: 566, bottom: 1284, size: 58, limit: 6.75, rows: 2 } as const;
+/** 여는 화면에서 훅 대사가 나오는 말풍선: 큰 캐릭터 왼쪽. 두 줄까지 */
+export const COVER_BUBBLE = { right: 580, bottom: 1462, size: 58, limit: 6.75, rows: 2 } as const;
+/** 여는 화면: 표지 제목을 채우는 자리(top~bottom), 가장 큰 글자, 줄이 박히는 간격(프레임) */
+export const OPENING = { top: 262, bottom: 1030, width: 930, maxSize: 330, lineHeight: 1.04, beat: 5 } as const;
 /** 지금 말하는 단어 색, 강조 단어에 긋는 형광펜 */
 export const CAPTION = { now: '#3B6D11', marker: '#FFD75E' } as const;
 /** 화면에서 한 곳을 짚을 때 치는 동그라미·밑줄 */
@@ -55,7 +57,7 @@ export const SIZE = {
   /** 그림 없는 비교 카드의 글자 */
   cardTextOnly: 128,
   /** 그림 높이: 큰 글자 장면, 비교 카드 */
-  art: 420,
+  art: 580,
   cardArt: 210,
   coinValue: 170,
   recap: 68,
@@ -64,14 +66,17 @@ export const SIZE = {
   radius: 36,
 } as const;
 
-/** 장면이 바뀌고 말을 시작하기까지. 표지는 바로, 표지 다음 장면은 표지가 넘어간 뒤에 시작한다. 음성 앞뒤의 무음은 잘라 내므로 이 값이 곧 호흡이다 */
-export const LEAD_FRAMES = { cover: 3, first: 15, scene: 9 } as const;
-/** 말이 끝나고 다음 장면까지 */
+/** 장면이 바뀌고 말을 시작하기까지. 여는 화면은 거의 바로 시작한다. 음성 앞뒤의 무음은 잘라 내므로 이 값이 곧 호흡이다 */
+export const LEAD_FRAMES = { cover: 2, first: 9, scene: 9 } as const;
+/** 말이 끝나고 다음 장면까지. 여는 화면 뒤에서 많이 나가므로 바로 넘긴다 */
 export const SCENE_TAIL_FRAMES = 11;
+export const COVER_TAIL_FRAMES = 3;
 /** 말이 끝난 뒤 더 보여 줄 시간(초). 숫자와 필기는 읽을 틈이 필요하다. 대본의 hold 가 있으면 그것을 쓴다 */
 export const HOLD_SECONDS: Record<string, number> = { number: 0.6, coins: 0.8, recap: 1.6 };
-/** 표지가 왼쪽으로 넘어가는 시간, 장면 내용이 빠지는 시간 */
-export const COVER_OUT_FRAMES = 12;
+/** 영상 맨 끝에 표지를 보여 주는 시간. 인스타그램 표지는 이 장면에서 뽑는다 */
+export const OUTRO_FRAMES = 18;
+/** 여는 화면이 왼쪽으로 넘어가는 시간, 장면 내용이 빠지는 시간 */
+export const COVER_OUT_FRAMES = 9;
 export const SCENE_OUT_FRAMES = 6;
 /** 효과음 크기 */
 export const SFX_VOLUME = { pop: 0.16, ding: 0.2, swish: 0.12 } as const;
