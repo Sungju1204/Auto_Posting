@@ -41,7 +41,7 @@
 ```
 
 - `coverTitle`: 표지 제목 두 줄, 한 줄에 공백 포함 9자 이하 (7자 안팎 권장). `mood`: `smile` · `curious` · `compare` · `worry`.
-- `hook`: 표지에서 캐릭터가 하는 첫 대사. 첫 프레임은 표지 그대로이고, 그다음부터 말풍선에 단어 자막이 나온다.
+- `hook`: 여는 화면에서 캐릭터가 하는 첫 대사. 20자 안팎. 여는 화면에는 `coverTitle` 이 한 줄씩 크게 박히고, 말풍선에 단어 자막이 나온다.
 - 대사(`hook`·`narration`)에서 `*별표*` 로 감싼 말은 자막에 형광펜을 긋는다. 별표는 음성으로 읽지 않는다.
 - `headline` 을 `\n` 으로 나누면 둘째 줄부터는 그 말을 하는 순간에 나온다.
 - `scenes` 5~7개. `type` 별 필수: `number` → `value`, `list` → `items`(2~4), `compare` → `left`·`right`.
@@ -127,8 +127,8 @@
 |---|---|
 | `script.json` | 위 계약 |
 | `caption.txt` | `caption` + AI 표시(`AI_NOTE`, 본문에 이미 "AI로 만들" 이 있으면 생략) + 빈 줄 + `hashtags.join(' ')`. 2,200자·해시태그 30개 이하 (`composeCaption`) |
-| `video.mp4` | 1080x1920, 30fps, 30~60초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 표지. 이름표는 수업이 `3교시`, 조례가 `밤사이 미국 증시`, 종례가 `오늘의 한국 증시`, 총정리가 `이번 주 증시 정리`, 시간표가 `다음 주 경제 일정` 이고, 날짜와 코너 이름은 책에 적힌다 |
-| `render.json` | 이 영상에 박힌 교시 번호 `{ "lesson": 3 }`. 게시 때 확정 번호와 다르면 다시 렌더한다 |
+| `video.mp4` | 1080x1920, 30fps, 30~60초, H.264 yuv420p, AAC 48kHz, moov 맨 앞, edit list 없음. 첫 장면은 여는 화면, 맨 끝 0.6초는 표지(프로필에 보이는 그림). 표지 이름표는 수업이 `3교시`, 조례가 `밤사이 미국 증시`, 종례가 `오늘의 한국 증시`, 총정리가 `이번 주 증시 정리`, 시간표가 `다음 주 경제 일정` 이고, 날짜와 코너 이름은 책에 적힌다 |
+| `render.json` | `{ "lesson": 3, "coverMs": 46700 }`. 이 영상에 박힌 교시 번호(게시 때 확정 번호와 다르면 다시 렌더한다)와, 프로필 표지로 쓸 장면(밀리초) |
 | `audio/*.wav` | 장면별 음성 캐시 (F2 내부) |
 | `publish.json` | F3 내부 기록: `{ "videoUrl", "videoSha1", "checked": { "containerId", "at" }, "posted": { "mediaId", "permalink", "postedAt" } }` |
 
@@ -165,6 +165,7 @@
 
 - 손으로 고치지 않는다. `schedule` 이 넣고 커밋·push 하며, Actions 가 게시 뒤 `posted` 로 바꿔 커밋한다.
 - 로컬 `post` 로 바로 올린 영상도 `date` = 게시한 날, `status: "posted"` 로 들어간다. 그래서 이 파일이 교시 번호의 정본이다.
+- `coverMs`: 프로필 표지로 쓸 장면(밀리초). 영상 맨 끝에 있는 표지의 한가운데다. 게시할 때 `thumb_offset` 으로 넘긴다. 없으면(2026-12-27 까지의 영상) 첫 프레임이 표지다.
 - `series`: 조례(`morning`)·종례(`closing`)·총정리(`week`)·시간표(`plan`)면 있다. 이때 `lesson` 은 0 이고 교시 번호와 날짜 순서 검사에 들어가지 않는다.
 - 게시 시각: 조례는 대조 통과나 승인 직후(정오 전까지만), 총정리는 토요일 12:07, 종례와 시간표는 그날 18:07, 수업은 20:07 KST 쯤. 정본은 `src/features/publish/queue.ts` 의 `POST_AT` 한 곳이다. `publish-due` 는 언제 돌려도 올릴 시각이 된 것만 올린다.
 - 제시각에 부르는 것은 `produce.yml` 이다: 예약한 뒤 올릴 시각까지 90분 안이면 기다렸다가 `publish` 를 실행한다 (`npm run release-made`). `publish.yml` 의 예약(12:07~23:07 KST, 한 시간마다)은 놓친 것을 줍는 용도다. GitHub 의 예약 실행은 몇 시간씩 늦기도 한다.
