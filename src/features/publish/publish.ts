@@ -18,8 +18,19 @@ export type Posted = { mediaId: string; permalink: string; postedAt: string };
 /** 올릴 것. coverMs 는 프로필 표지로 쓸 장면(밀리초) */
 export type Upload = { videoUrl: string; caption: string; coverMs?: number };
 
-/** 컨테이너를 만들고 FINISHED 가 될 때까지 기다린다. 게시는 하지 않는다. */
+/** 컨테이너를 만들고 FINISHED 가 될 때까지 기다린다. 게시는 하지 않는다. 표지 지정 때문에 영상이 못 올라가는 일은 없게 한다. */
 export async function prepareContainer(deps: Deps, input: Upload): Promise<string> {
+  if (input.coverMs === undefined) return buildContainer(deps, input);
+  try {
+    return await buildContainer(deps, input);
+  } catch (err) {
+    deps.log(`⚠ 표지를 지정한 컨테이너가 실패했습니다: ${err instanceof Error ? err.message : String(err)}`);
+    deps.log('  표지 지정을 빼고 한 번 더 만듭니다. 프로필에는 첫 장면이 보입니다.');
+    return buildContainer(deps, { videoUrl: input.videoUrl, caption: input.caption });
+  }
+}
+
+async function buildContainer(deps: Deps, input: Upload): Promise<string> {
   const containerId = await deps.ig.createReel(input.videoUrl, input.caption, input.coverMs);
   deps.log(`· 컨테이너 ${containerId} 생성, 처리 대기 (1분 간격, 최대 ${POLL.tries}분)`);
   for (let i = 1; i <= POLL.tries; i += 1) {

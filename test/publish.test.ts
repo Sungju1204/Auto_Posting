@@ -77,6 +77,23 @@ describe('예약 게시 (publish-due)', () => {
     expect(ig.covers).toEqual([undefined, 46700]);
   });
 
+  it('표지 지정이 실패해도 표지 없이 한 번 더 만들어 한 번만 올린다', async () => {
+    writeQueue(file, upsertEntry([], { id: 'reel-cover', lesson: 1, date: '2026-12-27', videoUrl: 'https://res.cloudinary.com/x/reel-cover.mp4', caption: '표지', coverMs: 46700 }));
+    ig.statuses = ['ERROR', 'FINISHED'];
+    logs.length = 0;
+    expect(await publishDue(deps, file, '2026-12-27', NIGHT)).toEqual({ posted: 1, skipped: 0 });
+    expect(ig.covers).toEqual([46700, undefined]);
+    expect(ig.published).toEqual(['c2']);
+    expect(logs.join('\n')).toContain('⚠ 표지를 지정한 컨테이너가 실패했습니다');
+  });
+
+  it('표지 없이도 실패하면 게시하지 않고 이유를 던진다', async () => {
+    writeQueue(file, upsertEntry([], { id: 'reel-cover', lesson: 1, date: '2026-12-27', videoUrl: 'https://res.cloudinary.com/x/reel-cover.mp4', caption: '표지', coverMs: 46700 }));
+    ig.statuses = ['ERROR', 'ERROR'];
+    await expect(publishDue(deps, file, '2026-12-27', NIGHT)).rejects.toThrow('ERROR');
+    expect(ig.published).toEqual([]);
+  });
+
   it('같은 날 두 번 돌려도 한 번만 게시한다', async () => {
     await publishDue(deps, file, '2026-12-27', NIGHT);
     expect(await publishDue(deps, file, '2026-12-27', NIGHT)).toEqual({ posted: 0, skipped: 1 });
