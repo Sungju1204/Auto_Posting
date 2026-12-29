@@ -53,13 +53,21 @@ function overflowWatch() {
   };
 }
 
+/** 예약 작업의 환경에서는 Remotion 이 Chrome 을 내려받지 못한다. 이미 깔린 것이 있으면 그것을 쓰고, 없으면(null) Remotion 이 받는다. */
+function installedBrowser(): string | null {
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  const file = root ? path.join(root, 'chromium_headless_shell') : '';
+  return file && existsSync(file) ? file : null;
+}
+
 /** 모든 장면을 그림 한 장으로 뽑는다 → out/<id>/look.png. 넘친 글자가 있으면 그림을 남긴 뒤 멈춘다. */
 export async function renderLook(dir: string, props: ReelProps): Promise<string> {
   const serveUrl = await bundle({ entryPoint: ENTRY, publicDir: stagePublic(dir) });
-  const composition = await selectComposition({ serveUrl, id: 'Look', inputProps: props });
+  const browserExecutable = installedBrowser();
+  const composition = await selectComposition({ serveUrl, id: 'Look', inputProps: props, browserExecutable });
   const output = path.join(dir, 'look.png');
   const watch = overflowWatch();
-  await renderStill({ composition, serveUrl, inputProps: props, output, overwrite: true, onBrowserLog: watch.onBrowserLog });
+  await renderStill({ composition, serveUrl, inputProps: props, output, overwrite: true, browserExecutable, onBrowserLog: watch.onBrowserLog });
   console.log(`✔ 장면 그림: ${path.relative(process.cwd(), output)}`);
   watch.assertNone();
   return output;
