@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-29",
+  "sources": [
+    "https://solgit.shinhan.com/sc26120259.html",
+    "https://kbthink.com/stock/dividend.html?gf=false",
+    "https://www.fnnews.com/news/202612200853488314",
+    "https://www.hankyung.com/article/2026121752396",
+    "https://www.fsc.go.kr/po010101/79358",
+    "https://www.etoday.co.kr/news/view/2664649",
+    "https://news.bizwatch.co.kr/article/market/2026/12/24/0016",
+    "https://kbthink.com/stock/income-tax.html"
+  ],
+  "concept": "배당은 회사가 번 돈의 일부를 주주에게 나눠 주는 돈. 배당금에서 세금 15.4%를 먼저 떼어 10만 원이면 84,600원이 들어온다. 12월 31일이 배당기준일인 회사는 28일까지 산 사람이 연말 배당 대상이고, 기준일을 이듬해로 옮긴 회사도 많다",
+  "coverTitle": [
+    "배당 10만 원",
+    "다 들어올까?"
+  ],
+  "mood": "curious",
+  "hook": "통장에 찍히는 건 *84,600원*!",
+  "scenes": [
+    {
+      "type": "number",
+      "narration": "세금을 먼저 떼고 주거든요. 10만 원에서 *15.4퍼센트*가 빠져요.",
+      "headline": "10만 원에서 떼는 세금",
+      "mood": "worry",
+      "value": "15.4%"
+    },
+    {
+      "type": "bigText",
+      "narration": "배당은 회사가 번 돈을, 주식 가진 사람에게 나눠 주는 거예요. 그래서 받을 사람 *명단*을 적어요.",
+      "headline": "회사가 번 돈 나누기\n받을 사람 명단이 있다",
+      "mood": "smile",
+      "art": "dividend-share"
+    },
+    {
+      "type": "compare",
+      "narration": "12월 말에 적는 회사라면, 28일에 산 사람은 *받고*, 29일에 산 사람은 *못* 받아요.",
+      "headline": "12월 말에 명단을 적는 회사",
+      "mood": "compare",
+      "left": {
+        "label": "28일에 산 사람",
+        "text": "받아요",
+        "art": "payday"
+      },
+      "right": {
+        "label": "29일에 산 사람",
+        "text": "못 받아요",
+        "art": "payday-empty"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "벌써 늦었을까요? *새해*에 명단을 적는 회사도 많아요. 날짜는 회사 공시에 나와요.",
+      "headline": "새해에 적는 회사도 많다\n날짜는 회사 공시에서",
+      "mood": "curious",
+      "art": "calendar-search"
+    },
+    {
+      "type": "bigText",
+      "narration": "그런데 공짜는 아니에요. 받을 권리가 사라지는 날엔, *주가*가 배당금만큼 내려갈 수 있어요.",
+      "headline": "공짜는 아니에요\n주가가 내려갈 수 있다",
+      "mood": "worry",
+      "art": "price-step-down"
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, 배당이 궁금할 때 꺼내 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "배당 10만 원 → 84,600원",
+        "12월 말 명단 → 28일까지",
+        "명단 날짜는 회사 공시 확인"
+      ]
+    }
+  ],
+  "caption": "배당금은 회사가 번 돈의 일부를 주식 가진 사람들에게 나눠 주는 돈이에요. 보통 세금 15.4%를 먼저 떼고 들어와요.\n\n배당금 100,000원\n세금 15,400원\n통장에 들어오는 돈 84,600원\n\n받을 사람 명단을 정하는 날을 배당기준일이라고 해요.\n12월 31일이 기준일인 회사라면\n12월 28일까지 산 사람: 29일에 팔아도 받을 수 있어요\n12월 29일부터 산 사람: 이번 연말 배당은 못 받아요\n주식은 사고 이틀 뒤(거래일 기준)에 결제가 끝나서, 28일에 사야 올해 마지막 거래일인 30일에 내 주식이 돼요.\n\n기준일을 새해로 옮긴 회사도 많아요. 지난해 코스피 결산배당금은 금액으로 68%가 이듬해 기준일이었어요. 궁금한 회사의 날짜는 전자공시시스템(DART)에서 확인하세요.\n\n꼭 알아 둘 것\n1. 배당을 안 주는 회사도 있어요\n2. 배당받을 권리가 사라지는 날(배당락일)에는 주가가 내려갈 수 있어요. 배당금보다 더 떨어지면 손해예요\n\n* 국내에 사는 개인이 일반 계좌로 받는 국내 주식의 현금 배당 기준이에요. 이자와 배당을 합쳐 1년에 2,000만 원을 넘으면 세금 계산이 달라질 수 있어요.\n* 2026년 12월에 확인했어요. 투자 권유가 아닌 공부 기록이에요.",
+  "hashtags": [
+    "#금융새내기",
+    "#배당",
+    "#배당금",
+    "#배당기준일",
+    "#주식공부",
+    "#재테크초보",
+    "#금융공부"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "국내 주식 배당금에서 세금 15.4%(15.4퍼센트, 소득세 14% + 지방소득세 1.4%)를 먼저 뗀다",
+      "url": "https://kbthink.com/stock/income-tax.html"
+    },
+    {
+      "fact": "배당소득 원천징수 세율 14% (지방소득세 별도)",
+      "url": "https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7703"
+    },
+    {
+      "fact": "배당 10만 원(100,000원)이면 세금 15,400원, 들어오는 돈 84,600원 (세율로 다시 계산함)",
+      "url": "https://kbthink.com/stock/income-tax.html"
+    },
+    {
+      "fact": "이자와 배당을 합쳐 1년 2,000만 원을 넘으면 금융소득종합과세 대상",
+      "url": "https://kbthink.com/stock/income-tax.html"
+    },
+    {
+      "fact": "배당은 회사가 번 돈의 일부를 주식 가진 사람에게 나눠 주는 것",
+      "url": "https://kbthink.com/stock/income-tax.html"
+    },
+    {
+      "fact": "배당기준일에 주주명부에 올라 있어야 배당을 받는다",
+      "url": "https://www.etoday.co.kr/news/view/2664649"
+    },
+    {
+      "fact": "12월 31일이 기준일인 회사는 28일까지 산 사람이 받고, 29일부터 산 사람은 못 받는다",
+      "url": "https://www.etoday.co.kr/news/view/2664649"
+    },
+    {
+      "fact": "12월 28일까지 사야 연말 배당 대상, 29일이 배당락일",
+      "url": "https://news.bizwatch.co.kr/article/market/2026/12/17/0004"
+    },
+    {
+      "fact": "28일까지 산 사람은 29일에 팔아도 받을 수 있다",
+      "url": "https://www.etoday.co.kr/news/view/2664649"
+    },
+    {
+      "fact": "거래일로 이틀 뒤 결제. 28일에 사면 올해 마지막 거래일인 30일에 결제",
+      "url": "https://www.etoday.co.kr/news/view/2664649"
+    },
+    {
+      "fact": "기준일을 새해로 옮긴 회사도 많다 (기업 수로 51%)",
+      "url": "https://news.bizwatch.co.kr/article/market/2026/12/24/0016"
+    },
+    {
+      "fact": "지난해 코스피 결산배당금은 금액으로 68%가 이듬해 기준일",
+      "url": "https://news.bizwatch.co.kr/article/market/2026/12/24/0016"
+    },
+    {
+      "fact": "지난해 코스피 결산배당금은 금액으로 68%가 이듬해 기준일",
+      "url": "https://file.alphasquare.co.kr/media/pdfs/market-report/%EC%97%B0%EB%A7%9020261216%EB%8C%80%EC%8B%A0%EC%A6%9D%EA%B6%8C.pdf"
+    },
+    {
+      "fact": "배당기준일은 회사 공시(DART)에서 확인",
+      "url": "https://etfshopping.com/guide/ex-dividend-date"
+    },
+    {
+      "fact": "배당락일은 배당받을 권리가 사라지는 날이고, 주가가 배당금만큼 내려갈 수 있다",
+      "url": "https://etfshopping.com/guide/ex-dividend-date"
+    },
+    {
+      "fact": "배당금보다 주가가 더 떨어지면 손해",
+      "url": "https://www.etoday.co.kr/news/view/2664649"
+    },
+    {
+      "fact": "현금배당을 하지 않는 회사도 있다 (797개사 중 569개사, 71%가 현금배당. 검색 결과의 기사 제목으로 확인)",
+      "url": "https://www.sedaily.com/article/20051811"
+    }
+  ]
+}
