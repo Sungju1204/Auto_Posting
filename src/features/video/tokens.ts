@@ -1,7 +1,10 @@
 // 색·글꼴·간격·안전 영역을 여기 한 곳에 모은다. 화면 코드에는 숫자를 직접 쓰지 않는다.
 export const VIDEO = { width: 1080, height: 1920, fps: 30 } as const;
 
-/** 인스타그램 UI 에 가리는 곳: 위 250px, 아래 400px. 중요한 글자는 이 사이에만 둔다. */
+/**
+ * 인스타그램 UI 에 가리는 곳: 위 250px, 아래 400px. 중요한 글자는 이 사이에만 둔다.
+ * 긴 휴대폰에서는 릴스가 화면을 채우느라 양옆도 잘린다 (아이폰 16 프로에서 한쪽에 52px, 2026-12-29 캡처로 잼). side 안쪽만 쓴다.
+ */
 export const SAFE = {
   top: 250,
   bottom: 400,
@@ -29,16 +32,16 @@ export const FONT = {
 } as const;
 
 /** 본문 캐릭터: 책상 위 왼쪽에 앉는다. 400x450 좌표계를 이 배율로 줄인다. */
-export const MASCOT = { scale: 0.62, x: 42 } as const;
+export const MASCOT = { scale: 0.62, x: 72 } as const;
 /**
  * 단어 자막 말풍선: 캐릭터 오른쪽, 책상 바로 위 한 줄. limit 은 한 줄에 들어갈 글자 폭(글자 크기 1 기준).
  * 가장 긴 줄도 x 960 을 넘지 않는다. 화면 오른쪽 아래 120px 은 좋아요·댓글 버튼 자리다.
  */
-export const BUBBLE = { left: 316, bottom: 1474, size: 68, limit: 8.6, bg: '#FFFFFF' } as const;
+export const BUBBLE = { left: 346, bottom: 1474, size: 68, limit: 8.6, bg: '#FFFFFF' } as const;
 /** 여는 화면에서 훅 대사가 나오는 말풍선: 큰 캐릭터 왼쪽, 책 위. 두 줄까지 */
 export const COVER_BUBBLE = { right: 566, bottom: 1300, size: 58, limit: 6.75, rows: 2 } as const;
 /** 여는 화면: 이름표(tab 높이)와 표지 제목을 채우는 자리(top~bottom), 가장 큰 글자, 줄이 박히는 간격(프레임) */
-export const OPENING = { top: 258, bottom: 1064, tab: 108, width: 930, maxSize: 330, lineHeight: 1, beat: 5 } as const;
+export const OPENING = { top: 258, bottom: 1064, tab: 108, width: 880, maxSize: 330, lineHeight: 1, beat: 5 } as const;
 /** 지금 말하는 단어 색, 강조 단어에 긋는 형광펜 */
 export const CAPTION = { now: '#3B6D11', marker: '#FFD75E' } as const;
 /** 화면에서 한 곳을 짚을 때 치는 동그라미·밑줄 */

@@ -131,6 +131,7 @@ export const Captions: React.FC<{ words: CaptionWord[]; side: 'left' | 'right'; 
         ))}
       </div>
       <div
+        data-bubble
         style={{
           ...bubble,
           position: 'absolute',

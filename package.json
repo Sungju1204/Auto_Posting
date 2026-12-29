@@ -8,6 +8,7 @@
   },
   "scripts": {
     "auto": "tsx src/cli.ts auto",
+    "look": "tsx src/cli.ts look",
     "make": "tsx src/cli.ts make",
     "check": "tsx src/cli.ts check",
     "post": "tsx src/cli.ts post",

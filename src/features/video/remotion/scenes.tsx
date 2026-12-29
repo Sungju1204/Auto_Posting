@@ -17,9 +17,16 @@ export function juaWidth(text: string): number {
   return [...text].reduce((sum, ch) => sum + (/[가-힣]/.test(ch) ? 0.85 : /[A-Z%]/.test(ch) ? 0.72 : /[ .,:!]/.test(ch) ? 0.3 : 0.6), 0);
 }
 
+/** maxLines 줄로 놓을 때 가장 긴 줄의 폭. 줄은 띄어쓰기에서만 바뀐다 (133,580원 은 나뉘지 않는다). */
+function longestLine(words: string[], maxLines: number): number {
+  const whole = juaWidth(words.join(' '));
+  if (maxLines <= 1) return whole;
+  return Math.min(whole, ...words.slice(1).map((_, i) => Math.max(juaWidth(words.slice(0, i + 1).join(' ')), longestLine(words.slice(i + 1), maxLines - 1))));
+}
+
 /** maxLines 줄 안에 들어가도록 글자 크기를 줄인다. */
 export function fitSize(text: string, base: number, maxLines: number, width = WIDTH): number {
-  const need = juaWidth(text) / maxLines;
+  const need = longestLine(text.trim().split(/\s+/), maxLines);
   return Math.floor(Math.min(base, width / Math.max(need, 1) / 1.08));
 }
 

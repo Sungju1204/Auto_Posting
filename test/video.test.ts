@@ -7,8 +7,8 @@ import { ensureLessonWith, planScenes } from '../src/features/video/plan.ts';
 import { coverText, themeOf, THEMES } from '../src/features/video/remotion/BrandCover.tsx';
 import { cueFrame, numberFrame, phrases, shown } from '../src/features/video/remotion/captions.tsx';
 import { posterLines, posterSizes } from '../src/features/video/remotion/Opening.tsx';
-import { coverMs, totalFrames } from '../src/features/video/remotion/props.ts';
-import { juaWidth, rollValue } from '../src/features/video/remotion/scenes.tsx';
+import { coverMs, settledFrames, totalFrames } from '../src/features/video/remotion/props.ts';
+import { fitSize, juaWidth, rollValue } from '../src/features/video/remotion/scenes.tsx';
 import { splitWords } from '../src/features/video/timing.ts';
 import { BUBBLE, OPENING, OUTRO_FRAMES } from '../src/features/video/tokens.ts';
 
@@ -149,5 +149,18 @@ describe('금융새내기 표지', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('글자 넘침', () => {
+  it('띄어쓰기가 없는 긴 숫자는 한 줄에 들어가게 줄인다 (2026-12-29 종례의 133,580원)', () => {
+    expect(fitSize('133,580원', 128, 2, 434) * juaWidth('133,580원')).toBeLessThanOrEqual(434);
+    expect(fitSize('+5천억 넘게', 128, 2, 434)).toBeGreaterThan(fitSize('+5천억넘게', 128, 2, 434)); // 나눌 수 있으면 크게 둔다
+    expect(fitSize('15%', 128, 2, 434)).toBe(128);
+  });
+
+  it('장면마다 내용이 빠지기 전의 한 프레임을 본다', () => {
+    const scenes = [{ type: 'cover', durationInFrames: 87 }, { type: 'compare', durationInFrames: 200 }] as unknown as Parameters<typeof settledFrames>[0];
+    expect(settledFrames(scenes)).toEqual([{ at: 86, name: '여는 화면' }, { at: 280, name: '장면 1 compare' }]);
   });
 });

@@ -1,6 +1,7 @@
 import { loadFont } from '@remotion/fonts';
 import { cancelRender, Composition, continueRender, delayRender, staticFile } from 'remotion';
 import { previewProps, totalFrames, type ReelProps } from './props.ts';
+import { Look, lookMetadata } from './Look.tsx';
 import { Reel } from './Reel.tsx';
 import { FONT, VIDEO } from '../tokens.ts';
 
@@ -11,16 +12,19 @@ Promise.all(FONT.files.map(({ family, file, weight }) => loadFont({ family, url:
   .catch((err: unknown) => cancelRender(err));
 
 export const RemotionRoot = () => (
-  <Composition
-    id="Reel"
-    component={Reel}
-    width={VIDEO.width}
-    height={VIDEO.height}
-    fps={VIDEO.fps}
-    durationInFrames={1}
-    defaultProps={previewProps}
-    calculateMetadata={({ props }: { props: ReelProps }) => ({
-      durationInFrames: totalFrames(props.scenes),
-    })}
-  />
+  <>
+    <Composition
+      id="Reel"
+      component={Reel}
+      width={VIDEO.width}
+      height={VIDEO.height}
+      fps={VIDEO.fps}
+      durationInFrames={1}
+      defaultProps={previewProps}
+      calculateMetadata={({ props }: { props: ReelProps }) => ({
+        durationInFrames: totalFrames(props.scenes),
+      })}
+    />
+    <Composition id="Look" component={Look} width={VIDEO.width} height={VIDEO.height} fps={VIDEO.fps} durationInFrames={1} defaultProps={previewProps} calculateMetadata={lookMetadata} />
+  </>
 );

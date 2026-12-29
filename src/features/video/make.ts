@@ -5,8 +5,8 @@ import { idFromConcept, ID_PATTERN, kstDate, QUEUE_FILE, readJson, reelDir, User
 import { entryLabel, lessonFor, readQueue } from '../publish/queue.ts';
 import { composeCaption, ensureScript, parseHandScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
 import { assertArt } from './art.ts';
-import { coverMs, scenesOf, totalFrames, type ReelProps } from './remotion/props.ts';
-import { findBgm, renderReel } from './render.ts';
+import { coverMs, scenesOf, silentScenes, totalFrames, type ReelProps } from './remotion/props.ts';
+import { findBgm, renderLook, renderReel } from './render.ts';
 import { analyzeSpeech, ensureLessonWith, planScenes } from './plan.ts';
 import { spoken } from './timing.ts';
 import { VIDEO } from './tokens.ts';
@@ -28,6 +28,22 @@ export function resolveTarget(arg: string): { id: string; concept: string } {
   return { id: idFromConcept(value), concept: value };
 }
 
+/** 영상에 박을 교시 번호와 이름표. 번호를 주지 않으면 미리 보기 번호를 쓴다 */
+function numbering(script: Script, lesson?: number): { lesson: number; label: string } {
+  const number = script.series ? 0 : (lesson ?? lessonFor(readQueue(QUEUE_FILE), script.id));
+  return { lesson: number, label: entryLabel({ lesson: number, series: script.series, date: script.day ?? script.date ?? kstDate() }) };
+}
+
+/** 올리기 전에 눈으로 보는 그림: 음성과 영상 없이 모든 장면을 한 장에 → out/<id>/look.png */
+export async function lookAt(arg: string): Promise<string> {
+  const { id, concept } = resolveTarget(arg);
+  const dir = reelDir(id);
+  mkdirSync(dir, { recursive: true });
+  const script = await ensureScript(id, concept, dir);
+  assertArt(script);
+  return renderLook(dir, { ...numbering(script), series: script.series, scenes: silentScenes(script) });
+}
+
 /**
  * lesson 을 주지 않으면 미리 보기 번호(큐에 있으면 그 번호, 없으면 다음 번호)로 만든다.
  * 실제 번호는 post·schedule 이 확정하고, 다르면 ensureLesson 이 다시 렌더한다.
@@ -37,8 +53,7 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
   const dir = reelDir(id);
   mkdirSync(dir, { recursive: true });
   const script = await ensureScript(id, concept, dir);
-  const number = script.series ? 0 : (lesson ?? lessonFor(readQueue(QUEUE_FILE), id));
-  const label = entryLabel({ lesson: number, series: script.series, date: script.day ?? script.date ?? kstDate() });
+  const { lesson: number, label } = numbering(script, lesson);
   console.log(`▶ ${id}  ${label}  (${concept})`);
   printChecks(script);
   assertArt(script);

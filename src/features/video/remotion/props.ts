@@ -2,7 +2,7 @@
 import { mockScript } from '../../script/mock.ts';
 import type { Scene, Script, Series } from '../../script/schema.ts';
 import { splitWords, syllables, type Word } from '../timing.ts';
-import { LEAD_FRAMES, OUTRO_FRAMES, SCENE_TAIL_FRAMES, VIDEO } from '../tokens.ts';
+import { LEAD_FRAMES, OUTRO_FRAMES, SCENE_OUT_FRAMES, SCENE_TAIL_FRAMES, VIDEO } from '../tokens.ts';
 
 /** 첫 장면: 여는 화면. 표지 제목이 크게 박히고 훅 대사가 나간다. 같은 제목의 표지는 영상 맨 끝에 나온다. */
 export type CoverScene = { type: 'cover'; narration: string; title: string[]; mood: Script['mood'] };
@@ -43,6 +43,15 @@ export const totalFrames = (scenes: ReelScene[]): number => scenes.reduce((n, s)
 /** 인스타그램 표지로 쓸 장면(밀리초): 맨 끝 표지의 한가운데 */
 export const coverMs = (scenes: ReelScene[]): number => Math.round(((totalFrames(scenes) - OUTRO_FRAMES / 2) / VIDEO.fps) * 1000);
 
+/** 장면마다 내용이 다 나온 프레임. 화면 검사와 look 이 이 순간을 본다 */
+export function settledFrames(scenes: ReelScene[]): Array<{ at: number; name: string }> {
+  let start = 0;
+  return scenes.map((scene, i) => {
+    start += scene.durationInFrames;
+    return { at: start - (scene.type === 'cover' ? 1 : SCENE_OUT_FRAMES + 1), name: scene.type === 'cover' ? '여는 화면' : `장면 ${i} ${scene.type}` };
+  });
+}
+
 export function scenesOf(script: Script): Array<Scene | CoverScene> {
   return [{ type: 'cover', narration: script.hook, title: script.coverTitle, mood: script.mood }, ...script.scenes];
 }
@@ -59,12 +68,13 @@ function evenWords(narration: string, lead: number, frames: number): CaptionWord
   });
 }
 
-/** Studio 미리보기용: 목 대본, 1교시, 장면마다 5초, 무음 */
-export const previewProps: ReelProps = {
-  lesson: 1,
-  scenes: scenesOf(mockScript).map((s) => {
+/** 음성 없이 장면마다 5초. Studio 미리보기와 look 이 쓴다 */
+export const silentScenes = (script: Script): ReelScene[] =>
+  scenesOf(script).map((s) => {
     const durationInFrames = 5 * VIDEO.fps;
     const lead = LEAD_FRAMES.scene;
     return { ...s, durationInFrames, lead, mouth: [], words: evenWords(s.narration, lead, durationInFrames - lead - SCENE_TAIL_FRAMES) };
-  }),
-};
+  });
+
+/** Studio 미리보기용: 목 대본, 1교시 */
+export const previewProps: ReelProps = { lesson: 1, scenes: silentScenes(mockScript) };

@@ -5,7 +5,8 @@ import { AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFram
 import { BrandCover, coverOutfit, coverText, Mascot, SERIES_THEMES, THEMES, type Outfit, type Theme } from './BrandCover.tsx';
 import { Captions, numberFrame } from './captions.tsx';
 import { Opening } from './Opening.tsx';
-import { totalFrames, type ReelProps, type ReelScene } from './props.ts';
+import { LayoutCheck } from './LayoutCheck.tsx';
+import { settledFrames, totalFrames, type ReelProps, type ReelScene } from './props.ts';
 import { BigTextView, BoardView, Classroom, CoinsView, CompareView, FlowView, ListView, liveAt, NumberView, RecapView, Sfx } from './scenes.tsx';
 import { BGM_OUT_FRAMES, BGM_VOLUME, BUBBLE, COVER_BUBBLE, COVER_OUT_FRAMES, DESK_Y, MASCOT, OUTRO_FRAMES, SCENE_OUT_FRAMES, themeOf, VIDEO } from '../tokens.ts';
 
@@ -123,6 +124,7 @@ export const Reel: React.FC<ReelProps> = ({ lesson, label, series, scenes, bgm }
         ) : null,
       )}
       {bgm ? <Audio src={staticFile(bgm)} volume={(f) => interpolate(f, [end - BGM_OUT_FRAMES, end], [BGM_VOLUME, 0], clamp)} loop loopVolumeCurveBehavior="extend" /> : null}
+      <LayoutCheck marks={settledFrames(scenes)} />
     </AbsoluteFill>
   );
 };
