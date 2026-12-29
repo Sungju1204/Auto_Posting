@@ -86,6 +86,7 @@
 
 ```bash
 npm install                          # 처음 한 번
+npm run look -- <id>                 # 모든 장면을 그림 한 장으로 본다 → out/<id>/look.png (영상은 안 만든다)
 npm run make -- "콘셉트"              # 영상만 만든다 → out/<id>/
 npm run check -- <id>                # 업로드·컨테이너까지만 (게시 안 함)
 npm run post -- <id>                 # 실제 게시
