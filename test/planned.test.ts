@@ -41,8 +41,11 @@ describe.each(files)('content/scripts/%s', (file) => {
   it('파일 이름이 종류와 날짜에 맞다', () => {
     // 해가 바뀌어도 이름이 겹치지 않게 연도를 넣는다. 처음 두 편(12/24)만 MMDD 다
     const day = (script.day ?? script.date)?.slice(2).replaceAll('-', '');
-    if (script.series) expect(script.id).toBe(`${SERIES_FILE[script.series]}-${day === '261224' ? '1224' : day}`);
-    else expect(script.id).toMatch(/^ep\d{2,}$/);
+    if (script.series) {
+      const planned = `${SERIES_FILE[script.series]}-${day === '261224' ? '1224' : day}`;
+      // 잘못 올라간 영상을 지우고 다시 올릴 때만 원래 이름 뒤에 b 를 붙인다
+      expect(files.includes(`${planned}.json`) ? [planned, `${planned}b`] : [planned]).toContain(script.id);
+    } else expect(script.id).toMatch(/^ep\d{2,}$/);
     expect(script.date).toBeDefined();
     expect(script.sources?.length ?? 0).toBeGreaterThanOrEqual(script.series ? 3 : 1);
   });
