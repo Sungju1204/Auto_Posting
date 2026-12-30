@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-30",
+  "sources": [
+    "https://kbthink.com/savings/basics/simple-compound-interest.html",
+    "https://kbthink.com/savings/basics/term-deposit.html",
+    "https://www.tossbank.com/articles/simple-compound-interest",
+    "https://kbthink.com/saving-guide/term-deposit-reinvestment.html",
+    "https://kbthink.com/tax/guide/tax-financial-income.html"
+  ],
+  "concept": "단리와 복리의 차이. 1,000만 원, 연 4%, 세금 떼기 전, 1년마다 이자가 붙는 기준으로 10년 이자는 단리 400만 원, 복리 480만 원이고, 30년이면 차이가 1,043만 원으로 벌어진다",
+  "coverTitle": [
+    "내 예금 이자",
+    "왜 안 불어나?"
+  ],
+  "mood": "curious",
+  "hook": "정기예금은 대부분, *이자에 이자*가 안 붙어요!",
+  "scenes": [
+    {
+      "type": "compare",
+      "narration": "처음 맡긴 돈에만 이자가 붙는 *단리*라서요. 복리는 *이자에도* 이자가 붙어요.",
+      "headline": "이자가 붙는 곳이 달라요",
+      "mood": "smile",
+      "left": {
+        "label": "단리",
+        "text": "원금에만",
+        "art": "interest-flat"
+      },
+      "right": {
+        "label": "복리",
+        "text": "이자에도",
+        "art": "interest-grow"
+      }
+    },
+    {
+      "type": "compare",
+      "narration": "1,000만 원을 10년 맡기면, 단리 이자는 *400만 원*, 복리 이자는 *480만 원*이에요.",
+      "headline": "1,000만 원, 연 4%, 10년",
+      "mood": "compare",
+      "left": {
+        "label": "단리",
+        "text": "400만 원",
+        "art": "coins-ten"
+      },
+      "right": {
+        "label": "복리",
+        "text": "480만 원",
+        "art": "coins-twelve"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "10년에 80만 원 차이예요. 그럼 30년을 맡기면, *얼마나* 벌어질까요?",
+      "headline": "10년에 80만 원 차이\n30년이면 얼마나?",
+      "mood": "curious",
+      "art": "calendar",
+      "hold": 0.6
+    },
+    {
+      "type": "coins",
+      "narration": "뒤로 갈수록 확 벌어져서, 30년이면 복리 이자가 *1,043만 원* 더 많아요.",
+      "headline": "30년, 복리가 더 받는 이자",
+      "value": "+1,043만 원",
+      "towers": [
+        1,
+        2,
+        4,
+        7,
+        10
+      ],
+      "ends": [
+        "10년",
+        "30년"
+      ],
+      "note": "동전 1개 = 약 100만 원, 연 4%, 세금 전"
+    },
+    {
+      "type": "bigText",
+      "narration": "만기가 되면 *원금과 이자*를 합쳐서 다시 맡겨 보세요. 그러면 복리처럼 불어나요.",
+      "headline": "만기에 원금과 이자를\n합쳐서 다시 맡기기",
+      "mood": "smile",
+      "art": "calendar-to-bundle"
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, 예금 만기 날에 꺼내 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "10년: 복리가 +80만 원",
+        "30년: 복리가 +1,043만 원",
+        "만기엔 원금+이자 다시"
+      ]
+    }
+  ],
+  "caption": "정기예금은 대부분 단리예요. 처음 맡긴 원금에만 이자가 붙어요. 복리는 이자에도 이자가 붙고요.\n\n1,000만 원을 연 4%로 맡긴다면 이자는\n10년: 단리 400만 원, 복리 480만 원 (80만 원 차이)\n30년: 단리 1,200만 원, 복리 2,243만 원 (1,043만 원 차이)\n\n단리 예금도 만기에 원금과 이자를 함께 다시 맡기면 이자에도 이자가 붙어요. 은행에 따라 가입할 때 '자동재예치(원금+이자)'를 고를 수도 있어요.\n\n꼭 알아 둘 것\n1. 다시 맡길 때 금리는 그때의 금리로 바뀌어요\n2. 이자를 받을 때 보통 세금 15.4%를 떼기 때문에 실제로 불어나는 돈은 이보다 적어요\n\n* 1년마다 이자가 붙고 금리가 내내 4%라고 가정한 예시예요. 세금 떼기 전이고, 만 원 아래는 버렸어요.\n* 2026년 12월에 확인했어요. 투자 권유가 아닌 공부 기록이에요.",
+  "hashtags": [
+    "#금융새내기",
+    "#단리복리",
+    "#복리",
+    "#예금이자",
+    "#재테크초보",
+    "#금융공부",
+    "#사회초년생"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "정기예금은 대부분 단리라서 이자에 이자가 안 붙는다",
+      "url": "https://www.tossbank.com/articles/simple-compound-interest"
+    },
+    {
+      "fact": "정기예금은 대부분 단리이고 원금에만 이자가 붙는다",
+      "url": "https://kbthink.com/savings/basics/term-deposit.html"
+    },
+    {
+      "fact": "단리는 처음 맡긴 원금에만, 복리는 이자에도 이자가 붙는다",
+      "url": "https://www.tossbank.com/articles/simple-compound-interest"
+    },
+    {
+      "fact": "1,000만 원, 연 4%, 10년, 세금 전: 단리 이자 400만 원, 복리 이자 480만 원 (4,802,442원), 차이 80만 원 (802,442원) (다시 계산함)",
+      "url": "https://www.tossbank.com/articles/simple-compound-interest"
+    },
+    {
+      "fact": "1,000만 원, 연 4%, 30년, 세금 전: 단리 이자 1,200만 원, 복리 이자 2,243만 원 (22,433,975원), 차이 1,043만 원 (10,433,975원) (다시 계산함)",
+      "url": "https://www.tossbank.com/articles/simple-compound-interest"
+    },
+    {
+      "fact": "10·15·20·25·30년 차이는 80만·201만·391만·666만·1,043만 원, 동전 1개 = 약 100만 원이면 1·2·4·7·10개 (다시 계산함)",
+      "url": "https://www.tossbank.com/articles/simple-compound-interest"
+    },
+    {
+      "fact": "만기에 원금과 이자를 합쳐 다시 맡기면 복리처럼 불어난다",
+      "url": "https://kbthink.com/saving-guide/term-deposit-reinvestment.html"
+    },
+    {
+      "fact": "가입할 때 자동재예치(원금+이자)를 고를 수 있는 은행이 있다",
+      "url": "https://kbthink.com/saving-guide/term-deposit-reinvestment.html"
+    },
+    {
+      "fact": "다시 맡길 때 금리는 그때의 금리로 바뀐다",
+      "url": "https://kbthink.com/saving-guide/term-deposit-reinvestment.html"
+    },
+    {
+      "fact": "이자에서 보통 세금 15.4%를 뗀다 (소득세 14% + 지방소득세 1.4%)",
+      "url": "https://kbthink.com/savings/basics/term-deposit.html"
+    },
+    {
+      "fact": "이자에서 보통 세금 15.4%를 뗀다",
+      "url": "https://kbthink.com/tax/guide/tax-financial-income.html"
+    }
+  ]
+}
