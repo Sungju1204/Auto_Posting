@@ -52,8 +52,8 @@ async function ensureLessonRendered(id: string, lesson: number): Promise<void> {
 const scriptIn = (dir: string): Script => parseScript(readJson(path.join(dir, 'script.json')));
 
 /** 조례는 정오까지만 올린다. 늦게 승인해도 지난 소식이 나가지 않게 한다. */
-export function assertFresh(script: Pick<Script, 'series'>, now = new Date()): void {
-  if (isStale(script.series, now)) throw new UserError('조례는 정오까지만 올립니다. 이 영상은 게시하지 않습니다.');
+export function assertFresh(id: string, script: Pick<Script, 'series'>, now = new Date()): void {
+  if (isStale(id, script.series, now)) throw new UserError('조례는 정오까지만 올립니다. 이 영상은 게시하지 않습니다.');
 }
 
 /** 승인을 기다리는 동안 대본이 바뀌었으면 옛 영상을 예약하지 않는다. */
@@ -75,7 +75,7 @@ export async function scheduleReel(id: string, date: string): Promise<void> {
   if (readState(dir).posted) throw new UserError(`${id} 는 이미 게시됐습니다: ${readState(dir).posted?.permalink}`);
   const script = scriptIn(dir);
   const { series } = script;
-  assertFresh(script);
+  assertFresh(id, script);
   assertSameScript(id, script);
   const queue = readQueue(QUEUE_FILE);
   const lesson = series ? 0 : lessonFor(queue, id);

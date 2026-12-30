@@ -218,10 +218,13 @@ describe('조례·종례', () => {
   });
 
   it('조례는 정오가 지나면 올리지 않는다', () => {
-    expect(() => assertFresh({ series: 'morning' }, new Date('2026-12-29T02:59:00Z'))).not.toThrow(); // 11:59 KST
-    expect(() => assertFresh({ series: 'morning' }, new Date('2026-12-29T03:00:00Z'))).toThrow(/정오/);
-    expect(() => assertFresh({ series: 'closing' }, new Date('2026-12-29T13:00:00Z'))).not.toThrow();
-    expect(() => assertFresh({}, new Date('2026-12-29T13:00:00Z'))).not.toThrow();
+    expect(() => assertFresh('open-261229', { series: 'morning' }, new Date('2026-12-29T02:59:00Z'))).not.toThrow(); // 11:59 KST
+    expect(() => assertFresh('open-261229', { series: 'morning' }, new Date('2026-12-29T03:00:00Z'))).toThrow(/정오/);
+    expect(() => assertFresh('open-261229', { series: 'closing' }, new Date('2026-12-29T13:00:00Z'))).not.toThrow();
+    expect(() => assertFresh('open-261229', {}, new Date('2026-12-29T13:00:00Z'))).not.toThrow();
+    // 사용자가 콕 집어 부탁한 편만 예외다
+    expect(() => assertFresh('open-261230', { series: 'morning' }, new Date('2026-12-30T05:00:00Z'))).not.toThrow();
+    expect(() => assertFresh('open-261231', { series: 'morning' }, new Date('2026-12-31T05:00:00Z'))).toThrow(/정오/);
   });
 });
 

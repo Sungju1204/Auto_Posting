@@ -29,7 +29,11 @@ export const postTime = (series?: Series): string => (series === 'morning' ? '�
 
 const kstTime = (now: Date): string => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
 
-export const isStale = (series: Series | undefined, now = new Date()): boolean => series === 'morning' && kstTime(now) >= '12:00';
+/** 정오가 지나도 올리는 조례. 사용자가 그 편을 콕 집어 부탁했을 때만 더한다 (2026-12-30: 승인이 13:33 이라 멈춘 영상) */
+const LATE_OK: ReadonlySet<string> = new Set(['open-261230']);
+
+export const isStale = (id: string, series: Series | undefined, now = new Date()): boolean =>
+  series === 'morning' && !LATE_OK.has(id) && kstTime(now) >= '12:00';
 
 /** 올릴 시각까지 남은 초. 이미 지났거나 조례면 0 */
 export function secondsUntilPost(series: Series | undefined, now = new Date()): number {
@@ -117,7 +121,7 @@ export async function publishDue(deps: Deps, file: string, today: string, now = 
   }
   const notNow = (e: QueueEntry): string | undefined => {
     if (e.status === 'posted') return undefined;
-    if (isStale(e.series, now)) return '정오가 지나 올리지 않습니다 (조례)';
+    if (isStale(e.id, e.series, now)) return '정오가 지나 올리지 않습니다 (조례)';
     return secondsUntilPost(e.series, now) > 0 ? `${postTime(e.series)} 올립니다` : undefined;
   };
   // 하루 순서대로: 조례 → 종례 → 수업
