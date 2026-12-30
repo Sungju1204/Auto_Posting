@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-31",
+  "series": "morning",
+  "sources": [
+    "https://www.blockmedia.co.kr/archives/1185424",
+    "https://view.asiae.co.kr/article/2026123106232715661",
+    "https://www.ddaily.co.kr/page/view/2026123106304838290",
+    "https://view.asiae.co.kr/article/2026123106000408121",
+    "https://www.hankyung.com/article/202612312374i",
+    "https://marketin.edaily.co.kr/News/ReadE?newsId=01269366645683768",
+    "https://www.straightnews.co.kr/news/articleView.html?idxno=317359",
+    "https://m.sedaily.com/article/20107758"
+  ],
+  "concept": "12월 30일(현지) 뉴욕증시 마감. S&P500 7,331.44(-0.84%), 나스닥 24,729.82(-0.83%), 다우 49,962.51(-0.98%). 12월 FOMC 의사록: 거의 모든 참석자가 추가 인상 쪽, 물가 요인으로 데이터센터·에너지·관세. 1월 14일 한국은행 금리 결정",
+  "coverTitle": ["AI 때문에", "미국 물가 올라?"],
+  "mood": "curious",
+  "hook": "미국 중앙은행이 *직접* 꼽은 이유예요!",
+  "scenes": [
+    {
+      "type": "flow",
+      "narration": "AI용 건물을 많이 짓느라, 자재가 많이 필요해져, *물가*를 밀어 올린다는 거예요.",
+      "headline": "AI와 물가가 무슨 상관?",
+      "mood": "curious",
+      "items": ["AI용 건물 짓기", "자재 수요 증가", "물가 상승 압력"]
+    },
+    {
+      "type": "bigText",
+      "narration": "이달 초 금리를 올렸는데도, *거의 모두*가 더 올려야 할 것 같다고 봤어요.",
+      "headline": "미국 금리 회의 기록\n거의 모두 추가 인상 쪽",
+      "mood": "worry",
+      "art": "rate-up"
+    },
+    {
+      "type": "board",
+      "narration": "금리 걱정에 미국 주식은 *사흘째* 내렸어요. 다우는 0.98퍼센트, S&P500은 0.84퍼센트, 나스닥은 0.83퍼센트예요.",
+      "headline": "밤사이 출석체크",
+      "mood": "worry",
+      "rows": [
+        { "name": "다우", "value": "49,962.51", "change": "-0.98%" },
+        { "name": "S&P500", "value": "7,331.44", "change": "-0.84%" },
+        { "name": "나스닥", "value": "24,729.82", "change": "-0.83%" }
+      ]
+    },
+    {
+      "type": "list",
+      "narration": "구글 AI 해킹 소식에 보안 회사는 *올랐고*, 반도체와 국제유가는 내렸어요.",
+      "headline": "밤사이 이슈",
+      "items": ["보안 회사 주식 상승", "반도체 주식 하락", "국제유가 하락"]
+    },
+    {
+      "type": "flow",
+      "narration": "미국 금리가 오르면, 달러 인기가 높아져, 환율과 *수입품 값*에 부담이라는 분석이 있어요.",
+      "headline": "나랑 무슨 상관일까",
+      "mood": "curious",
+      "items": ["미국 금리 상승", "달러 인기 상승", "환율·수입품 값 부담"]
+    },
+    {
+      "type": "bigText",
+      "narration": "대출이 있다면 *1월 14일*을 보세요. 한국은행이 기준금리를 정해요.",
+      "headline": "1월 14일\n한국은행 금리 결정",
+      "art": "calendar"
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 우리 증시는 쉬어요. *저장*해 두고, 새해에 만나요!",
+      "headline": "알림장",
+      "items": ["다우 49,962 (-0.98%)", "미국 물가엔 AI도 한몫", "미국 금리 인상에 무게", "1월 14일 한국 금리 결정"]
+    }
+  ],
+  "caption": "미국 금리가 더 오를 수 있다는 걱정에 미국 3대 지수가 사흘 연속 내렸어요.\n\nS&P500 7,331.44 (-0.84%)\n나스닥 24,729.82 (-0.83%)\n다우 49,962.51 (-0.98%)\n\n1. 미국 중앙은행(연준)의 12월 회의 기록이 나왔어요. 참석자 거의 모두가 금리를 더 올리는 것이 적절할 가능성이 크다고 봤어요. 물가를 올리는 요인으로는 AI 데이터센터 건설, 에너지 가격, 관세를 꼽았어요\n2. 엔비디아 등 반도체 주식은 내리고, AI 회사 해킹 소식에 사이버보안 회사 주식은 올랐어요\n3. 국제유가는 미국의 원유 재고가 늘었다는 소식에 3% 안팎 내렸어요\n\n다음 일정: 1월 14일 한국은행 기준금리 결정. 오늘(31일) 국내 증시는 쉬어요\n\n* 12월 30일 미국 마감 기준이에요. 투자 권유가 아닌 공부 기록이에요.\n* 자료: 블록미디어, 디지털데일리, 아시아경제",
+  "hashtags": ["#금융새내기", "#조례", "#미국증시", "#물가", "#금리", "#재테크초보", "#경제공부"],
+  "checks": [],
+  "verified": [
+    {"fact": "다우 49,962.51 (-0.98%)", "url": "https://view.asiae.co.kr/article/2026123106232715661"},
+    {"fact": "다우 49,962.51 (-0.98%, 기사 표기는 종가 49,962.5)", "url": "https://www.blockmedia.co.kr/archives/1185424"},
+    {"fact": "다우 49,962.51 (-0.98%, 하락 폭으로 다시 계산함. 기사 표기는 -1.0%)", "url": "https://www.ddaily.co.kr/page/view/2026123106304838290"},
+    {"fact": "S&P500 7,331.44 (-0.84%)", "url": "https://view.asiae.co.kr/article/2026123106232715661"},
+    {"fact": "S&P500 7,331.44 (-0.84%)", "url": "https://www.blockmedia.co.kr/archives/1185424"},
+    {"fact": "S&P500 7,331.44 (-0.84%, 하락 폭으로 다시 계산함. 기사 표기는 -0.8%)", "url": "https://www.ddaily.co.kr/page/view/2026123106304838290"},
+    {"fact": "나스닥 24,729.82 (-0.83%)", "url": "https://view.asiae.co.kr/article/2026123106232715661"},
+    {"fact": "나스닥 24,729.82 (-0.83%, 기사 표기는 종가 24,729.8)", "url": "https://www.blockmedia.co.kr/archives/1185424"},
+    {"fact": "나스닥 24,729.82 (-0.83%, 하락 폭으로 다시 계산함. 기사 표기는 -0.8%)", "url": "https://www.ddaily.co.kr/page/view/2026123106304838290"},
+    {"fact": "3대 지수 사흘 연속 하락, 금리 걱정(추가 긴축 우려)이 이유라는 분석", "url": "https://view.asiae.co.kr/article/2026123106232715661"},
+    {"fact": "12월 9일 0.25%포인트 인상, 거의 모든 참석자가 추가 인상이 적절할 가능성이 크다고 봄", "url": "https://www.blockmedia.co.kr/archives/1185424"},
+    {"fact": "의사록이 꼽은 물가 요인: AI 데이터센터 건설의 자재·서비스 수요, 에너지 가격, 관세", "url": "https://www.ddaily.co.kr/page/view/2026123106304838290"},
+    {"fact": "구글 AI 코드 유출 소식에 보안주 상승, 반도체 하락", "url": "https://www.ddaily.co.kr/page/view/2026123106304838290"},
+    {"fact": "국제유가 3% 안팎 하락 (WTI -3.26%, 브렌트 -2.62%), 원유 재고 증가", "url": "https://view.asiae.co.kr/article/2026123106232715661"},
+    {"fact": "미국의 고금리로 원·달러 환율이 오르면 들여오는 비용이 늘어난다는 분석", "url": "https://www.ajunews.com/view/20261207143054765"},
+    {"fact": "1월 14일 한국은행 기준금리 결정", "url": "https://biz.sbs.co.kr/amp/article/20000343023"},
+    {"fact": "12월 31일 국내 증시 휴장", "url": "https://economybloc.com/article/131995/"}
+  ]
+}
