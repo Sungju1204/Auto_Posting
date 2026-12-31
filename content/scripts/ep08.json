@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-31",
+  "sources": [
+    "https://etfshopping.com/etf/069500",
+    "https://www.samsungfund.com/eng/etf/product/view.do?id=2ETF01",
+    "https://biz.heraldcorp.com/article/10941498",
+    "https://bizhankook.com/articles/etf-semiconductor-concentration-illusion.html",
+    "https://kbthink.com/main/guide/etf.html",
+    "https://www.samsungfund.com/etf/insight/guide/view01.do"
+  ],
+  "concept": "ETF 한 주는 여러 회사를 조금씩 담은 바구니다. 코스피200을 따라가는 ETF는 200개 회사를 담지만 큰 회사를 더 많이 담아서, 2026년 12월 기준 가장 큰 두 회사가 절반을 넘는다",
+  "coverTitle": [
+    "내가 산 ETF",
+    "정말 안전할까?"
+  ],
+  "mood": "curious",
+  "hook": "200개 회사를 사도, 절반 넘게 *두 회사*예요!",
+  "scenes": [
+    {
+      "type": "bigText",
+      "narration": "ETF 한 주에는 여러 회사가 들어 있는데, 이 ETF는 *큰 회사*를 더 많이 담거든요.",
+      "headline": "ETF 한 주에 여러 회사\n큰 회사를 더 많이",
+      "mood": "smile",
+      "art": "share-two-big"
+    },
+    {
+      "type": "number",
+      "narration": "코스피200을 따라가는 ETF에 100만 원을 넣으면, 두 회사 몫이 *50만 원*을 넘어요.",
+      "headline": "코스피200 ETF 속 두 회사 몫",
+      "mood": "smile",
+      "value": "50만 원 넘게"
+    },
+    {
+      "type": "bigText",
+      "narration": "그럼 이 두 회사만 10퍼센트 내리면, 내 100만 원은 *얼마나* 줄까요?",
+      "headline": "두 회사만 10% 내리면\n얼마나 줄까?",
+      "mood": "curious",
+      "art": "price-step-down",
+      "hold": 0.6
+    },
+    {
+      "type": "compare",
+      "narration": "두 회사 주식만 샀다면 *10만 원*, ETF를 샀다면 *5만 원 넘게* 줄어요. 덜 줄 뿐, 안전하진 않아요.",
+      "headline": "100만 원에서 줄어드는 돈",
+      "mood": "compare",
+      "left": {
+        "label": "두 회사 주식만",
+        "text": "10만 원",
+        "art": "company-two"
+      },
+      "right": {
+        "label": "ETF",
+        "text": "5만 원 넘게",
+        "art": "company-many"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "그러니까 사기 전에 *구성 종목*을 열어서, 뭐가 제일 많이 들었는지 보세요.",
+      "headline": "사기 전에\n구성 종목 보기",
+      "mood": "smile",
+      "art": "holdings-search"
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, ETF 고를 때 꺼내 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "ETF 한 주 → 여러 회사",
+        "두 회사가 절반 넘기도 해요",
+        "사기 전에 구성 종목 보기"
+      ]
+    }
+  ],
+  "caption": "ETF는 여러 회사의 주식을 한 바구니에 담아, 주식처럼 한 주씩 사고팔 수 있게 만든 펀드예요.\n\n코스피200을 따라가는 ETF는 200개 회사를 담아요. 그런데 똑같이 나누지 않고 덩치가 큰 회사를 더 많이 담아요. 2026년 12월에는 제일 큰 두 회사가 절반을 넘었어요.\n\n100만 원을 넣었는데 두 회사만 10% 내리고, 나머지는 그대로라면\n두 회사 주식만 산 사람: 10만 원 줄어요\n이 ETF를 산 사람: 5만 원 넘게 줄어요\n\n사기 전에 볼 것\n1. 구성 종목: 무엇이 제일 많이 들었는지. 영업일마다 공개돼요\n2. 총보수: 해마다 내는 비용이에요\n3. 원금 보장이 안 돼요. 담긴 주식이 내리면 ETF도 내릴 수 있어요\n\n* 비중은 계속 바뀌어요. 주식 말고 채권이나 금을 담는 ETF도 있어요.\n* 2026년 12월에 확인했어요. 투자 권유가 아닌 공부 기록이에요.",
+  "hashtags": [
+    "#금융새내기",
+    "#ETF",
+    "#ETF뜻",
+    "#코스피200",
+    "#재테크초보",
+    "#금융공부",
+    "#사회초년생"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "2026년 12월 코스피200 ETF 에서 제일 큰 두 회사가 절반을 넘는다 (31.67% + 23.93% = 55.60%)",
+      "url": "https://etfshopping.com/etf/069500"
+    },
+    {
+      "fact": "코스피200 ETF 에서 두 회사가 절반을 넘는다 (11월 24일 33.76% + 24.31% = 58.07%)",
+      "url": "https://stockanalysis.com/quote/krx/069500/holdings/"
+    },
+    {
+      "fact": "코스피200 ETF 에서 두 회사가 절반을 넘는다 (11월 18일 기사 34.34% + 23.34% = 57.68%)",
+      "url": "https://mbiz.heraldcorp.com/article/10941502"
+    },
+    {
+      "fact": "코스피200은 200개 종목으로 이루어진 지수 (ETF 의 실제 보유 항목은 200개 안팎)",
+      "url": "https://tilnote.io/pages/6b172d315a084a6aea5069ae"
+    },
+    {
+      "fact": "똑같이 나누지 않고 큰 회사를 더 많이 담는다",
+      "url": "https://tilnote.io/pages/6b172d315a084a6aea5069ae"
+    },
+    {
+      "fact": "100만 원을 넣으면 두 회사 몫이 50만 원 넘게 (55만 6,000원, 다시 계산함)",
+      "url": "https://etfshopping.com/etf/069500"
+    },
+    {
+      "fact": "두 회사 주식만 100만 원어치 샀고 10% (10퍼센트) 내리면 10만 원 줄어든다 (다시 계산함). ETF 는 나머지가 그대로면 5만 원 넘게 줄어든다 (5만 5,600원, 다시 계산함)",
+      "url": "https://etfshopping.com/etf/069500"
+    },
+    {
+      "fact": "ETF 한 주로 여러 회사에 투자하고, 주식처럼 한 주씩 사고파는 펀드",
+      "url": "https://kbthink.com/main/guide/etf.html"
+    },
+    {
+      "fact": "구성 종목은 영업일마다 공개된다 (매일 확인할 수 있다)",
+      "url": "https://kbthink.com/main/guide/etf.html"
+    },
+    {
+      "fact": "구성 종목은 영업일마다 공개된다",
+      "url": "https://www.samsungfund.com/etf/insight/guide/view01.do"
+    },
+    {
+      "fact": "총보수는 해마다 내는 비용",
+      "url": "https://tilnote.io/pages/6b172d315a084a6aea5069ae"
+    },
+    {
+      "fact": "원금이 보장되지 않고 담긴 자산의 가격이 내리면 ETF 도 내릴 수 있다",
+      "url": "https://kbthink.com/main/guide/etf.html"
+    },
+    {
+      "fact": "비중은 계속 바뀐다",
+      "url": "https://mbiz.heraldcorp.com/article/10941502"
+    },
+    {
+      "fact": "채권이나 금을 담는 ETF 도 있다",
+      "url": "https://kbthink.com/main/guide/etf.html"
+    }
+  ]
+}
