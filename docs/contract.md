@@ -32,7 +32,7 @@
     { "type": "number", "narration": "생활비에는 70퍼센트를 넣어요.", "headline": "생활비", "value": "70%" },
     { "type": "compare", "narration": "나머지는 저축에 20퍼센트, 비상금에 10퍼센트예요.", "headline": "나머지는 이렇게", "left": { "label": "저축", "text": "20%" }, "right": { "label": "비상금", "text": "10%" } },
     { "type": "bigText", "narration": "생활비 통장 잔액만 보면 돼서, 이번 달에 얼마 쓸 수 있는지 바로 보여요.", "headline": "잔액 = 쓸 수 있는 돈" },
-    { "type": "bigText", "narration": "여러분은 용돈 어떻게 나눠요? 댓글로 알려 주세요.", "headline": "여러분은 어떻게 나눠요?" }
+    { "type": "bigText", "narration": "여러분은 용돈이 들어오면 어디에 먼저 나눠 둬요?", "headline": "여러분은 어떻게 나눠요?" }
   ],
   "caption": "용돈 받자마자 통장 3개로 나누는 방법 💸\n생활비 70 / 저축 20 / 비상금 10\n여러분 비율도 궁금해요!",
   "hashtags": ["#통장쪼개기", "#재테크초보", "#금융기초", "#용돈관리"],
@@ -65,6 +65,7 @@
 - 잘못 올라간 영상을 지우고 다시 올릴 때는 같은 대본을 원래 이름 뒤에 `b` 를 붙여 넣는다 (`close-261229b`). 이미 게시된 `id` 는 다시 만들지 않기 때문이다. 큐의 옛 항목은 그대로 두고, 인스타그램의 옛 영상은 사용자가 지운다.
 - `npm run make -- <id>` 도 이 파일을 가장 먼저 찾는다. 있으면 Gemini 대본을 만들지 않는다. 정본은 이 파일이고 `out/<id>/script.json` 은 복사본이다.
 - 쓰는 법은 `docs/video-guide.md`(공통)와 `docs/market-guide.md`(조례·종례)를 따른다.
+- **2027-01-02 에 올리는 수업부터** `hashtags` 는 5개까지, 그림 없는 장면은 3개까지다. 어기면 `look` · `make` · 테스트가 무엇이 걸렸는지 알려 주고 멈춘다 (`src/features/script/rules.ts`). 그림 있는 장면은 `art` 를 넣은 장면과 `coins` 다. 그 전에 쓴 대본은 보지 않는다.
 - `concept` 이 없으면 표지 제목 두 줄을 이어 쓴다.
 - Gemini 응답 스키마에는 `date`·`sources` 가 없다 (모델이 지어내지 않게).
 
@@ -88,7 +89,7 @@
 
 | 필드 | 쓰는 장면 | 뜻 |
 |---|---|---|
-| `art` | `bigText` · `number`, `compare` 의 `left` · `right` 안 | `content/art/<이름>.svg` 그림. 없으면 렌더 전에 멈춘다 |
+| `art` | `bigText` · `number` · `flow` · `list`, `compare` 의 `left` · `right` 안 | `content/art/<이름>.svg` 그림. 없으면 렌더 전에 멈춘다. `flow` · `list` 에 넣으면 그림이 제목 위에 놓이고 `items` 는 3개까지다 |
 | `hold` | 모두 | 말이 끝난 뒤 화면을 더 보여 줄 시간 0~3초. 없으면 `number` 0.6, `coins` 0.8, `recap` 1.6, 그 밖 0 |
 | `mood` | 모두 | 그 장면의 캐릭터 표정 (없으면 `compare` 장면은 `compare`, 그 밖은 `smile`) |
 | `type: "coins"` | - | 동전 탑. `value`(큰 숫자)·`towers`(탑마다 동전 수 0~12, 2~12개) 필수, `ends`(첫·마지막 탑 아래 글자. 대사에서 둘째 말을 하면 마지막 탑에 동그라미를 친다)·`note`(계산 기준) 선택 |

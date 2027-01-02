@@ -39,7 +39,7 @@ export const mockScript: Script = {
     },
     {
       type: 'bigText',
-      narration: '여러분은 용돈 어떻게 나눠요? 댓글로 알려 주세요.',
+      narration: '여러분은 용돈이 들어오면 어디에 먼저 나눠 둬요?',
       headline: '여러분은 어떻게 나눠요?',
     },
   ],
