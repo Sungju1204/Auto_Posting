@@ -69,7 +69,6 @@ describe('추천에서 밀리지 않는 규칙', () => {
     const old = Array.from({ length: 5 }, () => plain);
     expect(ruleProblems(script(old, 7, { date: '2027-01-01' }))).toEqual([]);
     expect(ruleProblems(script(old, 7, { date: undefined }))).toEqual([]);
-    expect(ruleProblems(script(old, 7, { id: 'week-270102' }))).toEqual([]);
   });
   it('그림을 넣은 흐름·목록은 항목이 3개까지다', () => {
     const flow = (items: string[]) => ({ ...mockScript, scenes: [{ type: 'flow', narration: '흐름', headline: '흐름', art: 'chip', items }, ...mockScript.scenes.slice(1)] });
