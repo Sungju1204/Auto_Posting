@@ -1,0 +1,159 @@
+{
+  "date": "2027-01-02",
+  "sources": [
+    "https://news.sbs.co.kr/news/endPage.do?news_id=N1008918676",
+    "https://www.sisajournal.com/news/articleView.html?idxno=399415",
+    "https://sgsg.hankyung.com/article/2014101040241",
+    "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-1-2-1/parsed/content.view.html",
+    "https://kbthink.com/main/living-finance/consumption-life/card-consumption/overseas-payment-card.html"
+  ],
+  "concept": "신용카드로 직구하면 결제한 날이 아니라 카드사에 접수된 날(보통 며칠 뒤)의 환율로 계산된다. 그래서 환율이 오르면 누가 웃고 누가 우는지. 1,000달러 값은 2026년 6월 5일 장중 1,561.5원일 때 약 156만 원, 12월 31일 1,325.9원일 때 약 133만 원 (수수료 빼고)",
+  "coverTitle": [
+    "직구할 때",
+    "환율 언제 거?"
+  ],
+  "mood": "curious",
+  "hook": "신용카드는 *결제한 날* 환율이 아니에요!",
+  "scenes": [
+    {
+      "type": "bigText",
+      "narration": "보통 *며칠 뒤*, 카드사에 접수된 날의 환율로 계산돼요.",
+      "headline": "보통 며칠 뒤\n접수된 날 환율로",
+      "mood": "smile",
+      "art": "card-credit"
+    },
+    {
+      "type": "compare",
+      "narration": "그 사이 환율이 *오르면* 더 내고, *내리면* 덜 내요.",
+      "headline": "그 사이 환율이",
+      "mood": "compare",
+      "left": {
+        "label": "오르면",
+        "text": "더 내요",
+        "art": "chart-up"
+      },
+      "right": {
+        "label": "내리면",
+        "text": "덜 내요",
+        "art": "chart-down"
+      }
+    },
+    {
+      "type": "bigText",
+      "narration": "환율은 쉽게 말해 *달러의 값*이에요. 반년이면 얼마나 바뀔까요?",
+      "headline": "환율 = 달러의 값\n반년이면 얼마나?",
+      "mood": "curious",
+      "art": "exchange",
+      "hold": 0.6
+    },
+    {
+      "type": "compare",
+      "narration": "1,000달러가 지난해 *6월* 한때 156만 원, *12월* 말엔 133만 원쯤이었어요.",
+      "headline": "1,000달러의 값",
+      "mood": "compare",
+      "left": {
+        "label": "6월",
+        "text": "한때 156만 원",
+        "art": "bundle"
+      },
+      "right": {
+        "label": "12월",
+        "text": "133만 원",
+        "art": "wallet"
+      }
+    },
+    {
+      "type": "list",
+      "narration": "그래서 환율이 오르면 해외여행, 직구하는 사람은 울고, 수출해서 달러 버는 회사는 *웃어요*.",
+      "headline": "환율이 오르면",
+      "mood": "worry",
+      "art": "plane",
+      "items": [
+        "해외여행: 울어요",
+        "직구: 울어요",
+        "수출: 웃어요"
+      ]
+    },
+    {
+      "type": "flow",
+      "narration": "여행을 안 가도 남 일이 아니에요. 환율이 오르면 수입하는 *기름값*도 오를 수 있거든요.",
+      "headline": "여행을 안 가도",
+      "mood": "worry",
+      "art": "gas-pump",
+      "items": [
+        "환율이 오르면",
+        "수입하는 기름값도",
+        "오를 수 있어요"
+      ]
+    },
+    {
+      "type": "recap",
+      "narration": "오늘 필기는 여기까지! *저장*해 두고, 직구하기 전에 꺼내 보세요.",
+      "headline": "오늘 필기",
+      "items": [
+        "카드 직구 → 며칠 뒤 환율",
+        "환율 오르면 → 더 내요",
+        "환율 내리면 → 덜 내요"
+      ]
+    }
+  ],
+  "caption": "신용카드로 해외에서 결제하면 결제한 날이 아니라, 카드사에 사용 내역이 접수된 날의 환율로 계산돼요. 보통 3~4일쯤 뒤예요. 그 사이 환율이 오르면 더 내고, 내리면 덜 내요.\n\n환율은 이만큼 바뀌어요. 1,000달러의 값은\n2026년 6월 5일 (장중 최고 1,561.5원): 약 156만 원\n2026년 12월 31일 (1,325.9원): 약 133만 원\n\n환율이 오르면\n우는 쪽: 해외여행, 직구, 수입하는 회사\n웃는 쪽: 달러를 버는 수출 회사, 한국에 여행 온 미국인\n환율이 내리면 반대예요.\n\n* 1,000달러 값은 수수료를 빼고 계산했어요. 카드로 결제하면 수수료가 더 붙어요.\n* 2027년 1월 2일에 확인했어요. 환율이 앞으로 어떻게 될지는 알 수 없어요.",
+  "hashtags": [
+    "#금융새내기",
+    "#환율",
+    "#해외직구",
+    "#해외여행",
+    "#금융공부"
+  ],
+  "checks": [],
+  "verified": [
+    {
+      "fact": "신용카드는 결제한 날 환율이 아니라 카드사에 접수된 날의 환율로 계산",
+      "url": "https://www.easylaw.go.kr/CSA/template/hwp/csm/2984/2-1-2-1/parsed/content.view.html"
+    },
+    {
+      "fact": "보통 3~4일쯤 뒤 환율이 적용되고, 그 사이 오르면 더 내고 내리면 덜 낸다",
+      "url": "https://kbthink.com/main/living-finance/consumption-life/card-consumption/overseas-payment-card.html"
+    },
+    {
+      "fact": "2026년 6월 5일 장중 최고 1,561.5원",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008918676"
+    },
+    {
+      "fact": "2026년 6월 5일 장중 최고 1,561.5원",
+      "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1461557"
+    },
+    {
+      "fact": "장중 최고 1,561.5원 (야간 거래 마감 전)",
+      "url": "https://www.wikitree.co.kr/articles/1140116"
+    },
+    {
+      "fact": "2026년 12월 31일 오후 3시 30분 1,325.9원",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008918676"
+    },
+    {
+      "fact": "2026년 12월 31일 오후 3시 30분 1,325.9원",
+      "url": "https://www.koreancenter.or.kr/news/articleView.html?idxno=1461557"
+    },
+    {
+      "fact": "1,000달러 = 156만 원 (1,561.5원으로 다시 계산함, 1,561,500원)",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008918676"
+    },
+    {
+      "fact": "1,000달러 = 133만 원 (1,325.9원으로 다시 계산함, 1,325,900원)",
+      "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008918676"
+    },
+    {
+      "fact": "환율이 오르면 해외여행객·수입업자는 불리, 수출업자·한국에 온 미국인 여행객은 유리",
+      "url": "https://sgsg.hankyung.com/article/2014101040241"
+    },
+    {
+      "fact": "환율이 내리면 직구에 유리하고 수출 기업에 불리, 오르면 수입 원유 원가가 늘어난다",
+      "url": "https://kbthink.com/main/asset-management/moneyclass/teens-class/exchange-rate.html"
+    },
+    {
+      "fact": "카드로 해외 결제하면 국제브랜드·해외서비스 수수료가 붙는다",
+      "url": "https://m.kbcard.com/SVC/DVIEW/MSDMCXHIASVCD0025?selectedTap=1"
+    }
+  ]
+}
