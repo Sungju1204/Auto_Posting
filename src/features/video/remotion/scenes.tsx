@@ -77,7 +77,7 @@ export const Sfx: React.FC<{ name: keyof typeof SFX_VOLUME; at: number }> = ({ n
 );
 
 /** 화면 글자 영역 */
-const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const Stage: React.FC<{ children: React.ReactNode; gap?: number }> = ({ children, gap = SIZE.gap }) => (
   <div
     style={{
       position: 'absolute',
@@ -89,7 +89,7 @@ const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => (
       flexDirection: 'column',
       justifyContent: 'center',
       alignItems: 'center',
-      gap: SIZE.gap,
+      gap,
     }}
   >
     {children}
@@ -167,7 +167,7 @@ const Value: React.FC<{ t: Theme; value: string; at: number; base: number }> = (
 };
 
 /** 그림: 톡 튀어나온 뒤 천천히 떠 있는다 */
-const Art: React.FC<{ name: string; height: number; delay?: number }> = ({ name, height, delay = 0 }) => {
+const Art: React.FC<{ name: string; height: number | string; delay?: number }> = ({ name, height, delay = 0 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
@@ -183,6 +183,13 @@ const Art: React.FC<{ name: string; height: number; delay?: number }> = ({ name,
     />
   );
 };
+
+/** 흐름·목록 위에 놓는 그림. 제목이 두 줄이면 남은 자리만큼 작아진다 */
+const TopArt: React.FC<{ name: string }> = ({ name }) => (
+  <div style={{ flex: `0 1 ${SIZE.topArt}px`, minHeight: 0, width: '100%', display: 'flex', justifyContent: 'center' }}>
+    <Art name={name} height="100%" />
+  </div>
+);
 
 export const BigTextView: React.FC<Body<{ art?: string }>> = ({ t, scene }) => (
   <Stage>
@@ -264,16 +271,17 @@ function itemStarts(scene: { words: CaptionWord[]; lead: number; durationInFrame
   });
 }
 
-export const ListView: React.FC<Body<{ items?: string[] }>> = ({ t, scene }) => {
+export const ListView: React.FC<Body<{ items?: string[]; art?: string }>> = ({ t, scene }) => {
   const frame = useCurrentFrame();
   const items = scene.items ?? [];
   const starts = itemStarts(scene, items);
   return (
     <>
       {starts.map((at, i) => <Sfx key={i} name="pop" at={at} />)}
-      <Stage>
+      <Stage gap={scene.art ? SIZE.gapTight : undefined}>
+        {scene.art ? <TopArt name={scene.art} /> : null}
         <Headline t={t} scene={scene} base={SIZE.headlineSmall} lines={2} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 26, width: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: scene.art ? 18 : 26, width: '100%' }}>
           {items.map((item, i) => {
             const start = starts[i]!;
             return (
@@ -286,7 +294,7 @@ export const ListView: React.FC<Body<{ items?: string[] }>> = ({ t, scene }) => 
                   background: t.books[0],
                   border: `6px solid ${t.books[2]}`,
                   borderRadius: SIZE.radius,
-                  padding: '24px 32px',
+                  padding: scene.art ? '14px 32px' : '24px 32px',
                   opacity: interpolate(frame, [start, start + 8], [0, 1], enter),
                   translate: interpolate(frame, [start, start + 12], ['-40px 0px', '0px 0px'], enter),
                 }}
@@ -366,24 +374,27 @@ export const BoardView: React.FC<Body<{ rows?: Array<{ name: string; value: stri
 };
 
 /** 흐름: 무엇이 무엇으로 이어지는지 위에서 아래로 화살표로 잇는다. 상자마다 그 말을 할 때 나온다. */
-export const FlowView: React.FC<Body<{ items?: string[] }>> = ({ t, scene }) => {
+export const FlowView: React.FC<Body<{ items?: string[]; art?: string }>> = ({ t, scene }) => {
   const frame = useCurrentFrame();
   const items = scene.items ?? [];
   const starts = itemStarts(scene, items);
-  const size = Math.min(...items.map((item) => fitSize(item, SIZE.item + 8, 1, WIDTH - 90)));
+  // 그림이 있으면 상자와 화살표를 낮춰 자리를 낸다
+  const [base, arrow, gap, padding] = scene.art ? [SIZE.item, 46, 6, '18px 30px 12px'] : [SIZE.item + 8, 62, 12, '28px 30px 22px'];
+  const size = Math.min(...items.map((item) => fitSize(item, base, 1, WIDTH - 90)));
   return (
     <>
       {starts.map((at, i) => <Sfx key={i} name="pop" at={at} />)}
-      <Stage>
+      <Stage gap={scene.art ? SIZE.gapTight : undefined}>
+        {scene.art ? <TopArt name={scene.art} /> : null}
         <Headline t={t} scene={scene} base={SIZE.headlineSmall} lines={2} />
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap, width: '100%' }}>
           {items.map((item, i) => {
             const at = starts[i]!;
             const last = i === items.length - 1;
             return (
-              <div key={i} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+              <div key={i} style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap }}>
                 {i ? (
-                  <svg width={64} height={62} viewBox="0 0 64 62" style={{ clipPath: `inset(0 0 ${interpolate(frame, [at - 5, at + 3], [100, 0], enter)}% 0)` }}>
+                  <svg width={64} height={arrow} viewBox="0 0 64 62" style={{ clipPath: `inset(0 0 ${interpolate(frame, [at - 5, at + 3], [100, 0], enter)}% 0)` }}>
                     <path d="M32 6V50M12 32L32 53L52 32" fill="none" stroke={GOLD.rim} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 ) : null}
@@ -395,7 +406,7 @@ export const FlowView: React.FC<Body<{ items?: string[] }>> = ({ t, scene }) => 
                     color: last ? t.tab[1] : t.books[1],
                     border: `6px solid ${last ? t.tab[0] : t.books[2]}`,
                     borderRadius: SIZE.radius,
-                    padding: '28px 30px 22px',
+                    padding,
                     opacity: interpolate(frame, [at, at + 8], [0, 1], enter),
                     scale: interpolate(frame, [at, at + 10], [0.92, 1], enter),
                   }}

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { idFromConcept, ID_PATTERN, kstDate, QUEUE_FILE, readJson, reelDir, UserError, writeJson } from '../../lib/core.ts';
 import { entryLabel, lessonFor, readQueue } from '../publish/queue.ts';
-import { composeCaption, ensureScript, parseHandScript, plannedScriptFile, printChecks, type Script } from '../script/index.ts';
+import { composeCaption, ensureScript, parseHandScript, plannedScriptFile, printChecks, ruleProblems, type Script } from '../script/index.ts';
 import { assertArt } from './art.ts';
 import { coverMs, scenesOf, silentScenes, totalFrames, type ReelProps } from './remotion/props.ts';
 import { findBgm, renderLook, renderReel } from './render.ts';
@@ -34,13 +34,20 @@ function numbering(script: Script, lesson?: number): { lesson: number; label: st
   return { lesson: number, label: entryLabel({ lesson: number, series: script.series, date: script.day ?? script.date ?? kstDate() }) };
 }
 
+/** 그림이 빠졌거나 규칙에 어긋난 대본은 화면을 만들기 전에 돌려보낸다 */
+function assertReady(script: Script): void {
+  assertArt(script);
+  const problems = ruleProblems(script);
+  if (problems.length) throw new UserError(`대본이 규칙에 맞지 않습니다 (docs/video-guide.md).\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+}
+
 /** 올리기 전에 눈으로 보는 그림: 음성과 영상 없이 모든 장면을 한 장에 → out/<id>/look.png */
 export async function lookAt(arg: string): Promise<string> {
   const { id, concept } = resolveTarget(arg);
   const dir = reelDir(id);
   mkdirSync(dir, { recursive: true });
   const script = await ensureScript(id, concept, dir);
-  assertArt(script);
+  assertReady(script);
   return renderLook(dir, { ...numbering(script), series: script.series, scenes: silentScenes(script) });
 }
 
@@ -56,7 +63,7 @@ export async function makeReel(arg: string, lesson?: number): Promise<MadeReel> 
   const { lesson: number, label } = numbering(script, lesson);
   console.log(`▶ ${id}  ${label}  (${concept})`);
   printChecks(script);
-  assertArt(script);
+  assertReady(script);
   writeFileSync(path.join(dir, 'caption.txt'), composeCaption(script), 'utf8');
 
   const audioDir = path.join(dir, 'audio');

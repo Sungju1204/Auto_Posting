@@ -67,8 +67,11 @@ function checkScene(scene: z.infer<typeof PlannedSceneShape>, ctx: z.RefinementC
     need('value');
     need('towers');
   }
-  if (scene.art && scene.type !== 'bigText' && scene.type !== 'number') {
-    ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에는 art 를 쓸 수 없습니다 (bigText·number 만, compare 는 left·right 안에)`, path: ['art'] });
+  if (scene.art && !['bigText', 'number', 'flow', 'list'].includes(scene.type)) {
+    ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에는 art 를 쓸 수 없습니다 (bigText·number·flow·list 만, compare 는 left·right 안에)`, path: ['art'] });
+  }
+  if (scene.art && (scene.type === 'flow' || scene.type === 'list') && (scene.items?.length ?? 0) > 3) {
+    ctx.addIssue({ code: 'custom', message: `${scene.type} 장면에 art 를 넣으면 items 는 3개까지입니다`, path: ['items'] });
   }
 }
 
@@ -89,7 +92,7 @@ export const ScriptBodySchema = z.object({
 });
 
 /** Gemini 응답 스키마용. 그림 파일이 필요한 장면은 뺀다. */
-export const GeneratedBodySchema = ScriptBodySchema.extend({ scenes: z.array(GeneratedSceneSchema).min(5).max(7) });
+export const GeneratedBodySchema = ScriptBodySchema.extend({ scenes: z.array(GeneratedSceneSchema).min(5).max(7), hashtags: ScriptBodySchema.shape.hashtags.max(5) });
 
 /** 직접 쓴 대본에만 있는 선택 필드. Gemini 응답 스키마(GeneratedBodySchema)에는 넣지 않는다 (지어내지 않게). */
 const HandFields = {

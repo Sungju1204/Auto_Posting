@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GeneratedBodySchema, parseHandScript, parseScript } from '../src/features/script/schema.ts';
 import { loadScripts, selectScripts, summaryMarkdown } from '../src/features/publish/produce.ts';
-import { composeCaption, ensureScript, unverified } from '../src/features/script/index.ts';
+import { composeCaption, ensureScript, ruleProblems, unverified } from '../src/features/script/index.ts';
 import { SERIES_FILE } from '../src/features/script/schema.ts';
 import { assertArt } from '../src/features/video/art.ts';
 import { resolveTarget } from '../src/features/video/make.ts';
@@ -24,6 +24,10 @@ describe.each(files)('content/scripts/%s', (file) => {
     expect(() => assertArt(script)).not.toThrow();
     expect(script.checks).toEqual([]);
     expect(() => composeCaption(script)).not.toThrow();
+  });
+
+  it('해시태그와 그림 규칙을 지킨다', () => {
+    expect(ruleProblems(script)).toEqual([]);
   });
 
   // 1초에 6.2자쯤 읽는다. 수업은 35~52초, 조례·종례는 42~58초

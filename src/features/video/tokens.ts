@@ -62,10 +62,14 @@ export const SIZE = {
   /** 그림 높이: 큰 글자 장면, 비교 카드 */
   art: 580,
   cardArt: 210,
+  /** 흐름·목록 위에 놓는 그림의 가장 큰 높이 */
+  topArt: 320,
   coinValue: 170,
   recap: 68,
   note: 36,
   gap: 48,
+  /** 그림이 함께 나오는 흐름·목록의 간격 */
+  gapTight: 34,
   radius: 36,
 } as const;
 
