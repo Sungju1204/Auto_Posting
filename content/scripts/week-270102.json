@@ -23,6 +23,7 @@
       "type": "flow",
       "narration": "지난해 물가가 2.7퍼센트 올라서, 국민연금 받는 돈도, 1월부터 *그만큼* 올라요.",
       "headline": "국민연금이 왜 오를까",
+      "art": "price-up",
       "items": [
         "지난해 물가 2.7% 상승",
         "국민연금 받는 돈도",
@@ -36,11 +37,13 @@
       "mood": "compare",
       "left": {
         "label": "바이오·배터리",
-        "text": "상승"
+        "text": "상승",
+        "art": "medicine"
       },
       "right": {
         "label": "반도체",
-        "text": "하락"
+        "text": "하락",
+        "art": "chip"
       }
     },
     {
@@ -69,6 +72,7 @@
       "type": "flow",
       "narration": "미국이 중국에 반도체 파는 걸 *까다롭게* 한다는 걱정에, 반도체 주식이 내려, 코스피가 밀렸다는 분석이 나와요.",
       "headline": "코스피는 왜 내렸을까",
+      "art": "cargo-ship",
       "mood": "worry",
       "items": [
         "미국의 수출 규제 걱정",
@@ -83,17 +87,20 @@
       "mood": "compare",
       "left": {
         "label": "개인",
-        "text": "-6,100억"
+        "text": "-6,100억",
+        "art": "person"
       },
       "right": {
         "label": "기관",
-        "text": "+7,900억"
+        "text": "+7,900억",
+        "art": "institution"
       }
     },
     {
       "type": "list",
       "narration": "미국 주식은 나흘 내내 내렸고, 국제유가는 이란 공격 검토 보도에 *크게* 뛰었어요.",
       "headline": "이번 주 다른 이슈",
+      "art": "oil-barrel",
       "mood": "worry",
       "items": [
         "미국 주식 나흘째 하락",
@@ -116,10 +123,8 @@
   "hashtags": [
     "#금융새내기",
     "#총정리",
-    "#이번주증시",
+    "#국민연금",
     "#코스피",
-    "#코스닥",
-    "#재테크초보",
     "#경제공부"
   ],
   "checks": []
